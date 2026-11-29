@@ -5,8 +5,7 @@ toc_max_heading_level: 3
 description: "AI field settings, behavior, customization, and templating for Freeform in Craft CMS."
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
+import ExamplePrompt, { PromptExplanation } from '@site/src/components/docs/ExamplePrompt';
 import { Badge } from '@site/src/components/utils';
 
 # AI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.12+" /> {#ai}
@@ -36,29 +35,31 @@ The following additional settings are available to this field type:
 
 ## Examples
 
-Some examples of how to use this field:
+### Categorize
 
-<Tabs>
-  <TabItem value="ai-field-prompt-categorize" label="Categorize" default>
+<ExamplePrompt>
 
-    If you'd like to have AI categorize the submission, which you can then set conditional notifications on, etc, you might specify something like this:
+Analyze the specified fields and categorize this submission into one of these categories: Pre-sales Questions, Support Issue, Account Help. Respond with only the category name.
 
-    > Analyze the specified fields and categorize this submission into one of these categories: Pre-sales Questions, Support Issue, Account Help. Respond with only the category name.
+</ExamplePrompt>
+<PromptExplanation>
 
-    If the submission seemed like it was an issue about getting help with their account, it would label it as `Account Help`. You might then want to use [Conditional Notifications](../email-notifications/index.mdx#conditional) to send these requests to a different email address.
+If the submission asks for help with an account, the AI field can return `Account Help`. Use [Conditional Notifications](../email-notifications/index.mdx#conditional) to route submissions with that category to a different email address.
 
-  </TabItem>
+</PromptExplanation>
 
-  <TabItem value="ai-field-prompt-summarize" label="Summarize">
+### Summarize
 
-    If you'd like to have AI provide a summary of the overall submission data, you might specify something like this:
+<ExamplePrompt>
 
-    > Analyze the specified fields and provide a 2-3 sentence summary of the submission data.
+Analyze the specified fields and provide a 2-3 sentence summary of the submission data.
 
-    This will generate a summary of the submission that gives you the gist of what is being requested or said. This can be helpful if you have long forms or fields that may contain long messages. You could then have this field's summary placed at the top of an email notification so the recipient can get the gist of the submission contents.
+</ExamplePrompt>
+<PromptExplanation>
 
-  </TabItem>
-</Tabs>
+For long forms or fields that collect detailed messages, include the AI field's summary at the top of an email notification so the recipient can see what the submission is about at a glance.
+
+</PromptExplanation>
 
 ## Resources
 

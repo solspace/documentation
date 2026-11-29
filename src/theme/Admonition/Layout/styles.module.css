@@ -155,18 +155,26 @@
   margin-block-start: 0.125rem;
 }
 
+.admonition:global(.theme-admonition-tip) {
+  --banner-link-underline-color: color-mix(in srgb, currentColor 55%, transparent);
+  --banner-link-underline-width: 1px;
+  --banner-link-hover-underline-width: 1px;
+}
+
 .admonition:global(.alert) > .admonitionContent
   > :is(p, ul, ol, blockquote, h3, h4) a:not(:global(.custom-anchor-link)) {
   border-bottom: 0 !important;
   color: color-mix(in srgb, var(--banner-link) 78%, var(--banner-icon)) !important;
   text-decoration: underline !important;
-  text-decoration-color: currentColor !important;
+  text-decoration-color: var(--banner-link-underline-color, currentColor) !important;
+  text-decoration-thickness: var(--banner-link-underline-width, auto) !important;
   text-underline-offset: 0.14em;
 }
 
 .admonition:global(.alert) > .admonitionContent
   > :is(p, ul, ol, blockquote, h3, h4) a:not(:global(.custom-anchor-link)):is(:hover, :focus-visible) {
-  text-decoration-thickness: 2px !important;
+  text-decoration-color: currentColor !important;
+  text-decoration-thickness: var(--banner-link-hover-underline-width, 2px) !important;
 }
 
 .admonition:global(.alert) > .admonitionContent > .admonition {

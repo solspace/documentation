@@ -2,33 +2,29 @@ import React, { type ComponentType } from 'react';
 import clsx from 'clsx';
 import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Link from '@docusaurus/Link';
+import { useLocation } from '@docusaurus/router';
 import Translate from '@docusaurus/Translate';
 import {
-  useActivePlugin,
+  useActiveDocContext,
+  useActivePluginAndVersion,
   useDocVersionSuggestions,
   type GlobalVersion,
 } from '@docusaurus/plugin-content-docs/client';
 import { ThemeClassNames } from '@docusaurus/theme-common';
 import type { Props } from '@theme/DocVersionBanner';
-import type {
-  VersionBanner,
-  PropVersionMetadata,
-} from '@docusaurus/plugin-content-docs';
+import type { VersionBanner } from '@docusaurus/plugin-content-docs';
 import {
-  useDocsVersion,
   useDocsPreferredVersion,
 } from '@docusaurus/plugin-content-docs/client';
+import styles from './styles.module.css';
 
 type BannerLabelComponentProps = {
   siteTitle: string;
-  versionMetadata: PropVersionMetadata;
+  versionLabel: string;
   productName: string;
 };
 
-function getCurrentProductName(): string {
-  const currentPath =
-    typeof window !== 'undefined' ? window.location.pathname : '';
-
+function getCurrentProductName(currentPath: string): string {
   // Extract product name from the URL. For example:
   // - /craft/freeform -> Freeform
   // - /expressionengine/calendar -> Calendar
@@ -42,7 +38,7 @@ function getCurrentProductName(): string {
 
 function UnreleasedVersionLabel({
   siteTitle,
-  versionMetadata,
+  versionLabel,
   productName,
 }: BannerLabelComponentProps) {
   return (
@@ -51,7 +47,7 @@ function UnreleasedVersionLabel({
       description="The label used to tell the user that they're browsing an unreleased doc version"
       values={{
         siteTitle,
-        versionLabel: <b>{versionMetadata.label}</b>,
+        versionLabel: <b>{versionLabel}</b>,
         productName,
       }}
     >
@@ -63,8 +59,7 @@ function UnreleasedVersionLabel({
 }
 
 function UnmaintainedVersionLabel({
-  siteTitle,
-  versionMetadata,
+  versionLabel,
   productName,
 }: BannerLabelComponentProps) {
   return (
@@ -72,13 +67,12 @@ function UnmaintainedVersionLabel({
       id="theme.docs.versions.unmaintainedVersionLabel"
       description="The label used to tell the user that they're browsing an unmaintained doc version"
       values={{
-        siteTitle,
-        versionLabel: <b>{versionMetadata.label}</b>,
+        versionLabel: <b className={styles.versionPill}>{versionLabel}</b>,
         productName,
       }}
     >
       {
-        'You are viewing an older version of the {productName} documentation ({versionLabel}).'
+        'You’re viewing {productName} {versionLabel} docs.'
       }
     </Translate>
   );
@@ -91,58 +85,43 @@ const BannerLabelComponents: {
   unmaintained: UnmaintainedVersionLabel,
 };
 
-function BannerLabel(props: BannerLabelComponentProps) {
-  const BannerLabelComponent =
-    BannerLabelComponents[props.versionMetadata.banner!];
-  return <BannerLabelComponent {...props} />;
-}
-
 function LatestVersionSuggestionLabel({
   versionLabel,
 }: {
   versionLabel: string;
 }) {
-  // Spans only: the banner is wrapped in a single outer <Link> (no nested <a>).
-  const linkLike = 'text-black dark:text-white latest-version-link';
   return (
-    <Translate
-      id="theme.docs.versions.latestVersionSuggestionLabel"
-      description="The label used to tell the user to check the latest version"
-      values={{
-        versionLabel: (
-          <span className={linkLike}>
-            View the latest version (<b>{versionLabel}</b>) →
-          </span>
-        ),
-        latestVersionLink: (
-          <b>
-            <span className={linkLike}>
-              <Translate
-                id="theme.docs.versions.latestVersionLinkLabel"
-                description="The label used for the latest version suggestion link label"
-              >
-                latest version
-              </Translate>
-            </span>
-          </b>
-        ),
-      }}
-    >
-      {'{versionLabel}'}
-    </Translate>
+    <span className={styles.action}>
+      <span>
+        <Translate
+          id="theme.docs.versions.latestVersionSuggestionLabel"
+          description="The label used to tell the user to check the latest version"
+          values={{ versionLabel: <b className={styles.versionPill}>{versionLabel}</b> }}
+        >
+          {'Switch to latest {versionLabel}'}
+        </Translate>
+      </span>
+      <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M4 10h12m-5-5 5 5-5 5" />
+      </svg>
+    </span>
   );
 }
 
 function DocVersionBannerEnabled({
+  banner,
   className,
-  versionMetadata,
+  pluginId,
+  versionLabel,
 }: Props & {
-  versionMetadata: PropVersionMetadata;
-}): React.JSX.Element {
+  banner: VersionBanner;
+  pluginId: string;
+  versionLabel: string;
+}): React.JSX.Element | null {
   const {
     siteConfig: { title: siteTitle },
   } = useDocusaurusContext();
-  const { pluginId } = useActivePlugin({ failfast: true })!;
+  const { activeDoc } = useActiveDocContext(pluginId);
 
   const getVersionMainDoc = (version: GlobalVersion) =>
     version.docs.find((doc) => doc.id === version.mainDocId)!;
@@ -155,36 +134,34 @@ function DocVersionBannerEnabled({
   const latestVersionSuggestedDoc =
     latestDocSuggestion ?? getVersionMainDoc(latestVersionSuggestion);
 
-  const productName = getCurrentProductName();
+  const { pathname } = useLocation();
+  const productName = getCurrentProductName(pathname);
+  const BannerLabel = BannerLabelComponents[banner];
+
+  if (!activeDoc) {
+    return null;
+  }
 
   return (
     <Link
       to={latestVersionSuggestedDoc.path}
       onClick={() => savePreferredVersionName(latestVersionSuggestion.name)}
-      className="block no-underline hover:no-underline focus:no-underline"
+      className={clsx(className, ThemeClassNames.docs.docVersionBanner, styles.banner)}
     >
-      <div
-        className={clsx(
-          className,
-          ThemeClassNames.docs.docVersionBanner,
-          'top-notice'
-        )}
-        role="alert"
-      >
-        <div className="flex flex-wrap ml-2">
+      <span className={styles.message}>
+        <svg className={styles.icon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="9" />
+          <path d="M12 7v5l3 2" />
+        </svg>
+        <span>
           <BannerLabel
             siteTitle={siteTitle}
-            versionMetadata={versionMetadata}
+            versionLabel={versionLabel}
             productName={productName}
           />
-
-          <div className="ml-1">
-            <LatestVersionSuggestionLabel
-              versionLabel={latestVersionSuggestion.label}
-            />
-          </div>
-        </div>
-      </div>
+        </span>
+      </span>{' '}
+      <LatestVersionSuggestionLabel versionLabel={latestVersionSuggestion.label} />
     </Link>
   );
 }
@@ -192,14 +169,23 @@ function DocVersionBannerEnabled({
 export default function DocVersionBanner({
   className,
 }: Props): React.JSX.Element | null {
-  const versionMetadata = useDocsVersion();
-  if (versionMetadata.banner) {
-    return (
-      <DocVersionBannerEnabled
-        className={className}
-        versionMetadata={versionMetadata}
-      />
-    );
+  const context = useActivePluginAndVersion();
+  const version = context?.activeVersion;
+  if (!context || !version || version.isLast) {
+    return null;
   }
-  return null;
+
+  const { pluginId, pluginData } = context.activePlugin;
+  const versionIndex = pluginData.versions.findIndex(({ name }) => name === version.name);
+  const latestIndex = pluginData.versions.findIndex(({ isLast }) => isLast);
+  const banner = versionIndex < latestIndex ? 'unreleased' : 'unmaintained';
+
+  return (
+    <DocVersionBannerEnabled
+      banner={banner}
+      className={className}
+      pluginId={pluginId}
+      versionLabel={version.label}
+    />
+  );
 }

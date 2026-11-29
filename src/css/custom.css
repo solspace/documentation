@@ -15,6 +15,7 @@
 :root {
   --doc-sidebar-width: 300px;
   --doc-card-description-color: #52627a;
+  --doc-card-icon-filter: saturate(0.75) brightness(0.83);
   --doc-search-match-background: #f9db88;
   --doc-search-match-text: #382600;
   --ifm-background-color: #ffffff;
@@ -28,7 +29,8 @@
   --ifm-code-font-size: 84%;
   --docusaurus-highlighted-code-line-bg: rgba(33, 76, 131, 0.2);
   --ifm-link-decoration: none;
-  --ifm-link-hover-color: #058ffe;
+  --ifm-link-color: #215b9d;
+  --ifm-link-hover-color: #174d8e;
   --ifm-link-hover-decoration: none;
   --ifm-container-width-xl: 1540px;
   --ifm-table-border-color: var(--table-border-color);
@@ -57,6 +59,7 @@
   --ifm-blockquote-padding-horizontal: 15px;
   --ifm-blockquote-font-size: 15px;
   --ifm-blockquote-color: rgba(255, 255, 255, 0.8);
+  --ifm-hr-background-color: var(--docs-sidebar-rule);
   --ifm-menu-link-padding-horizontal: 0;
   --ifm-menu-link-padding-vertical: 7px;
   --ifm-menu-color: rgba(0, 0, 0, 0.9);
@@ -270,9 +273,12 @@ details ul:last-of-type {
  */
 html[data-theme='dark'] {
   --doc-card-description-color: #8c9aae;
+  --doc-card-icon-filter: saturate(0.62) brightness(1.16);
   --doc-search-match-background: #755522;
   --doc-search-match-text: #fff1c2;
   --ifm-color-primary: #058ffe;
+  --ifm-link-color: #78b8f5;
+  --ifm-link-hover-color: #a5d0fa;
   --ifm-color-primary-dark: #21af90;
   --ifm-color-primary-darker: #1fa588;
   --ifm-color-primary-darkest: #1a8870;
@@ -327,15 +333,15 @@ html[data-theme='dark'] {
   padding-right: 25px;
 }
 
-/* Blockquote */
-blockquote {
+/* Review quotes and quotes outside documentation articles. */
+blockquote:where(:not(.theme-doc-markdown *), .review-card *, .quote-grid *) {
   background: rgba(5, 143, 254, 0.05) !important;
   border-radius: 5px;
 }
-blockquote p {
+blockquote:where(:not(.theme-doc-markdown *), .review-card *, .quote-grid *) p {
   color: rgba(0, 0, 0, 0.7);
 }
-html[data-theme='dark'] blockquote p {
+html[data-theme='dark'] blockquote:where(:not(.theme-doc-markdown *), .review-card *, .quote-grid *) p {
   color: rgba(255, 255, 255, 0.7);
 }
 
@@ -361,15 +367,9 @@ html[data-theme='dark'] blockquote p {
 .docs-doc-page .theme-doc-markdown a.doc-md-inline-link,
 .docs-doc-page .theme-doc-markdown .table-of-contents a,
 .external-link {
-  border-bottom: 1px solid #058ffe;
+  border-bottom: 1px solid currentColor;
   transition: border-color 0.5s, color 0.5s;
   font-weight: 500;
-}
-
-.docs-doc-page .theme-doc-markdown a.doc-md-inline-link:hover,
-.docs-doc-page .theme-doc-markdown .table-of-contents a:hover,
-.external-link:hover {
-  border-bottom: 1px solid #ff6624;
 }
 
 /* External / new-tab links: icon after label (target set by Docusaurus Link) */
@@ -384,12 +384,8 @@ html[data-theme='dark'] blockquote p {
 }
 
 .text-link {
-  border-bottom: 1px solid #058ffe !important;
+  border-bottom: 1px solid currentColor !important;
   transition: all 0.5s;
-}
-
-.text-link:hover {
-  border-bottom: 1px solid #ff6624 !important;
 }
 
 /* Markdown strike tag */
@@ -633,11 +629,17 @@ html {
 
 /* Button */
 .primary-btn {
-  @apply relative w-fit mb-2 inline-block font-medium rounded-full transition-all duration-500 bg-[#ff6624] text-white hover:text-white;
-  border: 2px solid #ff6624;
+  @apply relative w-fit mb-2 inline-block font-medium rounded-full transition-all duration-500;
+  border: 2px solid color-mix(in srgb, var(--orange-text) 30%, transparent);
+  background-color: color-mix(in srgb, var(--orange-text) 10%, transparent);
+  color: var(--orange-text);
 }
-.primary-btn:hover {
-  background-color: rgba(255, 102, 36, 0.8);
+
+.primary-btn:is(:hover, :focus-visible) {
+  border-color: color-mix(in srgb, var(--orange-text) 48%, transparent);
+  background-color: color-mix(in srgb, var(--orange-text) 17%, transparent);
+  color: var(--orange-text);
+  text-decoration: none;
 }
 
 .primary-btn > span {
@@ -663,23 +665,12 @@ html {
 }
 
 .primary-btn.outline-btn {
-  color: #ffffff;
-  border: 2px solid #ff6624;
   background: transparent;
   padding-top: 6.5px;
   padding-bottom: 6.5px;
 }
-.primary-btn.outline-btn:hover {
-  color: #ffffff;
-  border: 2px solid #ff6624;
-  background: rgba(255, 255, 255, 0.1);
-}
-[data-theme='light'] .primary-btn.outline-btn {
-  color: #ff6624;
-  background: #ffffff;
-}
-[data-theme='light'] .primary-btn.outline-btn:hover {
-  color: #ff6624;
+.primary-btn.outline-btn:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--orange-text) 9%, transparent);
 }
 .docs-doc-id-landing-page main .primary-btn.outline-btn {
   padding-top: 0.5rem;
@@ -827,14 +818,15 @@ html[data-theme='dark'] .docs-badge.addon { --badge-ink: #a9d3f0; }
   vertical-align: middle;
 }
 
-h1 { --heading-badge-offset: -0.25rem; }
-h2 { --heading-badge-offset: -0.1875rem; }
-h3 { --heading-badge-offset: -0.125rem; }
-
-:is(h1, h2, h3) > :is(.docs-badge, .badge-group) {
+/* Keep the badge label near the top of the heading's visible letters. */
+:is(h1, h2, h3, h4) :is(.docs-badge, .badge-group):not(.badge-group > .docs-badge) {
+  vertical-align: text-top;
   position: relative;
-  inset-block-start: var(--heading-badge-offset);
+  inset-block-start: var(--heading-badge-inset, 0);
 }
+
+h1 { --heading-badge-inset: 0.25rem; }
+h2 { --heading-badge-inset: 0.0625rem; }
 
 .badge-group > .docs-badge {
   margin: 0;
@@ -1170,6 +1162,81 @@ html[data-theme='light'] .theme-doc-markdown {
   }
 }
 
+/* Opt-in compact documentation disclosures */
+.theme-doc-markdown details.doc-compact-disclosure.alert--info {
+  margin: 0.65rem 0 0 !important;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+
+.theme-doc-markdown:has(.doc-compact-disclosure) {
+  --compact-disclosure-link-color: var(--ifm-link-color);
+  --compact-disclosure-link-hover-color: var(--ifm-link-hover-color);
+}
+
+details.doc-compact-disclosure.alert--info a.doc-md-inline-link:not(:where(.theme-admonition a)) {
+  color: var(--compact-disclosure-link-color) !important;
+  border-bottom-color: currentColor !important;
+}
+
+details.doc-compact-disclosure.alert--info a.doc-md-inline-link:not(:where(.theme-admonition a)):hover {
+  color: var(--compact-disclosure-link-hover-color) !important;
+}
+
+.theme-doc-markdown details.doc-compact-disclosure.alert--info > summary {
+  display: flex;
+  align-items: center;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.38rem 2rem 0.38rem 0.7rem;
+  border: 1px solid var(--doc-card-border, var(--docs-sidebar-rule));
+  border-radius: 0.45rem;
+  background: var(--doc-card-surface, var(--docs-sidebar-hover));
+  color: var(--docs-sidebar-group);
+  cursor: pointer;
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.doc-compact-disclosure > summary::after {
+  content: '';
+  order: -1;
+  flex: 0 0 auto;
+  inline-size: 1.05rem;
+  block-size: 1.05rem;
+  margin-inline-end: 0.4rem;
+  background: var(--docs-sidebar-active);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cg fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='9'/%3E%3Cpath d='M12 11v5'/%3E%3C/g%3E%3Ccircle cx='12' cy='7.75' r='1'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+@media (forced-colors: active) {
+  .doc-compact-disclosure > summary::after {
+    forced-color-adjust: none;
+    background: CanvasText;
+  }
+}
+
+.theme-doc-markdown details.doc-compact-disclosure.alert--info > summary:is(:hover, :focus-visible) {
+  border-color: var(--docs-sidebar-active);
+  background: var(--doc-card-hover-surface, var(--docs-sidebar-selected));
+}
+
+.theme-doc-markdown details.doc-compact-disclosure.alert--info > summary::before {
+  inset-block-start: 50% !important;
+  inset-inline: auto 0.75rem;
+  border-color: var(--docs-sidebar-active);
+}
+
+.theme-doc-markdown details.doc-compact-disclosure.alert--info > div > div {
+  padding: 0.95rem 0 0;
+}
+
+.doc-compact-disclosure > div > div > ul:last-of-type:has(+ *) {
+  margin-block-end: 0.9rem !important;
+}
+
 /* Common Issues */
 
 .common-issues {
@@ -1339,6 +1406,10 @@ secret:before,
 }
 
 /* Card Icons */
+.docs-card-icon {
+  filter: var(--doc-card-icon-filter);
+}
+
 .filter-icons {
   filter: brightness(0) invert(1);
 }
@@ -1675,8 +1746,8 @@ table th {
   text-align: left;
 }
 
-/* Field references give property names and explanations a consistent width. */
-.field-properties table {
+/* Reference tables give names and descriptions consistent widths. */
+:is(.field-properties, .console-command-options) table {
   display: table;
   width: 100%;
   clip-path: inset(0 round var(--table-radius));
@@ -1686,7 +1757,11 @@ table th {
   width: 40%;
 }
 
-.field-properties td:first-child code {
+.console-command-options th:first-child {
+  width: 34%;
+}
+
+:is(.field-properties, .console-command-options) td:first-child code {
   white-space: normal;
   overflow-wrap: anywhere;
 }
@@ -1836,56 +1911,90 @@ html[data-theme='dark'] .compare-future {
   padding-left: 0;
 }
 
-/* Changelog Styles */
-html[class*='docs-doc-id-setup/changelog'] h3 + ul li {
-  list-style: none;
+/* Changelog item icons */
+html:is([class*='docs-doc-id-setup/changelog'], [class*='docs-doc-id-users/changelog']) .theme-doc-markdown {
+  --changelog-fix-ink: #6a50a2;
+  --changelog-deprecation-ink: #915900;
 }
 
-html[class*='docs-doc-id-setup/changelog'] h3[id^='changed'] + ul li:before,
-html[class*='docs-doc-id-setup/changelog'] h3[id^='fixed'] + ul li:before,
-html[class*='docs-doc-id-setup/changelog'] h3[id^='added'] + ul li:before,
-html[class*='docs-doc-id-setup/changelog'] h3[id^='deprecated'] + ul li:before,
-html[class*='docs-doc-id-setup/changelog'] h3[id^='removed'] + ul li:before,
-html[class*='docs-doc-id-setup/changelog'] h3[id^='security'] + ul li:before {
-  content: '' !important;
-  display: inline-block !important;
-  height: 12px !important;
-  width: 12px !important;
-  margin-left: -20px;
-  margin-right: 8px;
-  background: url(/icons/docs/change.svg);
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
+html[data-theme='dark']:is([class*='docs-doc-id-setup/changelog'], [class*='docs-doc-id-users/changelog']) .theme-doc-markdown {
+  --changelog-fix-ink: #bda8ef;
+  --changelog-deprecation-ink: #ffc45c;
 }
 
-html[class*='docs-doc-id-setup/changelog'] h3[id^='fixed'] + ul li:before {
-  background: url(/icons/docs/fix.svg) !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
+.theme-doc-markdown h3[id^='added'] + ul {
+  --changelog-icon: url('/icons/docs/add.svg');
+  --changelog-ink: var(--table-checkmark-color);
 }
 
-html[class*='docs-doc-id-setup/changelog'] h3[id^='added'] + ul li:before {
-  background: url(/icons/docs/add.svg);
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
+.theme-doc-markdown h3[id^='changed'] + ul {
+  --changelog-icon: url('/icons/docs/change.svg');
+  --changelog-ink: var(--ifm-link-color);
 }
 
-html[class*='docs-doc-id-setup/changelog'] h3[id^='deprecated'] + ul li:before {
-  background: url(/icons/docs/deprecate.svg) !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
+.theme-doc-markdown h3[id^='fixed'] + ul {
+  --changelog-icon: url('/icons/docs/fix.svg');
+  --changelog-ink: var(--changelog-fix-ink);
 }
 
-html[class*='docs-doc-id-setup/changelog'] h3[id^='removed'] + ul li:before {
-  background: url(/icons/docs/remove.svg) !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
+.theme-doc-markdown h3[id^='deprecated'] + ul {
+  --changelog-icon: url('/icons/docs/deprecate.svg');
+  --changelog-ink: var(--changelog-deprecation-ink);
 }
 
-html[class*='docs-doc-id-setup/changelog'] h3[id^='security'] + ul li:before {
-  background: url(/icons/docs/security.svg) !important;
-  background-size: contain !important;
-  background-repeat: no-repeat !important;
+.theme-doc-markdown h3[id^='removed'] + ul {
+  --changelog-icon: url('/icons/docs/remove.svg');
+  --changelog-ink: var(--table-unavailable-mark-color);
+}
+
+.theme-doc-markdown h3[id^='security'] + ul {
+  --changelog-icon: url('/icons/docs/security.svg');
+  --changelog-ink: color-mix(in srgb, var(--table-unavailable-mark-color) 70%, var(--docs-sidebar-text));
+}
+
+:where(html:is([class*='docs-doc-id-setup/changelog'], [class*='docs-doc-id-users/changelog']))
+.theme-doc-markdown h3:is([id^='added'], [id^='changed'], [id^='fixed'], [id^='deprecated'], [id^='removed'], [id^='security']) + ul {
+  padding-inline-start: 1.625rem;
+
+  > li {
+    position: relative;
+  }
+
+  > li::marker {
+    color: transparent;
+  }
+
+  > li::before,
+  > li::after {
+    content: '';
+    position: absolute;
+    pointer-events: none;
+  }
+
+  > li::before {
+    inset-block-start: calc((1lh - 1.125rem) / 2);
+    inset-inline-start: -1.625rem;
+    inline-size: 1.125rem;
+    block-size: 1.125rem;
+    border-radius: 0.3125rem;
+    background: color-mix(in srgb, var(--changelog-ink) 12%, transparent);
+  }
+
+  > li::after {
+    inset-block-start: calc((1lh - 0.8125rem) / 2);
+    inset-inline-start: -1.46875rem;
+    inline-size: 0.8125rem;
+    block-size: 0.8125rem;
+    background: var(--changelog-ink);
+    mask: var(--changelog-icon) center / contain no-repeat;
+  }
+
+  @media (forced-colors: active) {
+    > li::after {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 }
 
 /* Common Issues checklists */
@@ -1976,6 +2085,14 @@ html[class*='docs-doc-id-setup/changelog'] h3[id^='security'] + ul li:before {
 
 .steps-wrapper:last-child {
   margin-block-end: 0;
+}
+
+.theme-doc-markdown > h2 + .steps-wrapper {
+  margin-block-start: 1.5rem;
+}
+
+.theme-doc-markdown > h3 + .steps-wrapper {
+  margin-block-start: 1.125rem;
 }
 
 .step {
@@ -2176,22 +2293,22 @@ html[data-theme='light'].docs-doc-id-intro .landing-cms-for {
 }
 .landing-header .primary-btn,
 .landing-header-buttons .DocSearch.DocSearch-Button {
-  color: #ff6624;
+  color: #a84416;
   font-size: 1.25rem;
   background: #ffffff;
   border: 2px solid #ffffff;
   transition: all 0.2s !important;
 }
-.landing-header .primary-btn:hover,
+.landing-header .primary-btn:is(:hover, :focus-visible),
 .landing-header-buttons .DocSearch.DocSearch-Button:hover {
-  color: #ff6624;
+  color: #a84416;
   background: #f5f9ff;
 }
 .landing-header .primary-btn.outline-btn {
   color: #ffffff;
   background: transparent;
 }
-.landing-header .primary-btn.outline-btn:hover {
+.landing-header .primary-btn.outline-btn:is(:hover, :focus-visible) {
   color: #ffffff;
   border-color: #ffffff;
   background: rgba(255, 255, 255, 0.1);
@@ -2201,9 +2318,9 @@ html[data-theme='light'].docs-doc-id-intro .landing-cms-for {
     Noto Sans, sans-serif, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial,
     sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol';
   font-weight: 500;
-  color: #ffffff;
-  background: #ff6624;
-  border-color: #ff6624;
+  color: #35180e;
+  background: #ffb994;
+  border-color: #ffb994;
   padding: 0.4rem 2rem 0.4rem 2rem;
   margin: 0 -0.25rem -12px 0;
   transition: all 500ms;
@@ -2213,7 +2330,7 @@ html[data-theme='light'].docs-doc-id-intro .landing-cms-for {
   padding: 0 0 0 8px !important;
 }
 .landing-header-buttons .DocSearch.DocSearch-Button:hover {
-  color: #ff6624;
+  color: #a84416;
   border-color: #ffffff;
   background: #ffffff;
   box-shadow: none;
@@ -2229,14 +2346,7 @@ html[data-theme='light'].docs-doc-id-intro .landing-cms-for {
   .DocSearch.DocSearch-Button
   > span
   .DocSearch-Search-Icon {
-  color: #ffffff;
-  display: block;
-}
-.landing-header-buttons
-  .DocSearch.DocSearch-Button:hover
-  > span
-  .DocSearch-Search-Icon {
-  color: #ff6624;
+  color: currentColor;
   display: block;
 }
 
@@ -2502,7 +2612,8 @@ details.hidden-heading .tabs-container:last-of-type {
   font-weight: 700;
 }
 
-.theme-code-block {
+.theme-code-block,
+.docs-example-prompt {
   --code-control-ink: #3d526d;
   --code-control-border: #9aadc4;
   --code-control-surface: #eaf0f8;
@@ -2512,7 +2623,7 @@ details.hidden-heading .tabs-container:last-of-type {
   --code-control-gap: 0.2rem;
 }
 
-html[data-theme='dark'] .theme-code-block {
+html[data-theme='dark'] :is(.theme-code-block, .docs-example-prompt) {
   --code-control-ink: #ccd9ec;
   --code-control-border: #5f748f;
   --code-control-surface: #202b3a;
@@ -2543,7 +2654,8 @@ html[data-theme='dark'] .theme-code-block {
   padding-inline-end: calc(var(--ifm-pre-padding) + var(--code-control-clearance));
 }
 
-.theme-code-block [class^="codeBlockContent"] > div[class^="buttonGroup"] > button {
+.theme-code-block [class^="codeBlockContent"] > div[class^="buttonGroup"] > button,
+.docs-example-prompt .docs-example-prompt__copy {
   justify-content: center;
   box-sizing: border-box;
   inline-size: var(--code-control-size);
@@ -2556,7 +2668,8 @@ html[data-theme='dark'] .theme-code-block {
   transition: background-color var(--ifm-transition-fast) ease;
 }
 
-.theme-code-block [class^="codeBlockContent"] > div[class^="buttonGroup"] > button:is(:hover, :focus-visible, [class*="wordWrapButtonEnabled"]) {
+.theme-code-block [class^="codeBlockContent"] > div[class^="buttonGroup"] > button:is(:hover, :focus-visible, [class*="wordWrapButtonEnabled"]),
+.docs-example-prompt .docs-example-prompt__copy:is(:hover, :focus-visible) {
   border-color: var(--code-control-accent);
   background: var(--code-control-hover);
   color: var(--code-control-accent);
@@ -2566,7 +2679,8 @@ html[data-theme='dark'] .theme-code-block {
   color: inherit;
 }
 
-.theme-code-block [class^="buttonGroup"] > button:focus-visible {
+.theme-code-block [class^="buttonGroup"] > button:focus-visible,
+.docs-example-prompt__copy:focus-visible {
   outline: 2px solid var(--code-control-accent);
   outline-offset: 2px;
 }
@@ -2581,6 +2695,15 @@ html[data-theme='light'] .theme-code-block {
 
 html[data-theme='light'] .theme-code-block:not(.language-cli) {
   border: 1px solid #d7e0eb;
+}
+
+html[data-theme='dark'] .theme-code-block {
+  /* Docusaurus sets the Prism surface inline on the block and its pre. */
+  --prism-background-color: #131c28 !important;
+}
+
+html[data-theme='dark'] .theme-code-block pre.prism-code {
+  background-color: var(--prism-background-color) !important;
 }
 
 html[data-theme='light'] .prism-code .token.terminal-warning {
@@ -2697,81 +2820,6 @@ html[data-theme='dark'] .language-cli:before {
   left: 20px;
   border: none;
   border-radius: 50%;
-}
-
-/* Version Banner */
-.top-notice {
-  color: #000;
-  display: block;
-  top: 0 !important;
-  margin: 5px 20px 40px !important;
-  background: linear-gradient(
-    50deg,
-    rgba(0, 173, 156, 0.3),
-    rgba(172, 198, 0, 0.3) 50%,
-    rgba(115, 0, 250, 0.3)
-  ) !important;
-  transition: all 0.5s;
-  left: 0;
-  padding: 15px 25px 15px 15px !important;
-  border: 0 !important;
-  position: relative;
-  z-index: 3;
-  border-radius: 10px;
-  transition: all 0.5s;
-  cursor: pointer;
-  font-size: 14px;
-  font-weight: 500;
-}
-
-html[data-theme='dark'] .top-notice {
-  color: #fff;
-}
-
-.top-notice:hover {
-  text-decoration: none !important;
-  border: none !important;
-  background: linear-gradient(
-    50deg,
-    rgba(172, 198, 0, 0.3),
-    rgba(115, 0, 250, 0.3) 50%,
-    rgba(0, 173, 156, 0.3)
-  ) !important;
-  transition: all 0.5s;
-}
-
-.top-notice:before {
-  content: '\272D';
-  color: #14314b;
-  font-size: 16px;
-  line-height: 23px;
-  background: #acc600;
-  text-align: center;
-  position: absolute;
-  margin: 7px 0 0 -31px !important;
-  top: 6px !important;
-  left: 20px;
-  border: none;
-  border-radius: 50%;
-  width: 25px;
-  height: 25px;
-  font-weight: 700;
-  transition: all 0.5s;
-}
-
-.top-notice .latest-version-link {
-  font-weight: bold;
-  border-bottom: 1px solid #acc600;
-  transition: all 0.5s;
-}
-
-.top-notice .latest-version-link:hover {
-  font-weight: bold;
-  color: #000 !important;
-}
-
-html[data-theme='dark'] .top-notice .latest-version-link:hover {
-  color: #fff !important;
 }
 
 /* Change Affects */
@@ -3050,15 +3098,155 @@ h2 + h4 {
 .theme-doc-markdown {
   --doc-prose-color: #4c5b71;
   --doc-setting-label-color: #57677c;
+  --doc-quote-border: color-mix(in srgb, var(--ifm-color-primary) 42%, var(--docs-sidebar-rule));
+  --doc-inline-code-background: #edf3fa;
+  --doc-inline-code-border: #e0e9f4;
+  --doc-inline-code-color: #284968;
 }
 
 html[data-theme='dark'] .theme-doc-markdown {
   --doc-prose-color: #aab8ca;
   --doc-setting-label-color: #9aa5b5;
+  --doc-inline-code-background: #1a2634;
+  --doc-inline-code-border: #242f3f;
+  --doc-inline-code-color: #cddff2;
 }
 
-.theme-doc-markdown > :is(p, ul, ol) {
+.theme-doc-markdown > :is(p, ul, ol),
+.theme-doc-markdown .step-content :where(p, ul, ol) {
   color: var(--doc-prose-color);
+}
+
+.theme-doc-markdown :where(code:not(pre code)) {
+  background-color: var(--doc-inline-code-background);
+  border-color: var(--doc-inline-code-border);
+}
+
+.theme-doc-markdown :where(code:not(pre code, a code)) {
+  color: var(--doc-inline-code-color);
+}
+
+.theme-doc-markdown :where(blockquote:not(.review-card *, .quote-grid *), .docs-example-prompt) {
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--doc-quote-border);
+  border-radius: 0.625rem;
+  background: color-mix(in srgb, var(--docs-sidebar-active) 5%, var(--ifm-background-color));
+  color: var(--ifm-font-color-base);
+  font-size: inherit;
+  font-style: italic;
+}
+
+.theme-doc-markdown :is(blockquote:not(.review-card *, .quote-grid *), .docs-example-prompt) :where(figcaption, pre, code, kbd, samp) {
+  font-style: normal;
+}
+
+.theme-doc-markdown .docs-example-prompt {
+  position: relative;
+  margin-block: 1.75rem 1.875rem;
+  padding: 1.125rem;
+}
+
+.docs-example-prompt:has(+ .docs-prompt-explanation) {
+  margin-block-end: 0;
+}
+
+.docs-prompt-explanation {
+  --prompt-explanation-gap: 0.75rem;
+  position: relative;
+  margin-block: var(--prompt-explanation-gap) 2.25rem;
+  margin-inline-start: 1.125rem;
+  padding-inline-start: 1.375rem;
+  color: var(--doc-prose-color);
+}
+
+.docs-prompt-explanation__arrow {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--prompt-explanation-gap));
+  inset-inline-start: 0;
+  inline-size: 1rem;
+  block-size: calc(var(--prompt-explanation-gap) + 0.5lh + 0.25rem);
+  fill: none;
+  stroke: var(--doc-quote-border);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.docs-prompt-explanation__arrow:dir(rtl) {
+  transform: scaleX(-1);
+}
+
+.docs-prompt-explanation > :last-child {
+  margin-block-end: 0;
+}
+
+.docs-example-prompt > figcaption {
+  position: absolute;
+  inset-block-start: -0.5px;
+  inset-inline-start: 0.625rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-inline: 0.375rem;
+  border-radius: 0.25rem;
+  background: var(--ifm-background-color);
+  color: var(--docs-sidebar-muted);
+  font-size: 0.75rem;
+  font-weight: 550;
+  line-height: 1.25;
+  transform: translateY(-50%);
+}
+
+.docs-example-prompt__body {
+  padding-inline-end: var(--code-control-size);
+}
+
+.docs-example-prompt__body > :last-child {
+  margin-block-end: 0;
+}
+
+.docs-example-prompt__copy {
+  position: absolute;
+  inset-block-start: 0.8125rem;
+  inset-inline-end: 0.75rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid;
+  border-radius: var(--ifm-global-radius);
+  font-style: normal;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .docs-example-prompt:not(:hover, :focus-within) .docs-example-prompt__copy,
+  .theme-code-block:not(:hover, :focus-within) [class^="codeBlockContent"] > div[class^="buttonGroup"] > button {
+    --code-control-reveal-offset: 0.1875rem;
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .docs-example-prompt .docs-example-prompt__copy,
+  .theme-code-block [class^="codeBlockContent"] > div[class^="buttonGroup"] > button {
+    translate: 0 var(--code-control-reveal-offset, 0px);
+    transition: opacity 160ms ease-out, translate 160ms ease-out, background-color var(--ifm-transition-fast) ease;
+  }
+}
+
+.docs-example-prompt__copy svg {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.docs-example-prompt__copy-success {
+  color: var(--table-checkmark-color);
+}
+
+.docs-example-prompt__copy-error {
+  display: block;
+  margin-block-start: 0.5rem;
+  color: var(--doc-prose-color);
+  font-style: normal;
 }
 
 .theme-doc-markdown > [data-setting-meta] dt {

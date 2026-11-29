@@ -1,0 +1,80 @@
+---
+title: Freeform MCP
+description: Connect an AI client to Freeform through Craft CMS to build forms, check delivery, and report on submissions.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+import demoVideo from '@site/static/videos/craft/freeform/v5/mcp-demo.mp4';
+import demoPoster from '@site/static/img/craft/freeform/v5/feature/mcp-demo-poster.webp';
+import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
+
+# Freeform <span className="whitespace-nowrap">MCP<Badge type="feature" text="New in 5.19+" /></span>
+
+Connect an AI client to Freeform through Craft CMS's Model Context Protocol (MCP) server. With Freeform 5.19, you can ask the client to inspect your forms, make permitted changes, or answer questions about submission activity.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Set Up MCP',
+      description: 'Connect your client over authenticated HTTP or run the MCP server locally. Then verify your first tool call.',
+      icon: Icons.KeysIcon,
+      fullCardLink: '/craft/freeform/v5/setup/mcp/',
+    },
+    {
+      title: 'Explore Workflows',
+      description: 'Try prompts and tool examples for form building, translations, launch checks, and reporting.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '/craft/freeform/v5/guides/mcp/',
+    },
+    {
+      title: 'Tools Reference',
+      description: 'Look up each MCP tool and the permissions, settings, and access level it requires.',
+      icon: Icons.ClipboardIcon,
+      fullCardLink: '/craft/freeform/v5/mcp/tools-reference/',
+    },
+    {
+      title: 'Review MCP Settings',
+      description: 'Manage approval for destructive field changes and access to individual submission answers.',
+      icon: Icons.ConfigPageIcon,
+      fullCardLink: '/craft/freeform/v5/configuration/settings/general/#mcp',
+    },
+  ]}
+/>
+
+## See MCP in Action
+
+In this demo, an AI client adds a required **Session** dropdown with Morning and Afternoon choices to the Workshop Registration form. It then counts the previous week’s registrations, excluding spam.
+
+<video
+  src={demoVideo}
+  poster={demoPoster}
+  aria-label="Freeform MCP demo showing a form edit and a registration count"
+  autoPlay
+  loop
+  muted
+  playsInline
+  width={1600}
+  height={1000}
+  style={{ height: 'auto' }}
+/>
+
+## What You Can Do
+
+- **Build and update forms.** Create pages and fields, link choices to Craft content, and configure conditional rules or site translations where your edition supports them.
+- **Check a form before launch.** Audit the configuration, make a test copy with delivery disabled, preview notification text, and inspect recorded delivery activity.
+- **Report on submissions.** Count stored submissions, compare activity across sites, or group responses by date, status, or a custom choice.
+
+<ExamplePrompt>
+
+Find the workshop registration form on my primary site. Show its required fields and tell me what visitors see after submitting.
+
+</ExamplePrompt>
+
+## Access and Approvals
+
+The client acts with your Craft account's [Freeform permissions](../configuration/permissions.mdx#mcp-access). With authenticated HTTP, the access level you grant also applies.
+
+By default, you [review destructive field changes in the Craft control panel](/craft/freeform/v5/guides/mcp/#review-field-changes) before they take effect. Access to individual submission answers is disabled by default.

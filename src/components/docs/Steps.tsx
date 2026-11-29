@@ -1,7 +1,7 @@
 import React from 'react';
 
 interface StepMarkdownProps {
-  stepTitle?: string;
+  stepTitle?: React.ReactNode;
   stepNumber?: number;
   children?: React.ReactNode;
 }

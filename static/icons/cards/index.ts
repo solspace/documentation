@@ -100,6 +100,7 @@ export default {
   LogoFreeformIcon: 'logo-freeform',
   MagicWandIcon: 'magic-wand',
   MailingListIcon: 'mailing-list',
+  McpIcon: 'mcp',
   MegaphoneIcon: 'megaphone',
   MoreIcon: 'more',
   MultipleEmailTemplateIcon: 'multiple-email-template',

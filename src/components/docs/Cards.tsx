@@ -184,7 +184,7 @@ const Card: React.FC<NavigationCardProps> = ({
         {icon && (
           <img
             src={iconSrc}
-            className={clsx(navigationStyles.icon, filterIcon && 'filter-icons')}
+            className={clsx(navigationStyles.icon, filterIcon ? 'filter-icons' : 'docs-card-icon')}
             alt=""
             width={22}
             height={22}
@@ -215,7 +215,7 @@ const Card: React.FC<NavigationCardProps> = ({
         {icon && (
           <img
             src={iconSrc}
-            className={`absolute top-1 left-1 size-5 mb-2 ${filterIcon ? 'filter-icons' : ''}`}
+            className={`absolute top-1 left-1 size-5 mb-2 ${filterIcon ? 'filter-icons' : 'docs-card-icon'}`}
             alt={title || 'Freeform'}
           />
         )}
@@ -344,7 +344,7 @@ const IntroCard: React.FC<CardProps> = ({
         {icon && (
           <img
             src={iconSrc}
-            className={`absolute top-1 left-1 size-5 mb-2 ${filterIcon ? 'filter-icons' : ''}`}
+            className={`absolute top-1 left-1 size-5 mb-2 ${filterIcon ? 'filter-icons' : 'docs-card-icon'}`}
             alt={title || 'Freeform'}
           />
         )}

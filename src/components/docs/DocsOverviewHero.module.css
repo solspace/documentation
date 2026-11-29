@@ -1,0 +1,231 @@
+:global(.theme-layout-main):has(.hero) {
+  --archive-glow: rgb(39 109 201 / 15%);
+  --docs-sidebar-menu-background: transparent;
+  --docs-sidebar-search-background: transparent;
+  --docs-sidebar-search-backdrop: blur(12px);
+  position: relative;
+  isolation: isolate;
+}
+
+:global([data-theme='dark'] .theme-layout-main):has(.hero) {
+  --archive-glow: rgb(42 94 166 / 40%);
+}
+
+:global(.theme-layout-main):has(.hero.calendar) {
+  --archive-glow: rgb(221 115 53 / 16%);
+  --hero-contour-filter: sepia(1) saturate(1.8);
+}
+
+:global([data-theme='dark'] .theme-layout-main):has(.hero.calendar) {
+  --archive-glow: rgb(174 83 45 / 32%);
+}
+
+:global(.theme-layout-main):has(.hero)::before,
+:global(.theme-layout-main):has(.hero)::after {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 36rem;
+  pointer-events: none;
+  content: '';
+}
+
+:global(.theme-layout-main):has(.hero)::before {
+  background: radial-gradient(ellipse 77% 100% at 49% 0%, var(--archive-glow), transparent 82%);
+}
+
+:global(.theme-layout-main):has(.hero)::after {
+  background: url('/img/support-contours.svg') center top / max(100%, 48rem) auto no-repeat;
+  mask-image: radial-gradient(ellipse 55% 95% at 49% 5%, #000 30%, transparent 91%);
+  filter: var(--hero-contour-filter, none);
+  opacity: 0.27;
+}
+
+.hero {
+  --hero-ink: var(--docs-sidebar-group);
+  --hero-muted: var(--docs-sidebar-text);
+  --hero-accent: var(--ifm-link-color);
+  --hero-control: var(--ifm-background-color);
+  --hero-control-hover: var(--docs-sidebar-hover);
+  --hero-line: var(--docs-sidebar-rule);
+  --hero-primary: #1d5bc6;
+  --hero-primary-hover: #2366d5;
+  --hero-primary-ink: #fff;
+  padding: clamp(1.125rem, 2vw, 1.5rem) clamp(0.75rem, 3vw, 2rem) clamp(1.75rem, 4.5vw, 4rem);
+  color: var(--hero-ink);
+  text-align: center;
+}
+
+:global([data-theme='dark']) .hero {
+  --hero-ink: #f1f6ff;
+  --hero-muted: #bccde5;
+  --hero-accent: #91ccff;
+  --hero-control: #0d1728;
+  --hero-control-hover: #173054;
+  --hero-line: #38547a;
+}
+
+.hero.calendar {
+  --hero-accent: var(--orange-text);
+  --hero-control: color-mix(in srgb, var(--ifm-background-color) 94%, var(--orange-text));
+  --hero-control-hover: color-mix(in srgb, var(--ifm-background-color) 86%, var(--orange-text));
+  --hero-line: color-mix(in srgb, var(--docs-sidebar-rule) 76%, var(--orange-text));
+  --hero-primary: color-mix(in srgb, var(--orange-button) 92%, black);
+  --hero-primary-hover: color-mix(in srgb, var(--orange-button-hover) 92%, black);
+  --hero-primary-ink: var(--orange-button-text);
+}
+
+:global([data-theme='dark']) .hero.calendar {
+  --hero-primary: var(--orange-button);
+  --hero-primary-hover: var(--orange-button-hover);
+}
+
+.brand {
+  --brand-gap: clamp(1rem, 2vw, 1.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--brand-gap);
+  margin-block-end: 0.875rem;
+  color: var(--hero-muted);
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
+  font-weight: 650;
+}
+
+.productLogo {
+  flex: none;
+  width: clamp(3rem, 4vw, 4rem);
+  height: auto;
+}
+
+.platform {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: clamp(2rem, 2.75vw, 2.625rem);
+  padding-inline-start: var(--brand-gap);
+  border-inline-start: 1px solid var(--hero-line);
+}
+
+.platform img {
+  flex: none;
+  width: clamp(1.5rem, 2.1vw, 2rem);
+  height: clamp(1.5rem, 2.1vw, 2rem);
+  object-fit: contain;
+  filter: brightness(0);
+}
+
+:global([data-theme='dark']) .platform img {
+  filter: brightness(0) invert(1);
+}
+
+.hero h1.title {
+  margin: 0;
+  color: var(--hero-ink);
+  font-size: clamp(2.375rem, 6.5vw, 6rem);
+  font-weight: 750;
+  line-height: 1.05;
+  letter-spacing: -0.05em;
+  opacity: 1;
+}
+
+.title span {
+  color: var(--hero-accent);
+  white-space: nowrap;
+}
+
+.hero p.summary {
+  max-width: 48ch;
+  margin: 0.875rem auto 1.375rem;
+  color: var(--hero-muted);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.hero .actions :is(.primary, .secondary),
+.search :global(.DocSearch-Button) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  box-sizing: border-box;
+  height: 3rem;
+  margin: 0;
+  padding: 0.5rem 0.8rem;
+  border: 1px solid var(--hero-line);
+  border-radius: 0.625rem;
+  background: var(--hero-control);
+  color: var(--hero-ink);
+  box-shadow: none;
+  font-size: 0.9375rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.hero .actions .primary {
+  border-color: transparent;
+  background: var(--hero-primary);
+  color: var(--hero-primary-ink);
+}
+
+.hero .actions .primary:hover {
+  background: var(--hero-primary-hover);
+}
+
+.hero .actions .secondary:hover,
+.search :global(.DocSearch-Button):hover {
+  background: var(--hero-control-hover);
+  color: var(--hero-ink);
+  box-shadow: none;
+}
+
+.search :global(.DocSearch-Button-Container) {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.search :global(.DocSearch-Search-Icon) {
+  width: 1rem;
+  height: 1rem;
+  color: var(--hero-accent);
+}
+
+.search :global(.DocSearch-Button-Placeholder) {
+  display: inline;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+}
+
+.search :global(.DocSearch-Button-Keys) {
+  display: none;
+}
+
+.hero :is(a, button):focus-visible {
+  outline: 2px solid var(--hero-accent);
+  outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+  .brand[data-platform='expressionengine'] {
+    --brand-gap: 0.625rem;
+    font-size: 0.875rem;
+  }
+
+  .hero .actions :is(.primary, .secondary),
+  .search :global(.DocSearch-Button) {
+    height: 2.75rem;
+    padding-inline: 0.5rem;
+    font-size: 0.8125rem;
+  }
+}

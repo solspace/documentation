@@ -106,6 +106,11 @@
   height: auto;
 }
 
+.wordmarkVersion {
+  color: var(--hero-accent);
+  white-space: nowrap;
+}
+
 .wordmark small {
   display: block;
   margin-top: 0.2rem;
@@ -271,23 +276,13 @@
   background: var(--hero-surface, var(--content-panel));
 }
 
-.previewToggle {
-  position: absolute;
-  inset: auto 0.65rem 0.65rem auto;
-  display: grid;
-  place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
-  padding: 0;
-  border: 1px solid rgb(255 255 255 / 30%);
-  border-radius: 0.55rem;
-  background: #142946;
-  color: #fff;
+.previewFrame video[role='button'] {
   cursor: pointer;
 }
 
-.previewToggle:hover {
-  background: #215399;
+.previewFrame:focus-within {
+  outline: 2px solid var(--hero-accent, var(--content-accent));
+  outline-offset: 3px;
 }
 
 @media (min-width: 951px) {
@@ -299,24 +294,6 @@
     width: calc(100% + var(--preview-bleed) + clamp(2rem, 5vw, 6rem));
     border-radius: 1.1rem;
   }
-
-  .hero .previewToggle {
-    right: calc(clamp(1.4rem, 2vw, 2rem) - var(--preview-bleed));
-    bottom: 0.9rem;
-  }
-}
-
-.playIcon {
-  border: 0.4rem solid transparent;
-  border-right: 0;
-  border-left: 0.65rem solid currentColor;
-  transform: translateX(1px);
-}
-
-.pauseIcon {
-  width: 0.65rem;
-  height: 0.8rem;
-  border-inline: 2px solid currentColor;
 }
 
 .primaryAction span[aria-hidden] {
@@ -352,6 +329,20 @@
   }
 }
 
+article:has(> :global(.theme-doc-markdown) > .content) {
+  --content-backdrop: #fafcff;
+  --content-wash: rgb(94 151 224 / 8%);
+  background:
+    radial-gradient(ellipse 65rem 56rem at 100% 16%, var(--content-wash), transparent),
+    radial-gradient(ellipse 60rem 50rem at 0% 68%, var(--content-wash), transparent),
+    var(--content-backdrop);
+}
+
+:global([data-theme='dark']) article:has(> :global(.theme-doc-markdown) > .content) {
+  --content-backdrop: #0e141e;
+  --content-wash: rgb(51 98 158 / 12%);
+}
+
 .content {
   --content-ink: #14294a;
   --content-muted: #405572;
@@ -362,16 +353,10 @@
   --feature-action-fill: #1d5bc6;
   --feature-action-hover: #154ba9;
   --feature-action-ink: #fff;
-  --content-backdrop: #fafcff;
-  --content-wash: rgb(94 151 224 / 8%);
   --tour-blue: #3476b8;
   --tour-purple: #7543b0;
   --tour-teal: #28796f;
   --tour-translation: #21738f;
-  background:
-    radial-gradient(ellipse 65rem 56rem at 100% 16%, var(--content-wash), transparent),
-    radial-gradient(ellipse 60rem 50rem at 0% 68%, var(--content-wash), transparent),
-    var(--content-backdrop);
   padding-bottom: clamp(2.5rem, 6vw, 5rem);
 }
 
@@ -595,6 +580,36 @@
   color: var(--tour-tone);
 }
 
+.mcpArt {
+  display: block;
+  width: clamp(3rem, 6vw, 5rem);
+  height: auto;
+  color: var(--tour-tone);
+}
+
+.mcpArt > g {
+  stroke: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .mcpArt[data-tracing] > g > path {
+    animation: traceMcpMark 850ms ease-out both;
+  }
+
+  .mcpArt[data-tracing] > g > path:nth-of-type(2) {
+    animation-delay: 140ms;
+  }
+
+  .mcpArt[data-tracing] > g > path:nth-of-type(3) {
+    animation-delay: 240ms;
+  }
+
+  @keyframes traceMcpMark {
+    from { stroke-dasharray: 1; stroke-dashoffset: 1; }
+    to { stroke-dasharray: 1; stroke-dashoffset: 0; }
+  }
+}
+
 .builderArtSurface {
   fill: var(--tour-art-surface);
 }
@@ -708,11 +723,6 @@
 
 .featureVideo .previewFrame {
   border-color: color-mix(in srgb, var(--tour-tone) 44%, var(--content-line));
-}
-
-.featureVideo .previewToggle:focus-visible {
-  outline: 2px solid var(--content-accent);
-  outline-offset: 3px;
 }
 
 @media (min-width: 1100px) {
@@ -1283,11 +1293,6 @@
 .darkModeCopy .textAction {
   gap: 0.6rem;
   margin-top: 1.25rem;
-}
-
-:is(.darkModeFeature, .monitorFeature) .previewToggle:focus-visible {
-  outline: 2px solid var(--content-accent);
-  outline-offset: 3px;
 }
 
 @media (max-width: 760px) {

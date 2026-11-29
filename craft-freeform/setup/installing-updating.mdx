@@ -1,332 +1,221 @@
 ---
+title: Installing & Updating
 sidebar_position: 1
 description: Step-by-step instructions for installing and updating Freeform 5.x for Craft CMS, including requirements, editions, licensing, and troubleshooting.
 ---
 
-import Player from 'react-player';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import VersionRequirements from './VersionRequirements';
+import { CraftEditionBadge, CraftPluginActions, CraftUpdates, PluginStoreForms, PluginStoreEditions } from './PluginStoreIllustrations';
+import styles from './installing-updating.module.css';
 
-import { Badge, Photo } from '@site/src/components/utils';
-import {
-  VerticalStepWrapper,
-  StepMarkdown,
-  FlexCards,
-  TwoColumnCards,
-  ColumnCardData,
-} from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 import Icons from '@site/static/icons/cards';
+import BackupStepTitle from './BackupStepTitle';
 
 # Installing & Updating
 
-<FlexCards
-  navCards
-  items={[
-    {
-      title: 'Requirements',
-      description: 'Review the requirements for your site to run Freeform.',
-      icon: Icons.ClipboardIcon,
-      fullCardLink: '#requirements',
-    },
-    {
-      title: 'Installation',
-      description: 'Instructions for installing a new copy of Freeform.',
-      icon: Icons.BoxIcon,
-      fullCardLink: '#installation',
-    },
-    {
-      title: 'Updating',
-      description:
-        'Instructions for updating from 5.x to newer versions of Freeform 5.x.',
-      icon: Icons.UpdateArrowsIcon,
-      fullCardLink: '#updating',
-    },
-    {
-      title: 'Changing Editions',
-      description: 'How to switch your edition from Lite to Pro.',
-      icon: Icons.SwapIcon,
-      fullCardLink: '#changing-editions',
-    },
-    {
-      title: 'Purchasing',
-      description: 'Trialing, purchasing and troubleshooting license issues.',
-      icon: Icons.BagIcon,
-      fullCardLink: '#purchasing',
-    },
-    {
-      title: 'Troubleshooting',
-      description: 'Resolve installation, update, and licensing issues.',
-      icon: Icons.QuestionSignIcon,
-      fullCardLink: '#troubleshooting',
-    },
-  ]}
-/>
+export const updateBackupNote = 'Take a full backup before updating. If a migration fails, restore the backup before retrying. Downgrading after a failed migration can corrupt the database.';
+
+export const updateBackupTitle = (
+  <BackupStepTitle>Back up your database</BackupStepTitle>
+);
+
+export const RecommendedMethod = ({ children }) => (
+  <span className={styles.recommendedTab}>
+    {children} <Badge type="recommended" text="Recommended" />
+  </span>
+);
+
+<div className={styles.setupCards}>
+  <CompactJumpCards
+    label="Install, upgrade, and change editions"
+    themeIcons
+    items={[
+      { label: 'Install', to: '#installation', icon: `/icons/cards/${Icons.BoxIcon}.svg`, highlighted: true },
+      { label: 'Upgrade', to: '#updating', icon: `/icons/cards/${Icons.UpdateArrowsIcon}.svg`, highlighted: true },
+      { label: 'Changing Editions', to: '#changing-editions', icon: `/icons/cards/${Icons.SwapIcon}.svg`, highlighted: true },
+    ]}
+  />
+  <p className={styles.setupCardsLabel}>More setup topics</p>
+  <CompactJumpCards
+    label="More setup topics"
+    themeIcons
+    items={[
+      { label: 'Requirements', to: '#requirements', icon: `/icons/cards/${Icons.ClipboardIcon}.svg` },
+      { label: 'Disable', to: '#disable-freeform', icon: `/icons/cards/${Icons.StopIcon}.svg` },
+      { label: 'Uninstall', to: '#uninstall-freeform', icon: `/icons/cards/${Icons.ExportIcon}.svg` },
+      { label: 'Purchasing', to: '#purchasing', icon: `/icons/cards/${Icons.BagIcon}.svg` },
+      { label: 'Troubleshooting', to: '#troubleshooting', icon: `/icons/cards/${Icons.QuestionSignIcon}.svg` },
+    ]}
+  />
+</div>
 
 ## Requirements
 
-Freeform 5.x supports both [Craft 5.x](https://craftcms.com/docs/5.x/requirements.html) and [Craft 4.x](https://craftcms.com/docs/4.x/requirements.html). It meets mostly the same requirements as listed on the Craft Requirements page.
+- **Freeform 5.19** requires Craft 5.12.x.
+- **Freeform 5.18.x** works with Craft 5.9 or later.
+- **Craft 4** is supported up to and including **Freeform 5.18.x**, which requires Craft 4.17 or later.
 
-:::warning Craft 4 dependency limitations
-Craft 4 has reached end of life. Composer may block installation or updates because of security advisories affecting Craft 4's required dependencies. Freeform's compatibility with Craft 4 does not resolve those upstream vulnerabilities. See [Craft 4: Composer security advisory errors](#craft-4-composer-security-advisories) for upgrade guidance and a temporary workaround for isolated local testing.
-:::
+<VersionRequirements />
 
-<details className="hidden-heading">
-  <summary>View full requirement details...</summary>
-  <Tabs>
-    <TabItem value="requirements-craft-5" label="Craft 5.x" default>
-
-      - **Craft 5.9+**
-      - PHP 8.2.0+
-      - MySQL 8.0.17+ using InnoDB, MariaDB 10.4.6+, or PostgreSQL 13+
-      - 256MB+ of memory allocated to PHP
-      - [BC Math](http://php.net/manual/en/book.bc.php) and [GD](http://php.net/manual/en/book.image.php) PHP extensions
-      - Windows and macOS browsers:
-        - Chrome 63+
-        - Firefox 67+
-        - Safari 11.1+
-        - Edge 79+
-    </TabItem>
-    <TabItem value="requirements-craft-4" label="Craft 4.x">
-
-      - **Craft 4.17+**
-      - PHP 8.0.2+
-      - MySQL 5.7.8+ using InnoDB, MariaDB 10.2.7+, or PostgreSQL 10+
-      - 256MB+ of memory allocated to PHP
-      - [BC Math](http://php.net/manual/en/book.bc.php) and [GD](http://php.net/manual/en/book.image.php) PHP extensions
-      - Windows and macOS browsers:
-        - Chrome 63+
-        - Firefox 67+
-        - Safari 11.1+
-        - Edge 79+
-    </TabItem>
-  </Tabs>
-</details>
+Freeform needs at least 256 MB of PHP memory and the BCMath and GD extensions. Check the database and browser requirements for [Craft 5](https://craftcms.com/docs/5.x/requirements.html) or [Craft 4](https://craftcms.com/docs/4.x/requirements.html).
 
 ## Installation
 
-Freeform can be installed one of two ways:
-
 <Tabs>
-  <TabItem value="install-cli" label="Composer (CLI)" default>
-    Freeform can be installed by running the following set of commands in your favorite CLI app: <Badge type="recommended" text="Recommended" />
+  <TabItem
+    value="install-cli"
+    label={<RecommendedMethod>Composer</RecommendedMethod>}
+    default
+  >
+    Use Composer to add Freeform to your Craft project.
 
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
-        ```nix
+        ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Get Freeform">
-        <Tabs>
-          <TabItem value="install-cli-latest-version" label="Latest Version" default>
-            ```nix
-            composer require solspace/craft-freeform -w
-            ```
-          </TabItem>
-          <TabItem value="install-cli-specific-version" label="Specific Version">
-            ```nix
-            composer require solspace/craft-freeform:5.10.15 -w
-            ```
-          </TabItem>
-        </Tabs>
+        ```bash
+        composer require solspace/craft-freeform -w
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Get a specific version</summary>
+
+          Add the version to the package name. Check [compatibility](#requirements) before choosing a release.
+
+          ```bash
+          composer require solspace/craft-freeform:5.18.8 -w
+          ```
+        </details>
       </StepMarkdown>
       <StepMarkdown stepTitle="Install Freeform">
-        <Tabs>
-          <TabItem value="install-cli-install-plugin-cli-57" label="CLI (Craft 5.7+ / 4.15+)" default>
-            Enter the following command along with an edition value of `pro`, `lite`, or `express`. You can always change the edition later.
-            ```nix
-            ./craft plugin/install freeform pro
-            ```
-          </TabItem>
-          <TabItem value="install-cli-install-plugin-cli" label="CLI (Craft 5.6- / 4.14-)">
-            ```nix
-            ./craft plugin/install freeform
-            ```
-            Craft will automatically install the _Express_ edition of Freeform. If you'd like the _Lite_ or _Pro_ edition, you can switch the edition one of two ways:
+        On Craft **5.7+** or **4.15+**, pass the edition you want to install (`pro`, `lite`, or `express`).
 
-          <Tabs>
-            <TabItem value="install-switch-project-config" label="Project Config" default>
-              1. Open up your [Project Config](https://craftcms.com/docs/5.x/system/project-config.html) file (`/config/project/project.yaml`).
-              2. Search for `freeform`.
-              3. Where it says `edition: express`, switch that to `edition: pro`.
-                  ```diff
-                  freeform:
-                  -   edition: express
-                  +   edition: pro
-                      enabled: true
-                  ```
-              4. Approve the update inside the CP.
-            </TabItem>
-            <TabItem value="install-switch-cp" label="Control Panel">
-              1. Go to the _Settings_ → _Plugins_ page in the Craft control panel.
-              2. Click on the _**EXPRESS** / trial_ button beside Freeform's name.
-              3. On the Plugin Store page it takes you to, scroll down to the bottom and click on the **Try** button for the _Pro_ edition (see video below).
+        ```bash
+        ./craft plugin/install freeform pro
+        ```
 
-              <Player
-                url={require('@site/static/videos/craft/freeform/v5/switch-edition.mp4').default}
-                muted loop playing width="100%" height="100%"
-              />
-            </TabItem>
-          </Tabs>
-        </TabItem>
-        <TabItem value="install-cli-install-plugin-cp" label="Control Panel">
-          To install Freeform via the Craft control panel instead:
-          
-          1. Go to _Settings → Plugins_.
-          2. Click the **Cog button** for Freeform
-          3. Select **Install**.
+        <details className="doc-compact-disclosure">
+          <summary>Install on older Craft versions or from Settings</summary>
 
-        </TabItem>
-        </Tabs>
-      </StepMarkdown>
-      <StepMarkdown stepTitle="Purchase">
-      If Freeform is right for your site, [purchase a copy](#purchasing) of it through the Plugin Store when you're ready!
+          On earlier Craft versions, run the command without an edition to install Express. You can [change editions](#changing-editions) afterward.
+
+          ```bash
+          ./craft plugin/install freeform
+          ```
+
+          To finish installing in the control panel after adding the package, go to **Settings → Plugins**, open the gear menu next to Freeform, and select **Install**.
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="install-cp" label="Control Panel">
-    Freeform can be installed via the control panel by following these instructions:
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Get Freeform">
-        Go to the **Plugin Store** area inside your Craft control panel and click on *Freeform*.
+        In the Craft control panel, open **Plugin Store → Forms** and select **Freeform**. You can also search for Freeform by name.
 
-        <Photo
-          img={require('@site/static/img/craft/freeform/v5/cp/plugin-store.png')}
-          alt="Plugin Store"
-        />
+        <PluginStoreForms />
       </StepMarkdown>
       <StepMarkdown stepTitle="Choose Edition">
-        Once the product page opens, choose whether you want to install it by clicking the **Try** button under the *Lite* or *Pro* edition.
+        On the Freeform listing, open **Editions**. Choose **Install** for Express or **Try** for Lite or Pro.
 
-        <Photo
-          img={require('@site/static/img/craft/freeform/v5/cp/plugin-store-install.png')}
-          alt="Plugin Store - Install Freeform"
-        />
-      </StepMarkdown>
-      <StepMarkdown stepTitle="Purchase">
-        If Freeform is right for your site, [purchase a copy](#purchasing) of it through the Plugin Store when you're ready!
+        <PluginStoreEditions />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
+You can [buy a Lite or Pro license](#purchasing) when you’re ready to launch.
 
 ## Updating
 
-On **Craft 4**, review the [Composer security advisory guidance](#craft-4-composer-security-advisories) if installation or updates are blocked.
+<details className={`doc-compact-disclosure ${styles.updateNotes}`}>
+  <summary>Upgrade notes for Craft 4, Freeform 4, and custom templates</summary>
 
-:::warning
-**If you're upgrading from Freeform 4.x**, please see the special [upgrade guide here](./updating-freeform-4.mdx).
-:::
-
-:::warning
-**If you're updating to Freeform 5.17+**, AJAX banner and field-error styling may change when using custom formatting templates. Existing JavaScript overrides remain supported. See [Updating Custom Templates to 5.17](../templates/ajax.mdx#updating-custom-templates-to-517) for details.
-:::
-
-:::warning
-#### Back up your database before continuing...
-
-If the upgrade migration fails at any point, you must be prepared to fully restore your database using the backup you created before initiating the update again. A failed migration may leave the database partially changed or other migrations may have occurred. Downgrading to an earlier version could corrupt the database and make it unrecoverable.
-
-**It is essential that you take a complete backup of your database before proceeding with this update!**
-:::
-
-Freeform can be updated one of three ways:
+  - **Craft 4:** Stay on Freeform 5.18.x until you upgrade to Craft 5.12.x. If advisories block the update, see [Composer troubleshooting](#craft-4-composer-security-advisories).
+  - **Freeform 4:** Follow the [Freeform 4 upgrade guide](./updating-freeform-4.mdx).
+  - **Custom templates:** If you’re updating from before Freeform 5.17, review the AJAX banner and field error styling changes. Existing JavaScript overrides still work. [Updating custom templates to 5.17](../templates/ajax.mdx#updating-custom-templates-to-517)
+</details>
 
 <Tabs>
-  <TabItem value="update-cli" label="Craft Update (CLI)" default>
-    You can use the Craft [_update_ command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update Freeform. <Badge type="recommended" text="Recommended" />
+  <TabItem value="update-cli" label={<RecommendedMethod>Craft Update</RecommendedMethod>} default>
+    Use Craft’s [update command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update Freeform.
 
     <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
       <StepMarkdown stepTitle="Open your Craft project">
-        ```nix
+        ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Check for Updates">
-        ```nix
+        ```bash
         ./craft update
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Perform the Updates">
-        <Tabs>
-          <TabItem value="updating-cli-latest-version" label="Latest Version" default>
-            ```nix
-            ./craft update freeform
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-specific-version" label="Specific Version">
-            ```nix
-            ./craft update freeform:5.9.15
-            ```
-          </TabItem>
-        </Tabs>
+      <StepMarkdown stepTitle="Update Freeform">
+        ```bash
+        ./craft update freeform
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Update to a specific version</summary>
+
+          Add the [compatible version](#requirements) you want to install after the plugin handle.
+
+          ```bash
+          ./craft update freeform:5.18.8
+          ```
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
-  <TabItem value="update-cli-composer" label="Composer (CLI)">
-    You can also update Freeform more manually if you like, using Composer (`composer update`). This may also be helpful in certain scenarios where you need to workaround an issue while updating.
+  <TabItem value="update-cli-composer" label="Composer">
+    Composer updates the package files. Run Craft’s migrations afterward to update the database.
 
     <VerticalStepWrapper>
-      <StepMarkdown stepTitle="Update composer.json">
-        <Tabs>
-          <TabItem value="updating-cli-composer-latest-versions" label="Latest Versions" default>
-            Specifying the caret (`^`) before the version number will always grab the latest available version:
-
-            ```json {4}
-            "require": {
-                "craftcms/cms": "^5.0.0",
-                "vlucas/phpdotenv": "^5.4.0",
-                "solspace/craft-freeform": "^5.0.0",
-                "solspace/craft-calendar": "^5.0.0"
-            },
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-composer-locked-versions" label="Locked Versions">
-            If you are locking your versions, you will need to open your Craft site's main `composer.json` file and adjust the version number for Freeform ([see guide below](#understanding-versions-and-composer-update)).
-
-            ```diff
-            "require": {
-                "craftcms/cms": "5.6.1",
-                "vlucas/phpdotenv": "5.4.0",
-            -   "solspace/craft-freeform": "5.7.2",
-            +   "solspace/craft-freeform": "5.9.15",
-                "solspace/craft-calendar": "5.0.14"
-            },
-            ```
-          </TabItem>
-        </Tabs>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
       </StepMarkdown>
       <StepMarkdown stepTitle="Open your Craft project">
-        ```nix
+        ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Get Updates">
-        ```nix
-        composer update
+      <StepMarkdown stepTitle="Update the Freeform package">
+        If the target release falls outside your current [version constraint](#understanding-versions-and-composer-update), edit the `solspace/craft-freeform` entry in `composer.json` first.
+
+        ```bash
+        composer update solspace/craft-freeform --with-dependencies
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Run Migrations">
-        <Tabs>
-          <TabItem value="updating-cli-composer-all" label="Craft and All Plugins" default>
-            ```nix
-            ./craft migrate/all
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-composer-freeform" label="Freeform only">
-            ```nix
-            ./craft migrate --plugin=freeform
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-control-panel" label="Control Panel">
-            Proceed to the Craft control panel and click the **Finish Updates** button if it shows.
+        Apply pending migrations for Craft and all plugins.
 
-            :::warning
-            We strongly advise against using the Control Panel for updates and migrations.
-            :::
-          </TabItem>
-        </Tabs>
+        ```bash
+        ./craft migrate/all
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Other migration options</summary>
+
+          To run only Freeform’s migrations, use:
+
+          ```bash
+          ./craft migrate --plugin=freeform
+          ```
+
+          The command line is recommended. If you’re using the control panel, select **Finish Updates** when prompted.
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -336,13 +225,13 @@ Freeform can be updated one of three ways:
     :::
 
     <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
       <StepMarkdown stepTitle="Check for Updates">
         Go to the Craft Updates area inside the control panel (**Utilities** → **Updates**) and review the changelog for Freeform.
 
-        <Photo
-          img={require('@site/static/img/craft/freeform/v5/cp/updates.png')}
-          alt="Craft Updates Service"
-        />
+        <CraftUpdates />
       </StepMarkdown>
       <StepMarkdown stepTitle="Run Updates">
         Simply click the **Update** button and Craft will do the rest.
@@ -351,25 +240,50 @@ Freeform can be updated one of three ways:
   </TabItem>
 </Tabs>
 
+### Composer version constraints {#understanding-versions-and-composer-update}
+
+The `solspace/craft-freeform` constraint in `composer.json` controls which Freeform releases Composer can install.
+
+- `5.18.8` pins Freeform to that exact release.
+- `~5.18.0` allows patches in the 5.18 series.
+- `^5.18.0` allows Freeform 5 releases from 5.18.0 onward.
+
+Composer also checks your Craft, PHP, and dependency versions. [Composer’s version constraint guide](https://getcomposer.org/doc/articles/versions.md#writing-version-constraints)
+
+<details className="doc-compact-disclosure">
+  <summary>Test an unreleased version</summary>
+
+  Set the Freeform constraint in `composer.json` to the branch you want to test.
+
+  - `v5.x-dev` for the `v5` branch.
+  - `dev-feat/SFT-123 as 5.3.5-beta.1` for a feature branch aliased to a version that fits your project.
+
+  Fetch the branch with Composer.
+
+  ```bash
+  composer update solspace/craft-freeform --with-dependencies
+  ```
+</details>
+
 ## Changing Editions
 
-If you wish to change the edition of Freeform, choose from one of the three options below:
-
 :::info
-If you've already purchased a copy of Freeform _Lite_ but wish to upgrade to the _Pro_ edition, you can do so for the price difference only ($50).
+Already own **Lite**? Upgrade to **Pro** for the $50 price difference.
 :::
 
+If [`allowAdminChanges`](https://craftcms.com/docs/5.x/reference/config/general.html#allowadminchanges) is set to `false`, switch editions in your development environment and deploy the updated Project Config.
+
 <Tabs>
-  <TabItem value="change-edition-cli" label="CLI (Craft 5.7+ / 4.15+)" default>
+  <TabItem value="change-edition-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
-        ```nix
+        ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Choose Edition">
-        Enter the following command along with the edition you'd like to switch to. Options are `pro`, `lite`, or `express`.
-        ```nix
+        On Craft **5.7+** or **4.15+**, pass the edition you want to switch to (`pro`, `lite`, or `express`).
+        ```bash
         ./craft plugin/install freeform pro
         ```
       </StepMarkdown>
@@ -400,43 +314,34 @@ If you've already purchased a copy of Freeform _Lite_ but wish to upgrade to the
   </TabItem>
   <TabItem value="change-edition-cp" label="Control Panel">
     <VerticalStepWrapper>
-      <StepMarkdown>
-        Go to the _Settings_ → _Plugins_ page in the Craft control panel.
-      </StepMarkdown>
-      <StepMarkdown>
-        Click on the edition name button beside Freeform's name.
-      </StepMarkdown>
-      <StepMarkdown>
-        On the Plugin Store page it takes you to, scroll down to the bottom and click on the **Try** button for the edition you'd like to switch to (see video below).
+      <StepMarkdown stepTitle="Open the Freeform listing">
+        In **Settings → Plugins**, select the edition badge beside **Freeform** if it’s clickable. You can also open the **Plugin Store**, search for **Freeform**, and select its listing.
 
-        <Player
-          url={require('@site/static/videos/craft/freeform/v5/switch-edition.mp4').default}
-          muted loop playing width="100%" height="100%"
-        />
+        <CraftEditionBadge />
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Choose an edition">
+        Open the **Editions** tab. Choose **Try** to start a Lite or Pro trial, **Install** to switch to Express, or **Reactivate** to return to the Lite or Pro edition licensed for this site.
+
+        <PluginStoreEditions expressInstalled />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
-:::info
-If using Craft's [allowAdminChanges](https://craftcms.com/docs/5.x/reference/config/general.html#allowadminchanges) config setting, be sure to temporarily set it to `true` in order to make changes to the edition (which can be switched back to `false` afterward).
-:::
-
-
 ## Disable Freeform
 
-Freeform can be temporarily disabled from the CLI or control panel. The benefit of this is to troubleshoot potential issues and conflicts while preserving your data until a proper fix or change to the site is made.
+You can temporarily disable Freeform from the command line or control panel to troubleshoot issues without removing your data.
 
 <Tabs>
-  <TabItem value="disable-plugin-cli" label="CLI" default>
+  <TabItem value="disable-plugin-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft Project">
-        ```nix
+        ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Disable Freeform">
-        ```nix
+        ```bash
         ./craft plugin/disable freeform
         ```
       </StepMarkdown>
@@ -452,6 +357,8 @@ Freeform can be temporarily disabled from the CLI or control panel. The benefit 
       </StepMarkdown>
       <StepMarkdown>
         Select **Disable**.
+
+        <CraftPluginActions action="Disable" />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -459,31 +366,27 @@ Freeform can be temporarily disabled from the CLI or control panel. The benefit 
 
 ## Uninstall Freeform
 
-Follow the steps below to uninstall Freeform from your site.
-
 :::danger
-This action cannot be undone. All of your Freeform data be will lost forever, unless you have made a backup.
+Uninstalling permanently deletes your Freeform data. Back up your database first if you need to keep it.
 :::
 
 <Tabs>
-  <TabItem value="uninstall-plugin-cli" label="CLI" default>
+  <TabItem value="uninstall-plugin-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft Project">
-        ```nix
+        ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Uninstall Freeform">
-        ```nix
+        ```bash
         ./craft plugin/uninstall freeform
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Remove Dependencies">
-        :::danger
-        Do not remove a plugin package with Composer before uninstalling it from the control panel or with Craft's CLI.
-        :::
+      <StepMarkdown stepTitle="Remove the package">
+        Run this after uninstalling Freeform from Craft.
 
-        ```nix
+        ```bash
         composer remove solspace/craft-freeform
         ```
       </StepMarkdown>
@@ -499,6 +402,8 @@ This action cannot be undone. All of your Freeform data be will lost forever, un
       </StepMarkdown>
       <StepMarkdown>
         Select **Uninstall**.
+
+        <CraftPluginActions action="Uninstall" />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -506,192 +411,55 @@ This action cannot be undone. All of your Freeform data be will lost forever, un
 
 ## Purchasing
 
-<Tabs>
-  <TabItem value="purchasing-trialing" label="Trialing" default>
-    Craft allows you to trial third-party plugins to see if they're right for your needs. We recommend **trying** any commercial plugin first before buying it. You can trial any plugin or Craft CMS itself by running your site from any domain [that Craft does not consider to be a public domain](https://craftcms.com/knowledge-base/how-craft-license-enforcement-works).
-  </TabItem>
-  <TabItem value="purchasing-purchasing" label="Purchasing">
-    If this is your first time purchasing a third-party plugin, here's an overview of the purchasing process of plugins. You may purchase licenses for plugins either via the [Craft Plugin Store website](https://plugins.craftcms.com) or directly through the Craft Control Panel. For the latter, here is the process:
+- **Try Lite or Pro.** On a [development site](https://craftcms.com/knowledge-base/how-craft-license-enforcement-works), find Freeform in Craft’s Plugin Store and select **Try** for the edition you want.
+- **Buy a license.** In Craft’s Plugin Store, open the cart and add Freeform from **Active Trials**. Checkout activates the license on your site. If you buy separately from the [online Plugin Store](https://plugins.craftcms.com/freeform), enter the license key under **Settings → Plugins**.
+- **Renew for updates and support.** Your purchase includes one year of updates and support. Renew or enable auto-renew under **Licenses → Plugins** in [Craft Console](https://console.craftcms.com/). You can keep using your licensed version if you let renewals lapse.
 
-    <VerticalStepWrapper>
-      <StepMarkdown>
-        Go to the _Plugins_ section of your Craft control panel (**Craft CP** → **Settings** → **Plugins**).
-      </StepMarkdown>
-      <StepMarkdown>
-        For the plugin(s) that need to be purchased, click the **Buy Now** button to add them to your cart.
-      </StepMarkdown>
-      <StepMarkdown>
-        Proceed to purchase the plugin directly inside your Craft control panel. If you think you'll need updates and product support beyond the first year, you can optionally pre-purchase renewal years. You can also purchase renewals later after expiry.
-      </StepMarkdown>
-      <StepMarkdown>
-        Once purchased, the current trial license key for the Freeform will become valid. These product keys can also be accessed and managed later on in your [Craft Console account](https://console.craftcms.com) by visiting the **Plugins** area.
-      </StepMarkdown>
-    </VerticalStepWrapper>
-
-    If you encounter any issues with licensing your plugin, please refer to the [Troubleshooting guide](#troubleshooting) below.
-
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/cp/switch-editions-purchase-3.png')}
-      alt="Switch edition after Purchase"
-    />
-  </TabItem>
-  <TabItem value="purchasing-renewals" label="Renewals">
-    Renewals are not required to continue using Freeform past the one-year term, but they are required if you wish to update to newer versions of Freeform and receive official support from Solspace. Renewals can be set to automatic, or you may also purchase a renewal directly through the Craft Control Panel or via the [Craft Console website](https://console.craftcms.com/).
-  </TabItem>
-</Tabs>
-
-## Understanding versions and `composer update`
-
-- For example, under the `"require"` area, change `"solspace/craft-freeform": "5.0.2",` to `"solspace/craft-freeform": "5.1.3",`.
-- You can also use `~` and `^` to somewhat automate your updating process.
-  - `1.0.0` - means exactly & only this version
-  - `~1.0.0` - means this version & any _patch_ release (up to `1.0.99̅`)
-  - `^1.0.0` - means this version & any _minor_ release (up to `1.99̅.99̅`)
-    - Specifying `"solspace/craft-freeform": "^5.0.0",` for example, would always get you the latest version of Freeform **5.x** (e.g. `5.1.9`), but never the next _major_ version of Freeform like **6.x**.
-
-Your final `composer.json` file might have something like this:
-
-```json {4}
-"require": {
-    "craftcms/cms": "^5.0.0",
-    "vlucas/phpdotenv": "^5.4.0",
-    "solspace/craft-freeform": "^5.0.0",
-    "solspace/craft-calendar": "^5.0.0",
-},
-```
-
-<details className="hidden-heading">
-  <summary>Getting Latest Unreleased Version...</summary>
-
-  Sometimes you need to update your site to use the latest _unreleased_ changes in the Freeform repository. This could be in the main branch or a temporary fix/feat branch, e.g. `v5` or `feat/SFT-123`.
-  <br />
-  To access the latest unreleased version of Freeform (`v5`), you would set the version in your `composer.json` file to just `v5.x-dev` and run `composer update` after. Your final `composer.json` file might have something like this:
-  <br />
-
-  ```json {4}
-  "require": {
-      "craftcms/cms": "^5.0.0",
-      "vlucas/phpdotenv": "^5.4.0",
-      "solspace/craft-freeform": "v5.x-dev",
-      "solspace/craft-calendar": "^5.0.0",
-  },
-  ```
-
-  To access an unreleased version from a different branch (e.g. `feat/SFT-123`), you would prefix the branch with `dev-` + the exact branch path/name. We also recommend that you run those changes as a "dummy" next version number and append a beta version. For example, if the current released version of Freeform is `5.3.4` and there are new unreleased changes in the `feat/SFT-123` branch you want to grab, go up 1 patch version number + `-beta.1`. In this case, we would assume `5.3.5` was the next version, so we'd create the version number: `5.3.5-beta.1`. Altogether, we'd be specifying: `dev-feat/SFT-123 as 5.3.5-beta.1`.
-  <br />
-  Your final `composer.json` file might have something like this:
-  <br />
-
-  ```json {4}
-  "require": {
-      "craftcms/cms": "^5.0.0",
-      "vlucas/phpdotenv": "^5.4.0",
-      "solspace/craft-freeform": "dev-feat/SFT-123 as 5.3.5-beta.1",
-      "solspace/craft-calendar": "^5.0.0",
-  },
-  ```
-
-  :::info
-  If there are more unreleased changes to the repo in the future, you could change `-beta.1` to `-beta.2` and so on. For example, `dev-feat/SFT-123 as 5.3.5-beta.2`.
-  :::
-</details>
+If a license isn’t working, see [licensing issues](#licensing-issues).
 
 ## Troubleshooting
 
-The following sections cover common installation, update, and licensing issues. Third-party plugin licenses are managed and validated by Craft; persistent licensing issues may require help from the Craft team.
+### Licensing issues
+
+Craft manages Freeform license activation, validation, and renewals. For help resolving a licensing issue, see [Craft’s plugin licensing guide](https://craftcms.com/docs/5.x/system/plugins.html#plugin-licensing).
 
 ### Craft 4: Composer security advisories
 
-Composer may refuse to install or update Freeform on Craft 4 with an error such as:
+::::info
+Composer can block a Freeform install or update if a dependency required by Craft 4, such as Twig, has a security advisory.
 
-```nix
-craftcms/cms requires twig/twig ~3.19.0
-... these were not loaded, because they are affected by security advisories
-```
+**For live sites**, follow [Craft’s upgrade guide](https://craftcms.com/docs/5.x/upgrade.html) and test on a local copy first. Craft 4 has [reached end of life](https://craftcms.com/knowledge-base/supported-versions).
 
-This error identifies a conflict between Craft 4's dependency requirements and Composer's security policy. Updating Freeform alone cannot resolve it. Other dependencies required by Craft 4 may also trigger advisory errors.
+<details className="doc-compact-disclosure">
+  <summary id="temporary-workaround-for-isolated-local-testing">Craft 4 workaround (local testing only)</summary>
 
-Craft 4's official security support [ended on April 30, 2026](https://craftcms.com/knowledge-base/supported-versions). Its [Twig constraint](https://github.com/craftcms/cms/blob/4.x/composer.json) allows the 3.19 patch series, while [Twig 3.20 and later](https://github.com/twigphp/Twig/blob/3.x/CHANGELOG) require PHP 8.1 or later, including the newer releases containing these security fixes. Craft 4 supports PHP 8.0.2, so accepting newer Twig versions would change that compatibility. Updating your site's PHP version alone does not remove Craft's Twig constraint.
+  :::danger
+  **Use only on an isolated local copy.** These commands can install dependencies with known vulnerabilities.
+  :::
 
-#### Recommended: upgrade to Craft 5
+  Run `composer --version` in your project directory to choose the command for your version.
 
-For production sites, plan an upgrade to a supported Craft version using [Craft's upgrade guide](https://craftcms.com/docs/5.x/upgrade.html). Review its PHP, database, plugin, and template requirements, and test the upgrade on a local copy before deploying. Freeform 5 supports both Craft 4 and Craft 5, but that compatibility does not extend Craft 4's security support.
+  **Composer 2.10+**
 
-#### Temporary workaround for isolated local testing
+  To update an existing installation, run:
 
-:::danger This bypass does not fix vulnerabilities
-Use the following commands only in an isolated local development environment for compatibility testing or upgrade preparation. They allow dependencies with known security advisories to be installed. Do not use this workaround on production or publicly accessible test sites, and do not deploy the resulting dependency set as a security fix.
-:::
-
-In your local Craft project's directory, check your Composer version with `composer --version`. With **Composer 2.10 or later**, rerun the update with advisory blocking disabled for that command only:
-
-```nix
-COMPOSER_POLICY_ADVISORIES_BLOCK=0 composer update -W
-```
-
-For a new Freeform installation in the same isolated environment, use:
-
-```nix
-COMPOSER_POLICY_ADVISORIES_BLOCK=0 composer require solspace/craft-freeform -W
-```
-
-These examples use Bash/Zsh syntax. The environment variable applies only to the command it prefixes and does not change `composer.json` or your global Composer configuration. Capital `-W` allows dependencies to change, including root requirements; the update command can update the entire project's dependency set within its configured version constraints.
-
-For **Composer 2.9.2 through 2.9.x**, the equivalent update command is:
-
-```nix
-composer update -W --no-security-blocking
-```
-
-On Composer 2.10+, prefer the advisory-specific environment variable above. Do not permanently disable security blocking, downgrade Composer to avoid it, or override Craft's Twig constraint without verifying compatibility. See [Composer's command-line documentation](https://getcomposer.org/doc/03-cli.md#composer-policy-advisories-block) for the current options.
-
-After a successful update, continue with the [normal migration steps](#updating) and run `composer audit` to review the remaining advisories. A successful dependency update or passing Freeform tests does not mean those vulnerabilities have been resolved.
-
-### Licensing issues
-
-Third-party plugin licenses are managed and validated by Craft. The following tips cover common licensing problems:
-
-<details className="hidden-heading">
-  <summary>Error: 'This license is tied to another Craft install'</summary>
-
-  If you receive the error `This license is tied to another Craft install. Visit id.craftcms.com to resolve.` it indicates that the license is tied to another install of Craft CMS. This is likely because either you purchased this under a different domain or subdomain, or something glitched in the process of purchasing the license. Regardless of what happened here, this can likely be resolved by:
-
-  1. Visit your [Craft Console account](https://console.craftcms.com/).
-  2. Under **Licenses** → **Plugins**, look for the _Freeform_ (or affected plugin) license in the list and confirm it's tied to the correct Craft CMS license. If not, click into the license (e.g. `CRZ6`) and click on the _Detach from this Craft license_ button. This will release it from being attached to the wrong or orphaned Craft CMS license and allow you to enter it into the Craft install you're using.
-
-  If you are moving an existing site to a new non-public domain from a different local hostname, you will need to clear your data caches from the **Clear Caches** tool on the **Settings** page before Craft realizes that the hostname has changed.
-
-</details>
-<details className="hidden-heading">
-  <summary>Error: 'This license isn't allowed to run version X.X.X.'</summary>
-
-  If you receive the error `This license isn't allowed to run version X.X.X.`, it indicates that you're using a version of the plugin that your license isn't eligible for, which in almost all cases would be a plugin license that expired/finished the 1-year term since the initial purchase. According to Craft's policy (out of Solspace's control), once the plugin license has expired, the current version you have installed is the maximum version you can have. The rationale behind this (according to Craft) is that if, for example, you were using Freeform 5.6.1 at the time of expiry, but 5.7.4 was available to you just before the license expiry date, if that 5.7.4 version was available to you indefinitely, one might update to that version months or years later and experience issues while upgrading, which could generate issues and support requests to the developer beyond that initial 1 year term. This is a fair statement and concern on Craft's part, in our opinion. Craft does send out 30-day notices reminding customers of plugin licenses nearing expiry, so it would be wise to consider squeezing in your final update(s) earlier in that 30-day window if you do not wish to renew your license for future updates beyond the initial 1-year term.
-
-  > When a license expires, you can keep using the version that's currently installed. However, you won't be able to update it to newer versions until you've renewed the license.
-
-  As for **_how_ this happened** in the first place, Craft's [CP updater](#update-from-the-control-panel) and their recommended built-in [_update_ command](#update-from-the-cli) feature will make sure that you never update to a plugin version you don't have access to. However, if you used [Composer](#update-via-composer-from-the-cli) to update, it bypasses all of Craft's license validation and you can get yourself into the situation where you now have a version that your license shouldn't have access to, which then generates the error inside the Craft CP. The only way to resolve this would be reverting back to the previous version (which is not always recommended, as it's possible plugin update migration(s) could have taken place, and reverting could break your install), or renew your license. Please feel free to reach out to us for further clarification and assistance if you're in a bind with this, and we'll do the best we can to help.
-
-</details>
-<details className="hidden-heading">
-  <summary>Plugin shows it's 'Missing'</summary>
-
-  If you have a plugin that shows as _Missing_, this is because you don't have the plugin installed and/or the plugin files are not in the Craft **vendor** folder, BUT you have a valid purchased Craft 3 license for the plugin tied to that Craft install. Depending on your scenario, you likely either have the issue of wanting the plugin to be available or not wanting it to show up there.
-
-  If you purchased the plugin and are expecting it to show up for installation, what likely happened is that Craft or your server environment glitched and didn't correctly add the plugin dependency (files) to your Craft site's **vendor** folder (but knows that you have a valid purchase of it). If this is the case, you'll need to follow the [Installation Instructions](#installation) documentation above to install the plugin.
-
-  If the above is not the case for you, and you don't want this license showing up on your Craft site, this can likely be resolved by:
-
-  1. Visit your [Craft Console account](https://console.craftcms.com/).
-  2. Under **Licenses** → **Plugins**, look for the _Freeform_ (or affected plugin) license in the list and confirm it's tied to the correct Craft CMS license. If not, click into the license (e.g. `CRZ6`) and click on the _Detach from this Craft license_ button. This will release it from being attached to the wrong or orphaned Craft CMS license, and later use it on the correct/different Craft install.
-
-</details>
-<details className="hidden-heading">
-  <summary>Can't purchase upgrade from Lite to Pro edition</summary>
-
-  If you're currently using the _Lite_ edition of Freeform and are trying to purchase an upgrade to the _Pro_ edition, but it's not letting you (the **Add to Cart** button isn't showing), please ensure that the `allowUpdates` and `allowAdminChanges` [Craft General Config items](https://craftcms.com/docs/5.x/reference/config/general.html#allowadminchanges) are NOT set to `false`. At least enable them temporarily to allow this change to happen.
-
-  ```php
-  'allowUpdates' => true
-  'allowAdminChanges' => true
+  ```bash
+  COMPOSER_POLICY_ADVISORIES_BLOCK=0 composer update -W
   ```
+
+  To install Freeform on the local copy, run:
+
+  ```bash
+  COMPOSER_POLICY_ADVISORIES_BLOCK=0 composer require solspace/craft-freeform -W
+  ```
+
+  **Composer 2.9.2 through 2.9.x**
+
+  ```bash
+  composer update -W --no-security-blocking
+  ```
+
+  The environment variable uses Bash or Zsh syntax and applies only to that command. The `-W` flag allows Composer to update root dependencies too. After updating, run `composer audit` to review remaining advisories and follow the [migration steps](#updating).
+
 </details>
+::::

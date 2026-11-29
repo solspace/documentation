@@ -5,7 +5,7 @@
   --comparison-pro-surface: #fff3eb;
   --comparison-pro-rule: #ebcbb9;
   --comparison-pro-ink: var(--orange-text);
-  --comparison-pro-hover-tint: 7%;
+  --comparison-disclosure-hover-tint: 7%;
   --comparison-table-width: 31rem;
   --feature-column-width: 34%;
   --edition-header-height: 2.85rem;
@@ -18,7 +18,7 @@
   --comparison-link: #a2ceff;
   --comparison-pro-surface: #2e231f;
   --comparison-pro-rule: #52392e;
-  --comparison-pro-hover-tint: 12%;
+  --comparison-disclosure-hover-tint: 12%;
 }
 
 .lead {
@@ -216,7 +216,7 @@
 
 .editionLabels {
   display: grid;
-  grid-template-columns: var(--feature-column-width) repeat(3, minmax(0, 1fr));
+  grid-template-columns: var(--feature-column-width) repeat(var(--edition-count, 3), minmax(0, 1fr));
   min-width: var(--comparison-table-width);
   height: 100%;
   font-size: 0.95rem;
@@ -348,7 +348,7 @@
   padding-block-start: calc(var(--ifm-table-cell-padding) + (var(--detail-toggle-height) - 1.4rem) / 2);
 }
 
-.table tbody tr:last-child {
+.table tbody tr:has(.purchaseAction) {
   --table-row-background: var(--table-header-background);
 }
 
@@ -377,6 +377,11 @@
 
 .table td small {
   font-size: 0.85rem;
+}
+
+.table td:first-child small {
+  color: var(--comparison-muted);
+  font-weight: 400;
 }
 
 .comparison .table td :is(:global(.edition-express), :global(.edition-lite), :global(.edition-pro)) {
@@ -434,12 +439,15 @@
 }
 
 .table summary:is(:hover, :focus-visible) {
-  background: var(--table-header-background);
+  background: color-mix(in srgb, var(--comparison-link) var(--comparison-disclosure-hover-tint), transparent);
+}
+
+.table td:last-child summary {
+  color: var(--comparison-pro-ink);
 }
 
 .table td:last-child summary:is(:hover, :focus-visible) {
-  background: color-mix(in srgb, var(--comparison-pro-ink) var(--comparison-pro-hover-tint), var(--comparison-pro-surface));
-  color: var(--comparison-pro-ink);
+  background: color-mix(in srgb, var(--comparison-pro-ink) var(--comparison-disclosure-hover-tint), var(--comparison-pro-surface));
   outline-color: var(--comparison-pro-ink);
 }
 
@@ -533,6 +541,58 @@
   .table {
     overflow: visible;
   }
+}
+
+.withMigrationSource {
+  --edition-count: 4;
+  --feature-column-width: 27%;
+  --comparison-table-width: 42rem;
+}
+
+.withMigrationSource .editionHeader {
+  visibility: visible;
+  border-block-width: 0;
+  border-radius: var(--table-radius) var(--table-radius) 0 0;
+  background: transparent;
+}
+
+.withMigrationSource .editionLabels > * {
+  border-block-end: 1px solid var(--table-border-color);
+}
+
+.withMigrationSource .editionLabels > :not(:last-child) {
+  background: var(--table-header-background);
+}
+
+.withMigrationSource .editionLabels > :first-child {
+  border-start-start-radius: var(--table-radius);
+}
+
+.withMigrationSource .editionLabels > :last-child {
+  border-block-end-color: var(--comparison-pro-rule);
+  border-start-end-radius: var(--table-radius);
+}
+
+.withMigrationSource .table {
+  overflow-x: auto;
+  margin-block-start: 0;
+  border-start-start-radius: 0;
+}
+
+.withMigrationSource .table table {
+  table-layout: fixed;
+}
+
+.withMigrationSource .table tbody tr:first-child td {
+  border-block-start-width: 0;
+}
+
+.withMigrationSource .table tbody tr:first-child td:first-child {
+  border-start-start-radius: 0;
+}
+
+.table :global(.formie-unverified) {
+  color: var(--table-muted-status-color);
 }
 
 @media (max-width: 599px) {

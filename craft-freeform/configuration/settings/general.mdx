@@ -1,15 +1,71 @@
 ---
 title: "General Settings"
 sidebar_position: 1
-description: "Plugin naming, form creation methods, default AI integration, sites, exports, submission data, and automatic cleanup."
+description: "Configure Freeform's plugin interface, sites, logging, MCP, upload destinations, exports, submission data, and cleanup."
 ---
 
-import { Badge, BadgeGroup, Photo } from '@site/src/components/utils';
-import { SettingMeta } from '@site/src/components/docs';
+import { Badge, Photo } from '@site/src/components/utils';
+import { FlexCards, SettingMeta } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
 
 # General Settings
 
-Plugin naming, sites, exports, submission data, and automatic cleanup. Open **Freeform → Settings → General Settings** to configure these options.
+Open **Freeform → Settings → General Settings** to configure these options.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Plugin Interface',
+      description: 'Plugin name, default view, form creation, and badge',
+      icon: Icons.ConfigPageIcon,
+      fullCardLink: '#plugin-interface',
+    },
+    {
+      title: 'Sites & Access',
+      description: 'Site-aware forms and form picker permissions',
+      icon: Icons.GlobeIcon,
+      fullCardLink: '#sites--access',
+    },
+    {
+      title: 'Processing & Logging',
+      description: 'Queue priority and logging level',
+      icon: Icons.QueueIcon,
+      fullCardLink: '#processing--logging',
+    },
+    {
+      title: 'MCP',
+      description: 'Field change approvals and access to submission answers',
+      icon: Icons.McpIcon,
+      titleBadge: 'New in 5.19+',
+      fullCardLink: '#mcp',
+    },
+    {
+      title: 'Upload Destinations',
+      description: 'Asset volumes available for file uploads',
+      icon: Icons.UploadIcon,
+      fullCardLink: '#upload-destinations',
+    },
+    {
+      title: 'Exporting',
+      description: 'Export formatting, column labels, and tracked parameters',
+      icon: Icons.ExportIcon,
+      fullCardLink: '#exporting',
+    },
+    {
+      title: 'Submission Data',
+      description: 'Query string prefilling and search indexing',
+      icon: Icons.DatabaseIcon,
+      fullCardLink: '#submission-data',
+    },
+    {
+      title: 'Cleanup',
+      description: 'Retention for submissions and unfinalized uploads',
+      icon: Icons.TimeDeleteIcon,
+      fullCardLink: '#cleanup',
+    },
+  ]}
+/>
 
 :::info
 This settings page is read-only when Craft's `allowAdminChanges` setting is `false`.
@@ -80,6 +136,22 @@ Set the priority of Freeform background jobs. Lower numbers run first. Leave thi
 In 5.18+, open **Freeform → Settings → Logging** and choose **Classic Logging** to use **Errors** (`error`), **Info** (`info`), or **Debug** (`debug`). Activity Logging has its own recording modes and retention settings. See [Logging & Activity Log](./logs.mdx).
 
 <SettingMeta configKey="loggingLevel" defaultValue={"error"} />
+
+## MCP<Badge type="feature" text="New in 5.19+" /> {#mcp}
+
+Freeform 5.19 adds these settings for [Freeform MCP](/craft/freeform/v5/setup/mcp/). The section appears for Craft administrators when Craft's authenticated MCP server is enabled.
+
+### Require confirmation for destructive MCP actions {#require-confirmation-for-destructive-mcp-actions}
+
+Require the Craft user who requested the change to approve it in the control panel. This covers field removal, removing choices, switching choice sources, and changing supported field types. With the setting off, an authorized client can apply the change using a current impact preview. [Review a destructive field change](/craft/freeform/v5/guides/mcp/#review-field-changes)
+
+<SettingMeta configKey="requireMcpDestructiveConfirmation" defaultValue={"true"} />
+
+### Allow MCP clients to read submission answers {#allow-mcp-clients-to-read-submission-answers}
+
+Let clients retrieve selected answers from eligible fields if their Craft account can read submissions for the form. This includes clients authorized with Read only access. Answers may contain personal information. Counts, summaries, and submission metadata are available under the same submission permissions while this setting is off.
+
+<SettingMeta configKey="allowMcpSubmissionValues" defaultValue={"false"} />
 
 ## Upload Destinations
 

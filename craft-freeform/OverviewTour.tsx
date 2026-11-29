@@ -1,5 +1,6 @@
 import Link from '@docusaurus/Link';
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import McpMark from '@site/static/icons/cards/mcp.svg';
 import VideoPreview from './VideoPreview';
 import styles from './intro.module.css';
 
@@ -52,6 +53,15 @@ const features = [
     alt: 'Freeform AI demo. From the Forms list, a workshop registration screenshot and a prompt are added. The draft opens in the builder with Dietary requirements and Photo consent fields.',
     description: 'With Freeform Pro and a compatible AI integration, turn a description, PDF, or screenshot into an editable draft.',
     link: './forms/builder/create-with-ai/', linkLabel: 'Explore AI form creation',
+  },
+  {
+    id: 'mcp', headingId: 'mcp-overview-heading', tone: 'teal', title: 'Work with Freeform from an AI client', navLabel: 'MCP',
+    video: '/videos/craft/freeform/v5/mcp-demo.mp4',
+    poster: '/img/craft/freeform/v5/feature/mcp-demo-poster.webp',
+    width: 1600, height: 1000,
+    alt: 'Simulated Freeform MCP conversation. The agent adds a required Session dropdown with Morning and Afternoon choices, then reports 28 non-spam registrations last week.',
+    description: 'Connect an AI client through Craft MCP to inspect forms, make permitted changes, and report on submissions.',
+    link: './mcp/', linkLabel: 'Explore Freeform MCP',
   },
   {
     id: 'reliability', headingId: 'ab-testing-heading', tone: 'purple', title: 'Find the form that converts', navLabel: 'A/B testing',
@@ -317,7 +327,9 @@ export default function OverviewTour() {
           >
             <div className={styles.featureCopy}>
               <div className={styles.featureIllustration}>
-                {feature.id === 'reliability' ? <TestIllustration /> : <BuilderIllustration tone={feature.tone} />}
+                {feature.id === 'reliability' ? <TestIllustration /> : feature.id === 'mcp' ? (
+                  <McpMark className={styles.mcpArt} data-tracing={index === activeIndex && inView && pageVisible || undefined} aria-hidden="true" />
+                ) : <BuilderIllustration tone={feature.tone} />}
               </div>
               <div className={styles.storyCopy}>
                 <h3 id={feature.headingId}>{feature.title}</h3>

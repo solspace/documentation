@@ -11,20 +11,20 @@ import { Badge } from '@site/src/components/utils';
 
 
 <span id="field-encryption" />
-Each field includes the ability to optionally encrypt its submission data. Simply toggle the **Encrypt field data** setting inside the form builder for any field you wish to have encrypted. Freeform will take care of the rest.
+Use field encryption to protect selected submission values in the database.
 
-For each field that is encrypted and contains submission data, the database row column will contain a prefix of `encrypted:` and then the encryption string. Freeform will decrypt the submission data for exports, email notifications, integrations, and viewing submission data inside the control panel and front end (if you have templates set up to show it).
+## Enable encryption
 
-:::info
-Field encryption uses the Craft Security Key (usually `CRAFT_SECURITY_KEY` in your `.env` file), so be sure to use the same key across multiple environments.
+Open the form builder, select a field, and turn on **Encrypt field data**. Save the form to apply the setting.
 
-```php
-CRAFT_SECURITY_KEY=zVtC4j25ADUxf5H14xiIAzqKoCJtyLu7
-```
+Freeform stores encrypted values with an `encrypted:` prefix. It decrypts them when it renders submissions in the control panel or your front-end templates and when it processes exports, email notifications, and integrations.
 
-If you wish to use a different security key for Freeform specifically, you can specify a custom key in the **Secret Key** setting under the _Form Sessions_ area of the **Form Behavior** settings page (**CP** → **Freeform** → **Settings** → **Form Behavior**).
+:::warning[Existing submissions]
+Resave each existing submission to encrypt values that Freeform stored before you enabled the setting.
 :::
 
-:::warning
-Encryption is not retroactive. Each submission will need to be resaved to update older submissions.
-:::
+## Encryption key
+
+Freeform uses Craft’s security key by default, typically set through `CRAFT_SECURITY_KEY`. To use a Freeform-specific key, set **Secret Key** under **Freeform → Settings → Form Behavior → Form Sessions**.
+
+Keep the same key in environments that share encrypted submission data so Freeform can decrypt existing values.

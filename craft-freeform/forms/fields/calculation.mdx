@@ -1,13 +1,15 @@
 ---
 title: "Calculation"
 sidebar_position: 11
-toc_max_heading_level: 3
+toc_max_heading_level: 4
 description: "Calculation field settings, behavior, customization, and templating for Freeform in Craft CMS."
 ---
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import { Photo, Badge } from '@site/src/components/utils';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
+import Icons from '@site/static/icons/cards';
 
 # Calculation<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.1+" /> {#calculation}
 
@@ -38,25 +40,47 @@ The _Decimal Count_ setting allows you to set the maximum number of decimal plac
 
 The following fields can be accessed within field calculation formulas:
 
-- [Dropdown](./dropdown.mdx#dropdown)
-- [Hidden](./hidden.mdx#hidden)
-- [Invisible](./invisible.mdx#invisible)
-- [Number](./number.mdx#number)
-- [Opinion Scale](./opinion-scale.mdx#opinion-scale)
-- [Radios](./radios.mdx#radios)
-- [Rating](./rating.mdx#rating)
-- [Regex](./regex.mdx#regex)
-- [Text](./text.mdx#text)
-- [Textarea](./textarea.mdx#textarea)
+<CompactJumpCards
+  label="Supported calculation field types"
+  themeIcons
+  items={[
+    ['Dropdown', 'dropdown'],
+    ['Hidden', 'hidden'],
+    ['Invisible', 'invisible'],
+    ['Number', 'number'],
+    ['Opinion Scale', 'opinion-scale'],
+    ['Radios', 'radios'],
+    ['Rating', 'rating'],
+    ['Regex', 'regex'],
+    ['Text', 'text'],
+    ['Textarea', 'textarea'],
+  ].map(([label, slug]) => ({
+    label,
+    to: `../${slug}/#${slug}`,
+    icon: `/icons/fields/${slug}.svg`,
+    monochrome: true,
+  }))}
+/>
 
 ### Supported Operators
 
-Utilizing [Symfony Expression Syntax](https://symfony.com/doc/current/reference/formats/expression_language.html), the Calculation field type empowers users to create sophisticated calculations effortlessly. From fundamental arithmetic to complex logical operations, users can employ an array of operators and functions to achieve desired outcomes.
+Calculation formulas use [Symfony ExpressionLanguage syntax](https://symfony.com/doc/current/reference/formats/expression_language.html). In each example, **Formula** shows the expression with field handles, **Values** substitutes sample inputs, and **Output** shows the result.
 
-Click on the tabs below to learn more about each operator:
+<CompactJumpCards
+  label="Calculation operator groups"
+  themeIcons
+  items={[
+    { label: 'Arithmetic', to: '#arithmetic', icon: `/icons/cards/${Icons.CalculationIcon}.svg` },
+    { label: 'Comparison', to: '#comparison', icon: `/icons/cards/${Icons.ScaleIcon}.svg` },
+    { label: 'Logical', to: '#logical', icon: `/icons/cards/${Icons.LogicIcon}.svg` },
+    { label: 'String', to: '#string', icon: `/icons/cards/${Icons.FieldTextIcon}.svg` },
+    { label: 'Array', to: '#array', icon: `/icons/cards/${Icons.ListIcon}.svg` },
+    { label: 'Numeric', to: '#numeric', icon: `/icons/cards/${Icons.NumbersIcon}.svg` },
+    { label: 'Ternary', to: '#ternary', icon: `/icons/cards/${Icons.RelationIcon}.svg` },
+  ]}
+/>
 
-<Tabs>
-<TabItem value="calculation-operators-arithmetic" label="Arithmetic" default>
+#### Arithmetic
 
 | Operator | Description |
 | -------- | -------------- |
@@ -66,12 +90,12 @@ Click on the tabs below to learn more about each operator:
 | `/` | Division |
 | `sqrt()` | Square Root<Badge type="feature" text="New in 5.9.3+" /> |
 
-#### Example {#example}
+##### Example {#example}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 (field1 - field2) + field3
 ```
 
@@ -79,7 +103,7 @@ Click on the tabs below to learn more about each operator:
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 (12 - 3) + 45
 ```
 
@@ -94,8 +118,9 @@ Click on the tabs below to learn more about each operator:
 </TabItem>
 </Tabs>
 
-</TabItem>
-<TabItem value="calculation-operators-comparison" label="Comparison">
+---
+
+#### Comparison
 
 | Operator | Description |
 | --------- | ------------------------ |
@@ -109,12 +134,12 @@ Click on the tabs below to learn more about each operator:
 | `>=` | Greater than or equal to |
 | `matches` | Regex match |
 
-#### Example {#example-1}
+##### Example {#example-1}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 field1 >= field2
 ```
 
@@ -122,7 +147,7 @@ field1 >= field2
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 40 >= 50
 ```
 
@@ -137,8 +162,9 @@ false
 </TabItem>
 </Tabs>
 
-</TabItem>
-<TabItem value="calculation-operators-logical" label="Logical">
+---
+
+#### Logical
 
 | Operator | Description |
 | -------------- | ----------- |
@@ -146,12 +172,12 @@ false
 | `&&` or `and` | And |
 | `\|\|` or `or` | Or |
 
-#### Example {#example-2}
+##### Example {#example-2}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 field1 > field2 || field1 < field3
 ```
 
@@ -159,7 +185,7 @@ field1 > field2 || field1 < field3
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 10 > 10 || 10 < 20
 ```
 
@@ -174,19 +200,20 @@ true
 </TabItem>
 </Tabs>
 
-</TabItem>
-<TabItem value="calculation-operators-string" label="String">
+---
+
+#### String
 
 | Operator | Description |
 | -------- | ------------- |
 | `~` | Concatenation |
 
-#### Example 1 {#example-1-1}
+##### Example 1 {#example-1-1}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 'Hello ' ~ firstName ~ ', ' ~ 'Welcome!'
 ```
 
@@ -194,7 +221,7 @@ true
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 'Hello ' ~ 'Bob' ~ ', ' ~ 'Welcome!'
 ```
 
@@ -209,12 +236,12 @@ Hello Bob, Welcome!
 </TabItem>
 </Tabs>
 
-#### Example 2 {#example-2-1}
+##### Example 2 {#example-2-1}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 nameTitle ~ ' ' ~ firstName ~ ' ' ~ lastName
 ```
 
@@ -222,7 +249,7 @@ nameTitle ~ ' ' ~ firstName ~ ' ' ~ lastName
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 'Dr.' ~ ' ' ~ 'Sarah' ~ ' ' ~ 'Connor'
 ```
 
@@ -237,20 +264,21 @@ Dr. Sarah Connor
 </TabItem>
 </Tabs>
 
-</TabItem>
-<TabItem value="calculation-operators-array" label="Array">
+---
+
+#### Array
 
 | Operator | Description |
 | -------- | ---------------- |
 | `in` | Contains |
 | `not in` | Does not contain |
 
-#### Example {#example-3}
+##### Example {#example-3}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 field1 in ['apple', 'orange', 'banana']
 ```
 
@@ -258,7 +286,7 @@ field1 in ['apple', 'orange', 'banana']
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 'banana' in ['apple', 'orange', 'banana']
 ```
 
@@ -273,19 +301,20 @@ true
 </TabItem>
 </Tabs>
 
-</TabItem>
-<TabItem value="calculation-operators-numeric" label="Numeric">
+---
+
+#### Numeric
 
 | Operator | Description |
 | -------- | ----------- |
 | `..` | Range |
 
-#### Example {#example-4}
+##### Example {#example-4}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 field1 in 50..100
 ```
 
@@ -293,7 +322,7 @@ field1 in 50..100
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 75 in 50..100
 ```
 
@@ -308,19 +337,20 @@ true
 </TabItem>
 </Tabs>
 
-</TabItem>
-<TabItem value="calculation-operators-ternary" label="Ternary">
+---
+
+#### Ternary
 
 | Operator | Description |
 | -------- | ---------------------------------- |
 | `?` | Operator that takes three operands |
 
-#### Example {#example-5}
+##### Example {#example-5}
 
 <Tabs>
 <TabItem value="Formula" label="Formula" default>
 
-```
+```symfony-expression
 field1 == 5 ? 'yes' : 'no'
 ```
 
@@ -328,7 +358,7 @@ field1 == 5 ? 'yes' : 'no'
 
 <TabItem value="Values" label="Values">
 
-```
+```symfony-expression
 5 == 5 ? 'yes' : 'no'
 ```
 
@@ -339,9 +369,6 @@ field1 == 5 ? 'yes' : 'no'
 ```
 yes
 ```
-
-</TabItem>
-</Tabs>
 
 </TabItem>
 </Tabs>

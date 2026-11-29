@@ -1,133 +1,118 @@
 ---
 sidebar_position: 7
 title: GDPR Compliance
-description: Guide to making Freeform 5.x forms GDPR compliant in Craft CMS, including consent checkboxes, data storage options, withdrawal of consent, IP address handling, automatic purging, and more.
+description: Configure privacy, consent, submission storage, retention, and deletion for Freeform 5.x forms in Craft CMS.
 ---
 
-# Guide to GDPR Compliance
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
 
-This documentation page is a general guide to help you understand how to get Freeform forms to be compliant with the European Union's [General Data Protection Regulation (GDPR)](https://ec.europa.eu/info/law/law-topic/data-protection_en). GDPR compliance goes beyond forms (e.g. notification of data breaches, etc), so please be sure to review [this official guide to GDPR](https://ico.org.uk/for-organisations/guide-to-data-protection/guide-to-the-general-data-protection-regulation-gdpr/).
+# GDPR and Freeform
 
-:::warning
-In no way does this resource guarantee compliance or serve as legal advice. You may need to seek legal counsel to ensure your website fully complies with GDPR.
+Freeform gives you controls for what your forms collect, what gets stored in Craft, and when submissions are deleted. Your organization is responsible for how it handles personal data across the systems that receive it. For guidance on when the EU GDPR applies and what it requires, see the [European Data Protection Board’s small business guide](https://www.edpb.europa.eu/sme/learn-the-basics/data-protection-basics_en).
+
+:::warning[Legal disclaimer]
+This guide explains how to configure Freeform for your privacy practices. It does not provide legal advice.
 :::
 
-## Who does GDPR impact?
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Map form data',
+      description: 'Review what your forms collect and where that data goes.',
+      icon: Icons.DataManageIcon,
+      fullCardLink: '#definition-of-stored-data',
+    },
+    {
+      title: 'Collect consent',
+      description: 'Set up opt-in choices and keep a record when you rely on consent.',
+      icon: Icons.CheckboxIcon,
+      fullCardLink: '#ask-for-consent',
+    },
+    {
+      title: 'Storage and retention',
+      description: 'Choose what Freeform stores and when it deletes old submissions.',
+      icon: Icons.DatabaseIcon,
+      fullCardLink: '#further-options',
+    },
+    {
+      title: 'Privacy requests',
+      description: 'Handle access, correction, erasure, and consent withdrawal.',
+      icon: Icons.GdprIcon,
+      fullCardLink: '#withdrawal-of-consent',
+    },
+  ]}
+/>
 
-GDPR affects every company that uses personal data from EU citizens. If you're collecting data from users in the EU, you need to comply with GDPR regardless of where you're based.
+## Map where form data goes {#definition-of-stored-data}
 
-## What does it mean for me?
+- Collect only the information you need for each purpose. Link to your privacy notice from the form so people can see why you collect their data, how long you keep it, who receives it, and how to exercise their rights.
+- Check what lands in Freeform submissions, uploads, spam or saved forms, email notifications, exports, activity logs, and connected services such as CRMs and payment providers. Include any backups that contain this data.
+- Limit access to submissions and exports using [Craft user permissions](./permissions.mdx). Review your [notification templates](../forms/email-notifications/index.mdx) and [integration mappings](../forms/builder/integrations.mdx) to send only the fields each recipient needs.
 
-Our understanding of GDPR compliance within the context of Freeform is that you need explicit consent from the person filling out the form to agree to you having their data, as well as allowing the user to request access to the information you have stored on them, and the ability to request to have that data removed promptly. We often receive requests from customers wondering if there's a way to have Freeform not store the data but still send an email notification to the admin(s). This is not sufficient, as email notifications containing personal information about customers are still you or your organization storing their sensitive data somewhere on a server, etc.
+## Collect consent when applicable {#ask-for-consent}
 
-It's also worth noting that not all types of forms require consent. If you're conducting an anonymous survey, quiz or poll, that does not collect any personally identifying information, you likely shouldn't need to worry about GDPR. Please be sure to check out the [Further Options](#further-options) section of this document for additional options available to you should you need to deal with all sorts of odd interpretations from anxious clients.
+Consent is one possible lawful basis for processing personal data. Identify the basis for each purpose before choosing how to configure the form. For example, a newsletter signup can use its own optional opt-in alongside a form used to answer an inquiry. See the [EDPB’s guidance on lawful processing](https://www.edpb.europa.eu/sme/be-compliant/process-personal-data-lawfully_en).
 
-That said, updating your forms to be compliant shouldn't be too much work. Just follow this guide below:
+If you rely on consent, add a [Checkbox field](../forms/fields/checkbox.mdx) and leave it unchecked by default. Give each purpose a clear, separate choice and keep optional uses optional. A label such as “I agree to receive product updates by email from Company Name” tells people what they’re agreeing to. A linked privacy notice can sit next to the checkbox, or you can add it with an [HTML field](../forms/fields/html.mdx).
 
-- [Definition of Stored Data](#definition-of-stored-data)
-- [Ask for Consent](#ask-for-consent)
-- [Withdrawal of Consent](#withdrawal-of-consent)
-- [Review](#review)
-- [Further Options](#further-options)
+### Send signups only when the user opts in
 
-## Definition of Stored Data
+In Freeform Pro 5.12 and later, use [integration conditional rules](../forms/builder/integrations.mdx#crm-conditional-rules) to send signups to your email marketing service only when the opt-in checkbox is checked.
 
-We define _stored data_ as any data that is collected from a Freeform form and stored on your website, email notifications and API integrations such as CRM and Email Marketing services. It's important to understand that asking for consent essentially means you require the user to consent to any/all of the above or nothing at all (can't submit the form).
+<VerticalStepWrapper>
+<StepMarkdown>
+Open the form’s **Integrations** tab and select your email marketing connection. Turn on **Use integration for this form** and map the form’s email field to the service’s email field.
+</StepMarkdown>
+<StepMarkdown>
+Add a conditional rule that runs the integration only when the opt-in checkbox is checked. Save the form.
+</StepMarkdown>
+<StepMarkdown>
+Submit the form twice using two different test email addresses. With the box checked, confirm the service receives the signup. With the box unchecked, confirm the form still submits and the second address never appears in the service.
+</StepMarkdown>
+</VerticalStepWrapper>
 
-## Ask for Consent
+### Keep a record of consent {#proof-of-consent}
 
-### Overview
+If you store submissions, Freeform can retain the checkbox value with the submission. To document what someone agreed to, keep the decision, date, and the wording or version of the notice shown at the time. If you keep the record in another system, verify that your integration sends the information you need.
 
-Essentially, the easiest blanket approach you can take will be adding a checkbox to your form and setting it to be required to be compliant with GDPR. While almost cut and dry, please read below for the important specifics about doing this.
+## Configure storage and retention {#further-options}
 
-### The Checkbox
+Open the form and go to [**Settings → Data Storage**](../forms/builder/settings.mdx#data-storage).
 
-In your form, simply create an additional field of the [Checkbox](../forms/fields/checkbox.mdx#checkbox) field type, and set it to be required. It's important, however, that the following is adhered to:
+- **Store Submitted Data for this Form** controls whether Freeform saves submissions in Craft.
+- **Collect IP Addresses** controls whether Freeform saves submitter IP addresses for this form. Review web server logs and connected services separately.
+- **Allow Users to Opt-in** lets each submitter choose whether Craft saves their submission. Select an **Opt-in Checkbox** to use this option.
 
-- The checkbox needs to be clearly labeled and easy to understand. A good example would be something like:
-  > I consent to Company Name collecting and storing my data from this form.
-- The consent needs to be separate and cannot be bundled with other consent, terms and conditions, notices, etc.
-- The checkbox must be a positive opt-in, and cannot be pre-checked by default.
-- Set the checkbox to be **required** so that the form cannot be submitted without consent being given.
+Configured email notifications and integrations can still send data when submission storage is off or a submitter leaves the storage opt-in unchecked.
 
-If you'd like to add additional disclaimer information above or below the checkbox, you can do this by using the [HTML Block](../forms/fields/html.mdx#html) special field type available inside the form builder.
-
-### Proof of Consent
-
-While we can probably all agree this part might be somewhat meaningless since the data could be easily manipulated, it's required that you have the ability to "prove" that the user consented to the data being stored. The checkbox field you created will store a `y` value (or whatever you set for it) in the database, so you're covered here. No other action is necessary.
-
-## Withdrawal of Consent
-
-### Overview
-
-You must make it easy for users to withdraw consent (and have you remove all of their data). You must also tell them how they can do this. To cover all angles here, you might consider some or all of the following:
-
-- Include instructions and/or Consent Withdrawal form on the success page after they've submitted your form.
-- Include an option/instructions to remove consent in any email notifications generated.
-- Include an option/instructions to remove consent in any future promotional marketing email communications.
-
-### Withdrawal Form
-
-The withdrawal of consent does not need to be automated (but that might help if your site deals with a high volume of users). To set up a form to handle this, it's required that the process:
-
-- Only requires the user to submit their email address.
-- Does not require the user to log into your site.
-- Does not require the user to visit more than 1 page to submit their request (needs to be very simple and fast).
-
-A form is not required, however. You could also include instructions for the user to send an email to you asking to have their data removed, etc.
-
-### Removing a User's Data
-
-Removing a user's data is simple. If you're requested to remove data about a user, simply delete the Freeform submission(s) associated with them from the Freeform control panel.
-
-- You have 1 month to comply with the removal of the user's data.
-
-## Review
-
-So in review here's a summary of the steps required:
-
-1. Create an additional field of the [Checkbox](../forms/fields/checkbox.mdx#checkbox) field type, and set it to be required. Leave it unchecked by default and label it something like **I consent to Company Name collecting and storing my data from this form.**
-2. Place instructions in [email notifications](../forms/email-notifications/index.mdx) or form success pages explaining how a customer can go about having their data removed from your site.
-3. When requested to remove a user's data, be sure to remove all associated submission(s) within 30 days or less.
-
-Again, be sure to review [this official guide to GDPR](https://ico.org.uk/for-organisations/guide-to-data-protection/guide-to-the-general-data-protection-regulation-gdpr/).
-
-## Further Options
-
-There are some other measures you can take for your site in regard to GDPR compliance. Based on our interpretation of the law, none of these should be necessary, but when navigating all sorts of requests from anxious clients, they are available nonetheless:
-
-- [Disable IP address collection](#disable-ip-address-collection)
-- [User-based data storage checkbox](#user-based-data-storage-checkbox)
-- [Automatically purge submission data](#automatically-purge-submission-data)
-- [Self-serve submission deletion](#self-serve-submission-deletion)
-
-### Disable IP address collection
-
-IP addresses are collected by default for protection against spammers and other possible future features such as limiting submissions to 1 per user, etc. You can disable the collection of IP addresses of submitters per form by toggling off the **[Collect IP Addresses](../forms/builder/settings.mdx)** setting inside the form's settings (**Form Builder** → **Settings** tab → **Data Storage**).
-
-:::info
-It's worth noting that while IP addresses are considered personally identifying information, you are likely collecting all sorts of other personally identifying information anyway, so omitting IP addresses doesn't exactly solve anything unless you're running an anonymous survey or poll, in which disabling this would allow you to avoid GDPR consent troubles.
-:::
-
-### User-based data storage checkbox
-
-You can add a checkbox to your forms that allows your site users to decide whether or not the submission data should be stored on your site.
-
-- To enable it, toggle on the **[Allow Users to Opt-in](../forms/builder/settings.mdx)** setting inside the form's settings (**Form Builder** → **Settings** tab → **Data Storage**) and select the **Checkbox** field you want to be the designated opt-in field.
-- This setting will still send off API data and email notifications.
-- It's important to understand that limiting data to be stored on your site, but still elsewhere such as CRM services and emails would need to be in compliance with GDPR regulations.
+For anonymous forms, also review fields, tracking, and connected services for information that could identify someone. Some features require stored submissions, including [submission limits](../submissions/limiting-submissions.mdx) and payment forms. Test the complete submission flow after changing storage settings.
 
 ### Automatically purge submission data
 
-If you wish to have your Freeform submissions data purged from your site automatically after a certain number of days, you can do this using the **[Automatically Purge Submission Data](settings/general.mdx)** setting under General Settings. GDPR regulations require that you comply with a persons request to remove their data within 30 days, so theoretically if you set this setting to _30 days_ or less, you would automatically be complying without needing to specifically handle their request (at least in regards to the data you have on them inside Freeform).
+In Freeform Pro, go to **Freeform → Settings → General → Cleanup** and enable [**Automatically Purge Submission Data**](./settings/general.mdx#purgable-submission-age-in-days). Set the retention age and use **Apply to Forms** to scope the purge to selected forms. Eligible submissions are deleted permanently when the queued cleanup runs.
 
-- The **Days After Submission Date to Purge** setting allows you to select the number of days after submissions have been submitted for Freeform to begin automatically purging.
-- This process will only run every hour, and only when Freeform is accessed on the front end in templates or in the control panel.
+[Spam submissions](./settings/spam-protection.mdx#purgable-spam-age-in-days) and [unfinalized uploads](./settings/general.mdx#purge-assets) have their own cleanup settings. Set retention separately for copies held in email, exports, integrations, and backups.
 
-:::danger
-Enabling this and saving this settings page will begin the purging of submissions, and cannot be undone.
-:::
+## Handle privacy requests {#withdrawal-of-consent}
+
+Tell people how to request a copy of their data, correct it, ask for erasure, or withdraw consent. An email address, a link in your privacy notice, or a short request form can provide a clear route. Keep withdrawing consent as easy as giving it.
+
+The GDPR generally requires a response within one month. If an extension applies, notify the requester within that first month. Erasure depends on the circumstances. See the [EDPB’s guide to individuals’ rights](https://www.edpb.europa.eu/sme/be-compliant/respect-individuals-rights_en).
+
+<VerticalStepWrapper>
+<StepMarkdown>
+Find the relevant records in [**Freeform → Submissions**](../submissions/overview.mdx#control-panel) and in any other systems that received the data.
+</StepMarkdown>
+<StepMarkdown>
+If erasure applies, remove the applicable records and associated files. Check whether a deleted record remains recoverable in Trash, and handle any copies in email, exports, or connected services as part of the same request.
+</StepMarkdown>
+<StepMarkdown>
+For consent withdrawals, update the corresponding preferences or subscription in the systems that use them. Automatic cleanup runs on a retention schedule, so handle individual requests as they arrive.
+</StepMarkdown>
+</VerticalStepWrapper>
 
 ### Self-serve submission deletion
 
-Freeform submissions include a unique "secure" token that is available for a variety of purposes. Specifically, you could include the token inside an email notification to the submitter (or on the success page after submitting) to construct a link that allows them to remove their submission in a single click. See [Deleting Submissions By Token](../templates/queries/deleting-submissions-by-token.mdx) documentation for more information.
+You can build a private [deletion link using a submission token](../templates/queries/deleting-submissions-by-token.mdx). It applies to that Freeform submission. Handle copies and consent preferences in other systems separately.

@@ -7,115 +7,55 @@ description: Freeform 5.x console commands for Craft CMS — check database inte
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
 import { Badge, BadgeGroup } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
 
 # Console Commands
 
-Freeform includes several console commands to allow you to run cleanup tasks and other tasks.
+Run these commands from your Craft project directory. Use them to generate test submissions, manage data retention, diagnose database issues, or perform maintenance after an upgrade.
 
-- [Generate Fake Submissions](#generate-fake-submissions)
-- [Purge Commands](#purge-commands)
-  - [Purge Submissions](#purge-submissions)
-  - [Purge Spam](#purge-spam)
-  - [Purge Unfinalized Assets](#purge-unfinalized-assets)
-- [Cleanup Utilities](#cleanup-utilities)
-  - [Check Database Integrity](#check-database-integrity)
-  - [Delete Orphaned Data](#delete-orphaned-data)
-  - [Repair Database Foreign Keys](#repair-database-foreign-keys)
-  - [Resave Submissions](#resave-submissions)
-  - [Fix Submission Database Table Names](#fix-submission-database-table-names)
-  - [Migrate Craft 4 Element Titles](#migrate-craft-4-element-titles) (Craft 4 → 5)
-  - [Convert Form Handles and Field Handles](#convert-form-handles-and-field-handles)
-
-## Generate Fake Submissions<Badge type="feature" text="5.1.14+" />
-
-If you ever need to generate fake submission data for testing purposes, you can do so with the `freeform/submissions/generate` CLI command.
-
-Freeform will attempt to automatically generate content and select options for all of your form fields. For example, it will know that an **Email** field should contain an email address, a **Number** field should contain a number, a **Date** field will contain a valid date, a field with the word `name` in it should contain a name, it should check a few options in a **Checkboxes** field, etc. Please note that some of these checks like _name_ may rely more on the English language. The creation date defaults to today but can be overridden. However, the times are always random within the specified period.
-
-### Options
-
-The following arguments are available:
-
-- `--author-id`, `-a`
-  - The user ID to be assigned as the author of the generated submissions. Defaults to none (guest).
-  - E.g. `--author-id=1`, `-a=12`
-- `--count=10`, `-c`
-  - The number of submissions to generate. Defaults to `1`.
-  - E.g. `--count=10`, `-c=100`.
-- `--dry-run`
-  - Displays a sample generated submission inside the CLI without actually creating the submissions in Freeform/Craft, allowing you to get a rough idea of what it will generate. Defaults to off.
-- `--form`, `-f` <span className="red">\*required</span>
-  - The handle or ID of the form you wish to generate submissions for.
-  - E.g. `--form=contactForm`, `--form=12`, `-f=2`.
-- `--locale`, `-l`
-  - The locale to use when generating submissions. Defaults to `en_US`.
-  - E.g. `--locale=fr`, `--locale=fr_FR`, `-l=de`.
-- `--range-start`, `-rs`
-  - The starting date period to generate submissions between. Can also use relative wording, e.g. `3 weeks ago`. Defaults to `today`.
-  - E.g. `--range-start="2024-03-01"`, `--range-start="-1 week"`, `--range-start="3 weeks ago"`.
-- `--range-end`, `-re`
-  - The ending date period to generate submissions between. Can also use relative wording. Defaults to `today`.
-  - E.g. `--range-end="2024-12-31"`, `--range-end="+1 week"`, `--range-end="2 days"`.
-- `--spam`
-  - Flags all submissions as spam so they appear in the Freeform [Spam Folder](../forms/spam-protection.mdx#spam-folder).
-- `--status`, `-s`
-  - The handle of ID of the status(es) to be used when generating submissions. Can be set to multiple comma-separated statuses. Defaults to using the default status set inside the form builder for the form.
-  - E.g. `--status="open,pending,closed"`, `--status="testing"`, `-s=pending`.
-- `--verbose`, `-v`
-  - Displays in the CLI all of the generated submission data that it created in Freeform/Craft. Defaults to off.
-
-### Examples
-
-<Tabs>
-<TabItem value="fake-submissions-basic" label="Basic" default>
-
-Generate 10 spam submissions in French to the `contactForm` form:
-
-```sh
-php craft freeform/submissions/generate --form=contactForm --spam --count=10 --locale=fr
-```
-
-</TabItem>
-<TabItem value="fake-submissions-date-ranges" label="Date Ranges">
-
-Generate 100 submissions in English to the `survey2024` form between 3 weeks ago and tomorrow:
-
-```sh
-php craft freeform/submissions/generate --form=survey2024 --count=100 --locale=en --range-start="3 weeks ago" --range-end="tomorrow"
-```
-
-</TabItem>
-<TabItem value="fake-submissions-statuses" label="Statuses">
-
-Generate 50 submissions in English to the `quoteRequest` form with a mix of the statuses `open`, `pending`, and `closed`:
-
-```sh
-php craft freeform/submissions/generate -f=quoteRequest -c=50 -l=en -s="open,pending,closed"
-```
-
-</TabItem>
-<TabItem value="fake-submissions-statuses-skewed-ratio" label="Statuses with Skewed Ratio">
-
-Generate 50 submissions in English to the `quoteRequest` form with a mix of the statuses `open` and `closed`, with a much higher proportion of them being `open`:
-
-```sh
-php craft freeform/submissions/generate -f=quoteRequest -c=50 -l=en -s="open,open,open,open,closed"
-```
-
-</TabItem>
-</Tabs>
-
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Purge Data',
+      description: 'Delete submissions, spam, or unfinalized uploads.',
+      icon: Icons.TimeDeleteIcon,
+      fullCardLink: '#purge-commands',
+    },
+    {
+      title: 'Database Checks & Repair',
+      description: 'Check integrity, clean up orphaned records, and restore missing keys.',
+      icon: Icons.DatabaseIcon,
+      fullCardLink: '#cleanup-utilities',
+    },
+    {
+      title: 'Resave & Upgrade',
+      description: 'Resave or reindex submissions and fix issues from older installs.',
+      icon: Icons.ToolsIcon,
+      fullCardLink: '#submission-and-upgrade-utilities',
+    },
+    {
+      title: 'Generate Test Submissions',
+      description: 'Preview sample data or populate a form for testing.',
+      icon: Icons.TestIcon,
+      fullCardLink: '#generate-fake-submissions',
+    },
+  ]}
+/>
 
 ## Purge Commands
 
-Freeform uses Craft's queue for scheduled cleanup. Run these commands from your Craft project directory to choose a different cutoff or scope.
+Freeform uses Craft’s queue for scheduled cleanup. Use these commands to run a one-time purge with a different cutoff or scope.
 
-Age-based purges run without a prompt. When you use `--all`, run the command in an interactive terminal. A red warning shows how many records match. Type `yes` to proceed or press Enter to accept the default of No. If nothing matches, the command exits without prompting.
+:::warning
+Purges permanently delete data. Age-based commands run immediately without a prompt. With `--all`, run the command in an interactive terminal and review the number of matching records. Type `yes` to proceed or press Enter to cancel. If nothing matches, the command exits without prompting.
+:::
 
 ### Purge Submissions<Badge type="pro" text="Pro" /><Badge type="feature" text="Improved in 5.18.5+" />
 
-Permanently deletes regular submissions and their associated uploads. Freeform uses the **Automatically Purge Submission Data** setting for scheduled cleanup.
+Permanently deletes regular submissions and their associated uploads. Freeform uses the [**Automatically Purge Submission Data**](./settings/general.mdx#purgable-submission-age-in-days) setting for scheduled cleanup.
 
 - `--age-in-days` (`-d`) Deletes submissions older than the specified number of days. Use a positive number.
 - `--form` (`-f`) <Badge type="feature" text="5.18.5+" /> Accepts a form handle or ID. Omit it to include all forms.
@@ -140,7 +80,7 @@ Purge cancelled.
 
 ### Purge Spam<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup><Badge type="feature" text="Improved in 5.18.5+" />
 
-Permanently deletes spam submissions and their associated uploads. Freeform uses the **Automatically Purge Spam Submissions** setting for scheduled cleanup.
+Permanently deletes spam submissions and their associated uploads. Freeform uses the [**Automatically Purge Spam Submissions**](./settings/spam-protection.mdx#purgable-spam-age-in-days) setting for scheduled cleanup.
 
 - `--age-in-days` (`-d`) Deletes spam submissions older than the specified number of days. Use a positive number.
 - `--form` (`-f`) <Badge type="feature" text="5.18.5+" /> Accepts a form handle or ID. Omit it to include all forms.
@@ -156,7 +96,7 @@ php craft freeform/purge/spam --form=12 --all
 
 ### Purge Unfinalized Assets<Badge type="feature" text="Improved in 5.18.5+" />
 
-Permanently deletes unfinalized Freeform uploads site-wide because some uploads have no form association. Freeform attempts this cleanup automatically every three hours.
+Permanently deletes unfinalized Freeform uploads site-wide because some uploads have no form association. When [automatic cleanup](./settings/general.mdx#purge-assets) is enabled, Freeform checks whether to queue it at most once every three hours.
 
 - `--age-in-minutes` (`-m`) Deletes unfinalized assets older than the specified number of minutes. Use a positive number.
 - `--all` <Badge type="feature" text="5.18.5+" /> Includes unfinalized assets of any age, including recent uploads. Use it in place of `--age-in-minutes`.
@@ -168,14 +108,13 @@ php craft freeform/purge/unfinalized-assets --age-in-minutes=180
 php craft freeform/purge/unfinalized-assets --all
 ```
 
-
 ## Cleanup Utilities
 
-Freeform includes several cleanup utilities designed to resolve edge-case issues that may occasionally occur on some sites.
+Start with the read-only integrity check. If it reports orphaned records or missing foreign keys, preview the corresponding cleanup or repair before applying changes.
 
 ### Check Database Integrity<Badge type="feature" text="5.16.6+" />
 
-If you need to investigate a database warning in Freeform's Diagnostics page, you can run the following command from your Craft project directory:
+Use this read-only check to investigate database warnings in [Freeform Diagnostics](./diagnostics.mdx#health-checks).
 
 ```sh
 php craft freeform/database/check-integrity
@@ -183,41 +122,43 @@ php craft freeform/database/check-integrity
 
 This checks Freeform's database structure and relationships, along with orphaned records and potential duplicates. An orphaned record is one whose parent record, such as a submission or form, no longer exists.
 
-The command is read-only and does not change your database. If it reports an issue, the results can help your developer identify the next steps. Checks may take some time on larger sites.
+Share reported issues with your developer. Checks can take time on larger sites.
 
 ### Delete Orphaned Data<Badge type="feature" text="5.17.1+" />
 
 The `freeform/database/delete-orphans` command cleans up orphaned Freeform records that can prevent missing foreign keys from being restored. It checks Freeform's expected relationships, including per-form submission content tables and dependent records whose parents are also orphaned.
 
-Start with a preview from your Craft project directory:
+<VerticalStepWrapper>
+<StepMarkdown>
+**Preview the cleanup.** Running the command without options also performs a dry run.
 
 ```sh
 php craft freeform/database/delete-orphans --dry-run=1
 ```
 
-Running the command without options also performs a dry run. The results show the rows to delete and broken references to clear for each table. Deleted rows are counted once per table, even if more than one parent is missing. Cleared references are counted per relationship, so one retained row can have multiple references cleared.
+The preview shows rows to delete and broken references to clear. Deleted rows count once per table, even if more than one parent is missing. Cleared references count per relationship, so one row can have multiple references cleared.
 
 Valid nullable references are preserved. If a broken relationship is defined to become `NULL` when its parent is deleted, cleanup clears the reference and keeps the owning record. For example, a form whose creator no longer exists is kept, with its creator reference cleared.
+</StepMarkdown>
+<StepMarkdown>
+**Back up the database, then apply cleanup.** Pause site writes, queue workers, and scheduled purges while applying cleanup and repairing keys.
 
 :::warning
-Applying cleanup permanently deletes orphaned Freeform data and its dependent rows. Review the preview and take a database backup first. Pause site writes, queue workers, and scheduled purges while applying cleanup and repairing keys.
+Applying cleanup permanently deletes orphaned Freeform data and its dependent rows.
 :::
-
-Apply the cleanup after reviewing the preview:
 
 ```sh
 php craft freeform/database/delete-orphans --apply=1
 ```
-
-Then run the existing [foreign-key repair command](#repair-database-foreign-keys) to restore missing keys:
-
-```sh
-php craft freeform/database/repair-foreign-keys --apply=1
-```
+</StepMarkdown>
+<StepMarkdown>
+**Restore missing keys.** Follow the [foreign-key repair instructions](#repair-database-foreign-keys) after cleanup.
+</StepMarkdown>
+</VerticalStepWrapper>
 
 Cleanup and foreign-key repair are separate commands. Cleanup does not restore keys, and repair does not delete orphaned data. If no orphaned records block restoration, you can run the repair command directly.
 
-#### Options
+#### Options {#options-1}
 
 - `--dry-run=1`
   - Previews cleanup without changing data. This is the default behavior. If supplied with `--apply=1`, the command still performs a dry run.
@@ -248,7 +189,7 @@ php craft freeform/database/repair-foreign-keys --apply=1
 
 This restores missing keys where the required tables and columns exist and no orphaned records block the repair. Existing matching keys are preserved, and submission data is not deleted or changed. Any conflicting keys or other issues are reported for your developer to review.
 
-#### Options
+#### Options {#options-2}
 
 - `--dry-run=1`
   - Checks the relationships without making changes. This is the default behavior. If supplied with `--apply=1`, the command still performs a dry run.
@@ -257,26 +198,28 @@ This restores missing keys where the required tables and columns exist and no or
 
 The Diagnostics page also offers **Scan for orphaned submissions** and **Scan related data and duplicates** for checking existing records. A clean scan means no issues were found in the records checked; it does not confirm that the foreign keys are present. Updating Freeform does not automatically restore missing keys.
 
+## Submission and Upgrade Utilities
+
 ### Resave Submissions<Badge type="feature" text="New in 5.1.13+, Improved in 5.10.13+ and 5.14.7+" />
 
-If you need to resave all Freeform submissions, you can do so with the `freeform/submissions/resave` CLI command. If you need to also update the Craft Search Index, be sure to add `--update-search-index`.
+Use `freeform/submissions/resave` to refresh existing submissions. Add `--update-search-index` when you also need to refresh Craft’s search index.
 
-- `--batch` <Badge type="feature" text="5.14.7+" />
-  - Specify the number of submissions that should be processed at a time.
-  - E.g. `--batch=100`.
-- `--dryRun` <Badge type="feature" text="5.14.7+" />
-  - Perform a dry run of the command to see how many submissions will be affected without actually making the changes. Defaults to off.
-- `--siteId` <Badge type="feature" text="5.10.13+" />
-  - Specify a Site ID. When not used, defaults to _all sites_.
-  - E.g. `--siteId=3`, `--siteId=2 --siteId=3`.
-- `--status` <Badge type="feature" text="5.10.13+" />
-  - Specify a Status. When not used, defaults to _all statuses_.
-  - E.g. `--status=open`, `--status=open --status=pending`.
-- `--updateSearchIndex`
-  - Specifying this will also update the _Craft Search Index_. Defaults to off.
-- `--verbose` <Badge type="feature" text="5.14.7+" />
-  - Displays in the CLI more information about the progress. Helpful with seeing `--batch` progress. Defaults to off.
+<div className="console-command-options">
 
+| Option | What it does |
+| --- | --- |
+| `--batch` <Badge type="feature" text="5.14.7+" /> | Number of submissions to process per batch. Defaults to `200`. |
+| `--site-id` <Badge type="feature" text="5.10.13+" /> | Limits the resave to submissions from forms enabled for the specified site ID. Omit it to include all sites. |
+| `--status` <Badge type="feature" text="5.10.13+" /> | Filters by status handle. Use a comma-separated list such as `open,pending` for multiple statuses. Omit it to include all statuses. |
+| `--update-search-index` | Refreshes Craft’s search index while resaving. Defaults to off. |
+| `--queue` | Sends the work to Craft’s queue, with one job per batch. |
+| `--verbose` <Badge type="feature" text="5.14.7+" /> | Prints progress for each batch. Defaults to off. |
+
+</div>
+
+:::warning
+To preview a resave without writing or queueing submissions, use `--dry-run` together with `--queue`. The synchronous resave path in Freeform 5.18.8 can still write submissions when given `--dry-run` alone.
+:::
 
 <Tabs>
 <TabItem value="resave-submissions-basic" label="Basic" default>
@@ -284,31 +227,50 @@ If you need to resave all Freeform submissions, you can do so with the `freeform
 Resaves all Freeform submissions. Updates the _Craft Search Index_ as well.
 
 ```sh
-php craft freeform/submissions/resave --updateSearchIndex
+php craft freeform/submissions/resave --update-search-index
 ```
 
 </TabItem>
 <TabItem value="resave-submissions-batch" label="Batching">
 
-Resaves all Freeform submissions in batches of `1000`. This will help prevent your request from timing out. Also updates the _Craft Search Index_ and is in verbose mode so you can see the progress in the CLI.
+Resave submissions in batches of 1,000, refresh the search index, and show progress.
 
 ```sh
-php craft freeform/submissions/resave --updateSearchIndex --batch=1000 --verbose
+php craft freeform/submissions/resave --update-search-index --batch=1000 --verbose
 ```
 
-
 </TabItem>
-<TabItem value="resave-submissions-sites-status" label="Target Sites/Status">
+<TabItem value="resave-submissions-sites-status" label="By Site and Status">
 
-Resaves all Freeform submissions that belong to site ID's `2` and `3` that are in the `open` status.
+Resave submissions in the `open` status from forms enabled for site ID `3`.
 
 ```sh
-php craft freeform/submissions/resave --siteId=2 --siteId=3 --status=open
+php craft freeform/submissions/resave --site-id=3 --status=open
+```
+
+</TabItem>
+<TabItem value="resave-submissions-preview" label="Preview">
+
+Count matching submissions without resaving them or adding jobs to the queue.
+
+```sh
+php craft freeform/submissions/resave --site-id=3 --queue --dry-run
 ```
 
 </TabItem>
 </Tabs>
 
+### Reindex Submissions
+
+Use this command to rebuild Craft’s search index for Freeform submissions. It resaves submissions for indexing, including submissions in Trash. Use `--dry-run` to count matching submissions first.
+
+```sh
+php craft freeform/submissions/reindex
+```
+
+- `--site-id` limits the query to a Craft site ID. By default, it includes all sites.
+- `--limit` sets the batch size, which defaults to `200`.
+- `--dry-run` prints the number of matching submissions without saving them.
 
 ### Fix Submission Database Table Names<Badge type="feature" text="5.14.10+" />
 
@@ -318,12 +280,11 @@ In **Craft 5.9+**, a breaking change in the _Stringy_ library affects how Freefo
 php craft freeform/submissions/fix-table-names
 ```
 
-
 ### Migrate Craft 4 Element Titles<Badge type="feature" text="5.1.13+" />
 
 If you have upgraded your Craft 4 site to Craft 5, please note that the Craft migration process does not automatically migrate submission Element titles. In Craft 5, Element titles are now stored in the `elements_sites` table, and the `content` table which used to store Element titles is no longer used.
 
-While most plugins could include a separate migration script to handle this, Freeform 5 supports both Craft 4 and Craft 5, making this path impossible. Instead, a CLI command has been included that needs to be executed once after upgrading from Craft 4 to Craft 5.
+Run the following Freeform command once after upgrading from Craft 4 to Craft 5 to migrate those titles.
 
 :::warning
 This CLI command is only applicable to sites that have migrated from Craft 4 to Craft 5 while Freeform was installed.
@@ -335,34 +296,23 @@ php craft freeform/submissions/fix-titles
 
 ### Convert Form Handles and Field Handles<Badge type="feature" text="5.9.11+" />
 
-This console command is available in the event you need to convert all form handles and field handles to _camelCase_ or _under_scores_. This allows you to correct your data from much older versions of Freeform where dashes were allowed inside of form handles and field handles.
-
-Common reasons for using this command would be:
-
-- To correct compatibility with GraphQL.
-- Dashes in forms and field handles are now considered invalid for Craft.
-- You want all of your forms and field handles to be more uniform.
+Use this command to convert legacy form, field, and favorite field handles to `camelCase` or `under_scores`. This is useful when older handles contain dashes that cause compatibility issues with Craft or GraphQL.
 
 :::warning
-After running this command, please review all templates and email notification templates to ensure that any hard-coded form handles and field handles are updated to match their new converted values.
+Preview the changes first. After applying them, update hard-coded handles in your Twig templates, notification templates, and GraphQL queries.
 :::
 
-#### Options
+#### Options {#options-3}
 
-The following arguments are available:
+- `--case` (`-c`) defaults to `camelCase`. Use `--case=underscores` to replace dashes with underscores.
+- `--dry-run` prints which handles would change and their new values without saving them.
 
-- `--case`, `-c`
-  - Convert dashes to underscores instead of _camelCase_. When not used, defaults to _camelCase_.
-  - E.g. `--case=underscores`, `-c=undercores`.
-- `--dry-run`
-  - Displays a list of all of the form and field handles that will be converted, as well as what they will be converted to inside the CLI without actually making the changes, allowing you to know what to expect. Defaults to off.
-
-#### Examples
+#### Examples {#examples-1}
 
 <Tabs>
 <TabItem value="convert-handles-camel-case" label="Camel Case" default>
 
-Convert all forms and field handles with dashes to _camelCase_, e.g. `my-field` becomes `myField`, `My_other_field` becomes `myOtherField`.
+Convert handles to camel case. For example, `my-field` becomes `myField`, and `My_other_field` becomes `myOtherField`.
 
 ```sh
 php craft freeform/freeform/convert-handles
@@ -371,7 +321,7 @@ php craft freeform/freeform/convert-handles
 </TabItem>
 <TabItem value="convert-handles-underscores" label="Underscores">
 
-Convert all forms and field handles with dashes to _underscores_, e.g. `my-field` becomes `my_field`.
+Convert dashes to underscores. For example, `my-field` becomes `my_field`.
 
 ```sh
 php craft freeform/freeform/convert-handles --case underscores
@@ -380,10 +330,82 @@ php craft freeform/freeform/convert-handles --case underscores
 </TabItem>
 <TabItem value="convert-handles-dry-run" label="Dry Run">
 
-Perform a dry run of the command to see which form and field handles will be converted without actually making the changes.
+Preview which handles would change.
 
 ```sh
-php craft freeform/freeform/convert-handles --dryRun
+php craft freeform/freeform/convert-handles --dry-run
+```
+
+</TabItem>
+</Tabs>
+
+## Generate Fake Submissions<Badge type="feature" text="5.1.14+" />
+
+Use `freeform/submissions/generate` to populate a form with sample submissions. Freeform generates values based on field type, such as valid email addresses and dates, and can select options for fields like checkboxes. It also recognizes some English labels, such as fields containing “name.”
+
+Start with a dry run to inspect the sample values for your own form.
+
+```sh
+php craft freeform/submissions/generate --form=contactForm --dry-run
+```
+
+### Options {#options}
+
+<div className="console-command-options">
+
+| Option | What it does |
+| --- | --- |
+| `--form`, `-f` | **Required.** The target form handle or ID, such as `--form=contactForm` or `--form=12`. |
+| `--count`, `-c` | Number of submissions to generate. Defaults to `1`. |
+| `--dry-run` | Prints the generated submissions in the terminal without saving them. |
+| `--locale`, `-l` | Locale used to generate values. Defaults to `en_US`. For example, use `--locale=fr_FR` for French data. |
+| `--author-id`, `-a` | Craft user ID to assign as the author. Omit it to create guest submissions. |
+| `--status`, `-s` | A status handle or ID, a comma-separated list such as `open,pending,closed`, or `any` to sample from all statuses. Omit it to use the form’s default status. Repeating a status in the list makes it more likely to be selected. |
+| `--range-start`, `-rs` | Earliest creation date. Accepts a date such as `2024-03-01` or a relative date such as `3 weeks ago`. When only the end is supplied, the start defaults to one year ago. |
+| `--range-end`, `-re` | Latest creation date. Accepts a date or a relative date such as `tomorrow`. When only the start is supplied, the end defaults to now. |
+| `--spam` | Flags generated submissions as spam so they appear in the [Spam Folder](../forms/spam-protection.mdx#spam-folder). |
+| `--verbose`, `-v` | Prints the generated submission data in the terminal. |
+
+</div>
+
+Without a date range, submissions use the current date and time. With a range, Freeform picks random timestamps within it.
+
+### Examples {#examples}
+
+<Tabs>
+<TabItem value="fake-submissions-basic" label="Basic" default>
+
+Generate 10 spam submissions in French to the `contactForm` form:
+
+```sh
+php craft freeform/submissions/generate --form=contactForm --spam --count=10 --locale=fr_FR
+```
+
+</TabItem>
+<TabItem value="fake-submissions-date-ranges" label="Date Range">
+
+Generate 100 submissions in English to the `survey2024` form between 3 weeks ago and tomorrow:
+
+```sh
+php craft freeform/submissions/generate --form=survey2024 --count=100 --locale=en_US --range-start="3 weeks ago" --range-end="tomorrow"
+```
+
+</TabItem>
+<TabItem value="fake-submissions-statuses" label="Statuses">
+
+Generate 50 submissions in English to the `quoteRequest` form with a mix of the statuses `open`, `pending`, and `closed`:
+
+```sh
+php craft freeform/submissions/generate -f=quoteRequest -c=50 -l=en_US -s="open,pending,closed"
+```
+
+</TabItem>
+<TabItem value="fake-submissions-statuses-skewed-ratio" label="Weighted Statuses">
+
+Generate 50 submissions in English to the `quoteRequest` form with a mix of the statuses `open` and `closed`, with a much higher proportion of them being `open`:
+
+```sh
+php craft freeform/submissions/generate -f=quoteRequest -c=50 -l=en_US -s="open,open,open,open,closed"
 ```
 
 </TabItem>

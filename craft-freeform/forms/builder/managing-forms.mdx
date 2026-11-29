@@ -1,10 +1,10 @@
 ---
 title: "Managing Forms"
 sidebar_position: 4
-description: "Manage form cards, list views, groups, archiving, notices, specialized form types, and AI-assisted form creation."
+description: "Manage form cards, list views, groups, archiving, Trash, notices, specialized form types, and AI-assisted form creation."
 ---
 
-import Player from 'react-player';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
 import { Badge, BadgeGroup, Photo } from '@site/src/components/utils';
 import { FlexCards, VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 import Icons from '@site/static/icons/cards';
@@ -13,17 +13,83 @@ import Icons from '@site/static/icons/cards';
 
 The Forms dashboard page offers extensive customization options. You can choose to display forms as cards or in a list table, customize the color and icon of each form, set the display order of forms, create groups to organize forms, and archive forms that you don't want to appear on the dashboard.
 
-- [Creating a Form](#creating-a-form)
-- [Searching Forms](#searching-forms)
-- [Form Cards](#form-cards)
-- [Form List](#form-list)
-- [Form Groups](#form-groups)
-- [Archiving Forms](#archiving-forms)
-- [Errors & Update Notices](#errors--update-notices)
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Creating a Form',
+      description: 'Choose Guided setup, Create with AI, or Quick setup.',
+      icon: Icons.EditIcon,
+      fullCardLink: '#creating-a-form',
+    },
+    {
+      title: 'Searching Forms',
+      description: 'Find forms by name, handle, or description.',
+      icon: Icons.ReviewIcon,
+      fullCardLink: '#searching-forms',
+    },
+    {
+      title: 'Form Cards',
+      description: 'Read submission trends and reorder cards.',
+      icon: Icons.DashboardIcon,
+      fullCardLink: '#form-cards',
+    },
+    {
+      title: 'Customizing the Forms Dashboard',
+      description: 'Resize cards, add widgets, and arrange your dashboard.',
+      icon: Icons.WidgetsIcon,
+      fullCardLink: '#customizing-the-forms-dashboard',
+    },
+    {
+      title: 'Form List',
+      description: 'View and manage forms in an alphabetical table.',
+      icon: Icons.ListIcon,
+      fullCardLink: '#form-list',
+    },
+    {
+      title: 'Form Groups',
+      description: 'Organize forms and move them between groups.',
+      icon: Icons.GroupsIcon,
+      fullCardLink: '#form-groups',
+    },
+    {
+      title: 'Archiving Forms',
+      description: 'Hide a form from the active dashboard while keeping it live.',
+      icon: Icons.ArchiveIcon,
+      fullCardLink: '#archiving-forms',
+    },
+    {
+      title: 'Trashed Forms',
+      description: 'Restore a trashed form or permanently delete it.',
+      icon: Icons.RecycleIcon,
+      titleBadge: '5.18.7+',
+      fullCardLink: '#trashed-forms',
+    },
+    {
+      title: 'Errors & Update Notices',
+      description: 'Find dashboard warnings and plugin updates.',
+      icon: Icons.UpdateNotificationIcon,
+      fullCardLink: '#errors--update-notices',
+    },
+    {
+      title: 'Form Types',
+      description: 'Find form types with built-in survey and poll results.',
+      icon: Icons.StarterTemplatesIcon,
+      fullCardLink: '#form-types',
+    },
+    {
+      title: 'Create Forms with AI',
+      description: 'Generate an editable form from a prompt or reference file.',
+      icon: Icons.AIIcon,
+      fullCardLink: '#create-forms-with-ai',
+    },
+  ]}
+/>
 
-<Player
+<DocsVideo
   url={require('@site/static/videos/craft/freeform/v5/form-dashboard.mp4').default}
-  controls width="100%" height="100%"
+  config={{ file: { attributes: { 'aria-label': 'Freeform dashboard walkthrough showing card sizes, submission statuses, reordering, and adding a radial chart alongside the Activity & Health widget' } } }}
+  width="100%" height="100%"
 />
 
 ## Creating a Form<Badge type="feature" text="Improved in 5.17.2+" />
@@ -53,10 +119,10 @@ The same search stays active when switching between Cards and List views. It als
 
 Click **Clear search**, or press **Escape** while the search input is focused, to show all forms again. Card reordering is disabled while a search is active; clear the search before moving cards. Searching does not change the saved order or group assignments.
 
-<Photo
-  style={{ width: 1610, maxWidth: '100%', height: 'auto' }}
-  img={require('@site/static/img/craft/freeform/v5/cp/forms-search-5.17.3.jpg')}
-  alt="Forms dashboard filtered by application, showing two matching forms and aligned search, view, group, and creation controls"
+<DocsVideo
+  url={require('@site/static/videos/craft/freeform/v5/forms-search-demo.mp4').default}
+  config={{ file: { attributes: { 'aria-label': 'Typing event options filters the Forms dashboard to Event Bookings and Event Requests. Clearing the search restores the original dashboard.' } } }}
+  width="100%" height="100%"
 />
 
 ## Form Cards<Badge type="feature" text="Improved in 5.9+" />
@@ -109,10 +175,10 @@ On Craft 5, the first column displays the [Form Icon](./settings.mdx#general) in
 
 Click **Form groups** beside the cards/list view controls at the top of the Forms dashboard to open the **Form groups** slideout. This control requires Pro and permission to manage forms.
 
-<Photo
-  style={{ width: 1028, maxWidth: '100%', height: 'auto' }}
-  img={require('@site/static/img/craft/freeform/v5/cp/form-groups-5.17.3.jpg')}
-  alt="Form groups slideout with Contact and Applications groups, Unassigned forms, and the Move to menu open"
+<DocsVideo
+  url={require('@site/static/videos/craft/freeform/v5/form-groups-demo.mp4').default}
+  config={{ file: { attributes: { 'aria-label': 'Creating the Event forms group, dragging two unassigned forms into it, and moving the group higher in the list.' } } }}
+  width="100%" height="100%"
 />
 
 ### Create and Rename Groups
@@ -147,7 +213,18 @@ Archive old or unused forms with the Archive action on a form card or list row. 
 
 In cards view, expand **Archived Forms** at the bottom of the dashboard. Its count badge shows how many archived forms are available. The panel displays form details and localized archive dates, with **Restore** and delete actions.
 
-Choose **Restore** to return a form to the active dashboard. Deleting a form is separate from archiving and also deletes its submissions.
+Choose **Restore** to return an archived form to the active dashboard. Use [Trash](#trashed-forms) when you want to take a form out of use and keep the option to recover it.
+
+## Trashed Forms<Badge type="feature" text="New in 5.18.7+" /> {#trashed-forms}
+
+In **Freeform → Forms**, choose **Delete** from a form's card or list row, or **Move to Trash** from **Archived Forms**. Type the confirmation word shown in the dialog and click **Delete**. Freeform takes the form out of use and keeps its settings and submissions so you can recover them.
+
+Expand **Trashed Forms** at the bottom of the Forms dashboard in Cards or List view. The section appears when you have access to a trashed form.
+
+- Choose **Restore** to make the form and its submissions available again. A form that was archived before it went to Trash returns to **Archived Forms**.
+- Choose **Delete Permanently** to remove the form, its settings, and any submissions it still contains. The confirmation shows the submission count. This action cannot be undone.
+
+These actions require **Delete Forms** and permission to manage the form. See [Access Forms](../../configuration/permissions.mdx#access-forms) for the permission settings. Forms sent to Trash by [Merge Forms](/craft/freeform/v5/forms/merge-forms/#restore-the-original-form) are marked **Merged**. Submissions already moved by a merge stay with the receiving form.
 
 ## Errors & Update Notices
 
@@ -180,7 +257,15 @@ Generation runs in the background, with progress checks that can be resumed by r
 
 See [Create Forms with AI](./create-with-ai.mdx) for the workflow, supported integrations and file limits, queue setup, and what to review before publishing.
 
-<Player
-  url={require('@site/static/videos/craft/freeform/v5/form-ai-generation.mp4').default}
-  controls width="100%" height="100%"
+<DocsVideo
+  url={require('@site/static/videos/craft/freeform/v5/ai-form-demo.mp4').default}
+  config={{
+    file: {
+      attributes: {
+        'aria-label': 'Freeform generates a workshop registration form from a reference image and a prompt.',
+        poster: require('@site/static/img/craft/freeform/v5/feature/ai-form-demo-poster.webp').default,
+      },
+    },
+  }}
+  width="min(100%, 800px)" height="100%"
 />

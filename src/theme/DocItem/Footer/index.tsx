@@ -1,6 +1,6 @@
 import React from 'react';
 import clsx from 'clsx';
-import { ThemeClassNames } from '@docusaurus/theme-common';
+import { ThemeClassNames, useWindowSize } from '@docusaurus/theme-common';
 import { useDoc } from '@docusaurus/plugin-content-docs/client';
 import TagsListInline from '@theme/TagsListInline';
 
@@ -8,6 +8,7 @@ import { Footer } from '@site/src/components/layout';
 
 export default function DocItemFooter() {
   const { frontMatter } = useDoc();
+  const windowSize = useWindowSize();
   const hideDeveloperSupport =
     'hide_developer_support' in frontMatter && frontMatter.hide_developer_support === true;
 
@@ -52,7 +53,9 @@ export default function DocItemFooter() {
           lastUpdatedBy={lastUpdatedBy}
         />
       )} */}
-      <Footer showDeveloperSupport={!hideDeveloperSupport} />
+      <Footer
+        showDeveloperSupport={!hideDeveloperSupport && (frontMatter.hide_table_of_contents || windowSize === 'mobile')}
+      />
     </footer>
   );
 }

@@ -98,7 +98,9 @@ export default function VideoPreview({ label, video, poster, width, height, acti
       <div className={styles.previewFrame}>
         <video
           ref={videoRef}
-          aria-label={label}
+          aria-label={active ? `${action} ${label}` : label}
+          role={active ? 'button' : undefined}
+          tabIndex={active ? 0 : undefined}
           src={source}
           poster={eagerPoster || posterInRange ? posterSource : undefined}
           width={width}
@@ -107,20 +109,17 @@ export default function VideoPreview({ label, video, poster, width, height, acti
           loop
           playsInline
           preload="none"
+          onClick={active ? togglePlayback : undefined}
+          onKeyDown={event => {
+            if (active && (event.key === ' ' || event.key === 'Enter')) {
+              event.preventDefault();
+              togglePlayback();
+            }
+          }}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
         />
       </div>
-      <button
-        type="button"
-        className={styles.previewToggle}
-        aria-label={`${action} ${label}`}
-        title={`${action} preview`}
-        disabled={!active}
-        onClick={togglePlayback}
-      >
-        <span className={playing ? styles.pauseIcon : styles.playIcon} aria-hidden="true" />
-      </button>
     </div>
   );
 }
