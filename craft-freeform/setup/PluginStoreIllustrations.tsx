@@ -4,12 +4,18 @@ import styles from './PluginStoreIllustrations.module.css';
 
 const tiles = ['lilac', 'mint', 'coral', 'gold', 'aqua'] as const;
 
-export function PluginStoreForms() {
+type Plugin = { name: string; icon: string };
+type PluginScreen = { plugin?: Plugin; dark?: boolean };
+
+const freeform = { name: 'Freeform', icon: '/icons/plugins/solspace-craft-freeform.svg' };
+
+function PluginStoreBrowse({ plugin, category }: { plugin: Plugin; category?: string }) {
   const craftIcon = useBaseUrl('/icons/plugins/craftcms-cms.svg');
-  const freeformIcon = useBaseUrl('/icons/plugins/solspace-craft-freeform.svg');
+  const pluginIcon = useBaseUrl(plugin.icon);
+  const title = category ?? `Search results for “${plugin.name}”`;
 
   return (
-    <figure className={styles.store} role="img" aria-label="Illustration of the Craft Plugin Store’s Forms category with the Freeform listing highlighted.">
+    <figure className={styles.store} role="img" aria-label={`Illustration of the Craft Plugin Store with the ${plugin.name} listing highlighted under ${title}.`}>
       <div className={styles.header} aria-hidden="true">
         <img src={craftIcon} alt="" />
         <span>Craft CMS</span>
@@ -17,23 +23,54 @@ export function PluginStoreForms() {
       <div className={styles.content} aria-hidden="true">
         <div className={styles.sidebar}>
           <span>Plugin Store</span>
-          <strong>Forms</strong>
+          <strong>{category ?? 'Search'}</strong>
           <i />
           <i />
         </div>
         <div className={styles.category}>
-          <div className={styles.title}>Forms</div>
-          <div className={styles.tiles}>
-            <div className={styles.freeform}>
-              <img src={freeformIcon} alt="" />
-              <div><strong>Freeform</strong><span>Solspace</span></div>
+          <div className={styles.title}>{title}</div>
+          <div className={styles.tiles} data-search={!category || undefined}>
+            <div className={styles.featuredPlugin}>
+              <img src={pluginIcon} alt="" />
+              <div><strong>{plugin.name}</strong><span>Solspace</span></div>
             </div>
-            {tiles.map(color => (
+            {category && tiles.map(color => (
               <div key={color} className={styles.placeholder}>
                 <span className={styles[color]} />
                 <div><i /><i /></div>
               </div>
             ))}
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+export function PluginStoreForms() {
+  return <PluginStoreBrowse plugin={freeform} category="Forms" />;
+}
+
+export function PluginStoreSearch({ plugin }: { plugin: Plugin }) {
+  return <PluginStoreBrowse plugin={plugin} />;
+}
+
+export function PluginStoreInstall({ plugin }: { plugin: Plugin }) {
+  const pluginIcon = useBaseUrl(plugin.icon);
+
+  return (
+    <figure className={styles.store} role="img" aria-label={`Illustration of ${plugin.name}’s Craft Plugin Store listing with the Install button.`}>
+      <div className={styles.header} aria-hidden="true">
+        <img src={pluginIcon} alt="" />
+        <span>{plugin.name}</span>
+        <span className={styles.activeTab}>Overview</span>
+      </div>
+      <div className={styles.category} aria-hidden="true">
+        <div className={styles.updateCard}>
+          <div className={styles.updateHeader}>
+            <img src={pluginIcon} alt="" />
+            <div><strong>{plugin.name}</strong><div className={styles.developer}>Solspace</div></div>
+            <span className={`${styles.updateButton} ${styles.storeInstallButton}`}>Install</span>
           </div>
         </div>
       </div>
@@ -114,12 +151,12 @@ export function CraftEditionBadge() {
   );
 }
 
-export function CraftUpdates() {
+export function CraftUpdates({ plugin = freeform, dark }: PluginScreen) {
   const craftIcon = useBaseUrl('/icons/plugins/craftcms-cms.svg');
-  const freeformIcon = useBaseUrl('/icons/plugins/solspace-craft-freeform.svg');
+  const pluginIcon = useBaseUrl(plugin.icon);
 
   return (
-    <figure className={styles.store} role="img" aria-label="Illustration of Craft’s Utilities → Updates screen with the Freeform changelog and the Update button.">
+    <figure className={styles.store} data-appearance={dark ? 'dark' : undefined} role="img" aria-label={`Illustration of Craft’s Utilities → Updates screen with the ${plugin.name} changelog and the Update button.`}>
       <div className={styles.header} aria-hidden="true">
         <img src={craftIcon} alt="" />
         <span>Craft CMS</span>
@@ -135,8 +172,8 @@ export function CraftUpdates() {
           <div className={styles.title}>Updates</div>
           <div className={styles.updateCard}>
             <div className={styles.updateHeader}>
-              <img src={freeformIcon} alt="" />
-              <strong>Freeform</strong>
+              <img src={pluginIcon} alt="" />
+              <strong>{plugin.name}</strong>
               <span className={styles.updateButton}>Update</span>
             </div>
             <div className={styles.release}>
@@ -155,13 +192,13 @@ export function CraftUpdates() {
 
 const pluginActions = ['Disable', 'Uninstall'] as const;
 
-export function CraftPluginActions({ action }: { action: typeof pluginActions[number] }) {
+export function CraftPluginActions({ action, plugin = freeform, dark }: PluginScreen & { action: typeof pluginActions[number] }) {
   const craftIcon = useBaseUrl('/icons/plugins/craftcms-cms.svg');
-  const freeformIcon = useBaseUrl('/icons/plugins/solspace-craft-freeform.svg');
+  const pluginIcon = useBaseUrl(plugin.icon);
   const gearIcon = useBaseUrl('/icons/cards/cog-wheel.svg');
 
   return (
-    <figure className={styles.store} role="img" aria-label={`Illustration of Craft’s Settings → Plugins screen with ${action} highlighted in Freeform’s gear menu.`}>
+    <figure className={styles.store} data-appearance={dark ? 'dark' : undefined} role="img" aria-label={`Illustration of Craft’s Settings → Plugins screen with ${action} highlighted in ${plugin.name}’s gear menu.`}>
       <div className={styles.header} aria-hidden="true">
         <img src={craftIcon} alt="" />
         <span>Craft CMS</span>
@@ -177,8 +214,8 @@ export function CraftPluginActions({ action }: { action: typeof pluginActions[nu
           <div className={styles.title}>Plugins</div>
           <div className={styles.updateCard}>
             <div className={styles.updateHeader}>
-              <img src={freeformIcon} alt="" />
-              <strong>Freeform</strong>
+              <img src={pluginIcon} alt="" />
+              <strong>{plugin.name}</strong>
               <span className={styles.gear}><img src={gearIcon} alt="" /></span>
             </div>
             <div className={styles.pluginMenu}>

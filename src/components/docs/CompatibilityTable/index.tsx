@@ -9,6 +9,7 @@ type CompatibilityRow = {
   developer: string;
   url: string;
   icon?: string;
+  invertIconInDark?: boolean;
   version: string;
   compatibleSince?: string;
   compatibleVersions?: string;
@@ -23,13 +24,14 @@ function Check({ label, neutral = false }: { label: string; neutral?: boolean })
   return <span role="img" aria-label={label} className={neutral ? styles.adapterCheck : styles.check}>✓</span>;
 }
 
-function PluginIcon({ icon }: { icon?: string }) {
+function PluginIcon({ icon, invertInDark }: { icon?: string; invertInDark?: boolean }) {
   const [failed, setFailed] = useState(false);
   const fallback = useBaseUrl('/icons/plugins/default-plugin.svg');
   const source = useBaseUrl(icon || '/icons/plugins/default-plugin.svg');
   const missing = !icon || failed;
+  const darkIconStyle = !missing && invertInDark ? ' dark:brightness-90 dark:contrast-75 dark:invert' : '';
   return <img src={missing ? fallback : source} alt="" width="24" height="24" loading="lazy"
-    className={`${styles.pluginIcon} ${missing ? styles.placeholderIcon : ''}`}
+    className={`${styles.pluginIcon} ${missing ? styles.placeholderIcon : ''}${darkIconStyle}`}
     onError={() => setFailed(true)} />;
 }
 
@@ -138,7 +140,7 @@ export default function CompatibilityTable({ rows }: { rows: CompatibilityRow[] 
                 <tr key={`${row.name}-${row.version}`} className={row.parent ? styles.earlierRow : undefined}>
                   {index === 0 && <td rowSpan={visible.length} className={styles.iconCell}>
                     <a href={row.url} target="_blank" rel="noopener noreferrer" tabIndex={-1} aria-hidden="true">
-                      <PluginIcon icon={row.icon} />
+                      <PluginIcon icon={row.icon} invertInDark={row.invertIconInDark} />
                     </a>
                   </td>}
                   {index === 0 && <th scope="rowgroup" rowSpan={visible.length} className={styles.name}>
@@ -167,7 +169,10 @@ export default function CompatibilityTable({ rows }: { rows: CompatibilityRow[] 
                     </small>}
                   </td>
                   <td className={styles.center}>{row.compatible ? <Check label="Compatible" /> : '—'}</td>
-                  <td className={styles.center}>{row.adapter ? <Check label="Adapter included" neutral /> : '—'}</td>
+                  <td className={styles.center}>
+                    {row.adapter ? <Check label="Adapter included" neutral />
+                      : <span role="img" aria-label="No adapter included" className={styles.noAdapter}>—</span>}
+                  </td>
                   <td>{row.darkModeSince}</td>
                   <td className={styles.date}>{row.checked
                     ? <CheckedDate date={row.checked} now={now} /> : '—'}</td>

@@ -5,287 +5,201 @@ description: Requirements and instructions for installing, updating, disabling, 
 slug: /setup/installation
 ---
 
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import { Badge } from '@site/src/components/utils';
-import { FlexCards, VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 import Icons from '@site/static/icons/cards';
+import { CraftPluginActions, CraftUpdates, PluginStoreSearch, PluginStoreInstall } from '@site/craft-freeform/setup/PluginStoreIllustrations';
+import styles from '@site/craft-freeform/setup/installing-updating.module.css';
 
-<FlexCards
-  navCards
-  items={[
-    {
-      title: 'Requirements',
-      description: 'Check what your site needs to run darkMode.',
-      icon: Icons.ClipboardIcon,
-      fullCardLink: '#requirements',
-    },
-    {
-      title: 'Installation',
-      description: 'Install darkMode through Composer or the Plugin Store.',
-      icon: Icons.BoxIcon,
-      fullCardLink: '#installation',
-    },
-    {
-      title: 'Updating',
-      description: 'Update to the latest release of darkMode 1.x.',
-      icon: Icons.UpdateArrowsIcon,
-      fullCardLink: '#updating',
-    },
-    {
-      title: 'Disabling',
-      description: 'Temporarily turn off darkMode for your site.',
-      icon: Icons.StopIcon,
-      fullCardLink: '#disabling',
-    },
-    {
-      title: 'Uninstalling',
-      description: 'Remove darkMode from your site.',
-      icon: Icons.RecycleIcon,
-      fullCardLink: '#uninstalling',
-    },
-  ]}
-/>
+export const darkMode = { name: 'darkMode', icon: '/logos/icons/dark-mode.svg' };
+
+export const RecommendedMethod = ({ children }) => (
+  <span className={styles.recommendedTab}>
+    {children} <Badge type="recommended" text="Recommended" />
+  </span>
+);
+
+<div className={styles.setupCards}>
+  <CompactJumpCards
+    label="Install and update"
+    themeIcons
+    items={[
+      { label: 'Install', to: '#installation', icon: `/icons/cards/${Icons.BoxIcon}.svg`, highlighted: true },
+      { label: 'Update', to: '#updating', icon: `/icons/cards/${Icons.UpdateArrowsIcon}.svg`, highlighted: true },
+    ]}
+  />
+  <p className={styles.setupCardsLabel}>More setup topics</p>
+  <CompactJumpCards
+    label="More setup topics"
+    themeIcons
+    items={[
+      { label: 'Requirements', to: '#requirements', icon: `/icons/cards/${Icons.ClipboardIcon}.svg` },
+      { label: 'Disable', to: '#disabling', icon: `/icons/cards/${Icons.StopIcon}.svg` },
+      { label: 'Uninstall', to: '#uninstalling', icon: `/icons/cards/${Icons.ExportIcon}.svg` },
+    ]}
+  />
+</div>
 
 ## Requirements
-
-darkMode 1.x requires:
 
 - **Craft CMS 5.9 or later within 5.x**
 - **PHP 8.2 or later within PHP 8.x**
 
-Your site must also meet [Craft 5’s system requirements](https://craftcms.com/docs/5.x/requirements.html). Use a current version of Chrome, Edge, Firefox, or Safari.
-
-darkMode is free and open source. There are no paid editions or license purchases.
+See [Craft 5’s system requirements](https://craftcms.com/docs/5.x/requirements.html) for database and browser support. darkMode is free and open source.
 
 ## Installation
 
-Install darkMode using Composer or the Craft Plugin Store.
-
 <Tabs>
-  <TabItem value="install-cli" label="Composer (CLI)" default>
-
-    Run these commands in your terminal. <Badge type="recommended" text="Recommended" />
+  <TabItem value="install-cli" label={<RecommendedMethod>Composer</RecommendedMethod>} default>
+    Use Composer to add darkMode to your Craft project.
 
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
-
-        ```sh
+        ```bash
         cd /path/to/project
         ```
-
       </StepMarkdown>
       <StepMarkdown stepTitle="Get darkMode">
-        <Tabs>
-          <TabItem value="install-latest" label="Latest Version" default>
+        ```bash
+        composer require solspace/craft-dark-mode -w
+        ```
 
-            ```sh
-            composer require solspace/craft-dark-mode -w
-            ```
+        <details className="doc-compact-disclosure">
+          <summary>Get a specific version</summary>
 
-          </TabItem>
-          <TabItem value="install-specific" label="Specific Version">
+          Add the version to the package name.
 
-            ```sh
-            composer require solspace/craft-dark-mode:1.1.0 -w
-            ```
-
-          </TabItem>
-        </Tabs>
+          ```bash
+          composer require solspace/craft-dark-mode:1.0.3 -w
+          ```
+        </details>
       </StepMarkdown>
       <StepMarkdown stepTitle="Install darkMode">
-        <Tabs>
-          <TabItem value="activate-cli" label="CLI" default>
-
-            ```sh
-            php craft plugin/install darkmode
-            ```
-
-          </TabItem>
-          <TabItem value="activate-cp" label="Control Panel">
-
-            To finish installation in the Craft control panel:
-
-            1. Go to **Settings → Plugins**.
-            2. Open darkMode’s action menu.
-            3. Choose **Install**.
-
-          </TabItem>
-        </Tabs>
+        ```bash
+        php craft plugin/install darkmode
+        ```
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="install-cp" label="Control Panel">
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Find darkMode">
-
         Open the **Plugin Store** in your Craft control panel and search for **darkMode** by Solspace.
 
+        <PluginStoreSearch plugin={darkMode} />
       </StepMarkdown>
-      <StepMarkdown stepTitle="Install the plugin">
+      <StepMarkdown stepTitle="Install darkMode">
+        Open darkMode’s listing and click **Install**.
 
-        Open darkMode’s product page and click **Install**.
-
+        <PluginStoreInstall plugin={darkMode} />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
-Once installed, click the appearance icon beside your account avatar to [choose Auto, Light, or Dark](index.md#choose-your-appearance). There are no additional settings or build steps.
+Once installed, click the appearance icon beside your account avatar to [choose Auto, Light, or Dark](index.md#choose-your-appearance).
 
 ## Updating
 
-darkMode has no content tables or database migrations. You can update it using Craft’s updater, Composer, or the control panel.
+Use Craft’s updater, Composer, or the control panel. darkMode has no content tables or database migrations.
 
 <Tabs>
-  <TabItem value="update-cli" label="Craft Update (CLI)" default>
-
-    Use Craft’s update command. <Badge type="recommended" text="Recommended" />
-
+  <TabItem value="update-cli" label={<RecommendedMethod>Craft Update</RecommendedMethod>} default>
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
-
-        ```sh
+        ```bash
         cd /path/to/project
         ```
-
       </StepMarkdown>
       <StepMarkdown stepTitle="Check for updates">
-
-        ```sh
+        ```bash
         php craft update
         ```
-
       </StepMarkdown>
       <StepMarkdown stepTitle="Update darkMode">
-        <Tabs>
-          <TabItem value="update-latest" label="Latest Version" default>
+        ```bash
+        php craft update darkmode
+        ```
 
-            ```sh
-            php craft update darkmode
-            ```
+        <details className="doc-compact-disclosure">
+          <summary>Update to a specific version</summary>
 
-          </TabItem>
-          <TabItem value="update-specific" label="Specific Version">
+          Add the desired version after the plugin handle.
 
-            ```sh
-            php craft update darkmode:1.1.0
-            ```
-
-          </TabItem>
-        </Tabs>
+          ```bash
+          php craft update darkmode:1.0.3
+          ```
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
-  <TabItem value="update-composer" label="Composer (CLI)">
-
-    Use Composer to update darkMode within the version allowed by your project.
-
+  <TabItem value="update-composer" label="Composer">
     <VerticalStepWrapper>
-      <StepMarkdown stepTitle="Update composer.json">
-        <Tabs>
-          <TabItem value="composer-latest" label="Latest Versions" default>
-
-            Use `^1.0.0` to allow updates within darkMode 1.x:
-
-            ```json {4}
-            {
-              "require": {
-                "craftcms/cms": "^5.0.0",
-                "solspace/craft-dark-mode": "^1.0.0"
-              }
-            }
-            ```
-
-          </TabItem>
-          <TabItem value="composer-locked" label="Locked Versions">
-
-            If your project uses an exact version, change it to the release you want to install:
-
-            ```diff
-            "require": {
-                "craftcms/cms": "^5.0.0",
-            -   "solspace/craft-dark-mode": "1.0.0"
-            +   "solspace/craft-dark-mode": "1.1.0"
-            }
-            ```
-
-          </TabItem>
-        </Tabs>
-      </StepMarkdown>
       <StepMarkdown stepTitle="Open your Craft project">
-
-        ```sh
+        ```bash
         cd /path/to/project
         ```
-
       </StepMarkdown>
-      <StepMarkdown stepTitle="Get updates">
-
-        ```sh
+      <StepMarkdown stepTitle="Update the darkMode package">
+        ```bash
         composer update solspace/craft-dark-mode --with-dependencies
         ```
 
+        <details className="doc-compact-disclosure">
+          <summary>Change which versions Composer can install</summary>
+
+          In `composer.json`, set the `solspace/craft-dark-mode` constraint to `^1.0.0` to allow updates within 1.x, or enter an exact version to pin it.
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="update-cp" label="Control Panel">
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Check for updates">
+        Open **Utilities → Updates** and review the release notes for darkMode.
 
-        Open **Utilities → Updates** in the Craft control panel and review the available darkMode update.
-
+        <CraftUpdates plugin={darkMode} dark />
       </StepMarkdown>
       <StepMarkdown stepTitle="Run the update">
-
-        Click **Update** for darkMode and follow Craft’s prompts to finish the update.
-
+        Click **Update** for darkMode and follow Craft’s prompts.
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
-Check your team’s main screens after updating darkMode or another plugin. See [Plugin Compatibility](compatibility.md) for supported versions.
+Check your team’s main screens after updating darkMode or another plugin. See [Plugin Compatibility](compatibility.md) for the versions reviewed.
 
 ## Disable darkMode {#disabling}
 
-Disable darkMode to temporarily turn it off for everyone without uninstalling it. To change only your own appearance, [choose Light](index.md#choose-your-appearance) instead.
+Disable darkMode to temporarily turn it off for everyone. To change only your own appearance, [choose Light](index.md#choose-your-appearance).
 
 <Tabs>
-  <TabItem value="disable-cli" label="CLI" default>
+  <TabItem value="disable-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
-
-        ```sh
+        ```bash
         cd /path/to/project
         ```
-
       </StepMarkdown>
       <StepMarkdown stepTitle="Disable darkMode">
-
-        ```sh
+        ```bash
         php craft plugin/disable darkmode
         ```
-
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="disable-cp" label="Control Panel">
     <VerticalStepWrapper>
-      <StepMarkdown>
-
-        Go to _Settings → Plugins_.
-
+      <StepMarkdown stepTitle="Open the Plugins settings">
+        Go to **Settings → Plugins**.
       </StepMarkdown>
-      <StepMarkdown>
+      <StepMarkdown stepTitle="Disable darkMode">
+        Open the gear menu next to **darkMode** and choose **Disable**.
 
-        Click the **Cog button** for darkMode.
-
-      </StepMarkdown>
-      <StepMarkdown>
-
-        Select **Disable**.
-
+        <CraftPluginActions plugin={darkMode} action="Disable" dark />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -295,54 +209,44 @@ To turn it back on, choose **Enable** from the same menu or run `php craft plugi
 
 ## Uninstall darkMode {#uninstalling}
 
-Uninstalling darkMode returns Craft to its normal appearance. It does not affect your site’s content, and you can reinstall it at any time.
+Uninstalling darkMode returns Craft to its default appearance and preserves your site’s content.
 
 <Tabs>
-  <TabItem value="uninstall-cli" label="CLI" default>
+  <TabItem value="uninstall-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
-
-        ```sh
+        ```bash
         cd /path/to/project
         ```
-
       </StepMarkdown>
       <StepMarkdown stepTitle="Uninstall darkMode">
-
-        ```sh
+        ```bash
         php craft plugin/uninstall darkmode
         ```
-
       </StepMarkdown>
       <StepMarkdown stepTitle="Remove the package">
-
-        After uninstalling the plugin:
-
-        ```sh
+        ```bash
         composer remove solspace/craft-dark-mode
         ```
-
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="uninstall-cp" label="Control Panel">
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Uninstall darkMode">
+        Go to **Settings → Plugins**, open the gear menu next to **darkMode**, and choose **Uninstall**.
 
-        Go to **Settings → Plugins**, open darkMode’s action menu, and choose **Uninstall**.
-
+        <CraftPluginActions plugin={darkMode} action="Uninstall" dark />
       </StepMarkdown>
       <StepMarkdown stepTitle="Remove the package">
+        From your Craft project directory, run:
 
-        From your Craft project directory:
-
-        ```sh
+        ```bash
         composer remove solspace/craft-dark-mode
         ```
-
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
-To reinstall, follow the [installation steps](#installation) above. For help, contact [Solspace Support](https://docs.solspace.com/support/).
+To reinstall, follow the [installation steps](#installation). For help, contact [Solspace Support](https://docs.solspace.com/support/).
