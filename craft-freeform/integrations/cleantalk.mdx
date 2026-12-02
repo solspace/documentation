@@ -1,0 +1,48 @@
+---
+title: CleanTalk
+description: Screen messages and sign-ups for spam with Freeform 5.19.1 or later in Craft CMS.
+---
+
+import { Badge, BadgeGroup } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# CleanTalk<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup><Badge type="feature" text="New in 5.19.1+" />
+
+CleanTalk checks the visitor’s details and submitted text for spam when a form reaches its final submission.
+
+## Set up the integration
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Register the site and get your key">
+
+Add your site in the [CleanTalk Anti-Spam dashboard](https://cleantalk.org/my/) and copy its **Access Key**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Configure CleanTalk in Freeform">
+
+Go to **Freeform → Settings → Integrations → Spam Blocking → CleanTalk** in the Craft control panel. Enter the access key in Freeform’s **API Key** field. Choose whether the integration should be **Enabled by default**, then click **Save**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Enable CleanTalk on the form">
+
+Open your form in the builder and select **Integrations → Spam Blocking → CleanTalk**. Enable the integration and save the form.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Test the form">
+
+Submit a test entry with representative form values.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Find and store the access key
+
+Open the site’s entry in the Anti-Spam dashboard and use its key icon. Keep the access key on the server. You can reference it in Freeform with an environment variable such as `$CLEANTALK_API_KEY`.
+
+See [CleanTalk’s website setup guide](https://cleantalk.org/help/add-website) for help finding the key.
+
+## What CleanTalk checks
+
+Freeform sends Text and Textarea field values, the first valid Email field value, and request details such as IP address, user agent, and referrer. Encrypted fields are skipped. For submissions without text, Freeform uses CleanTalk’s check for forms such as sign-ups.
+
+When CleanTalk flags a submission, Freeform marks it as spam and applies your site’s [spam handling settings](../configuration/settings/spam-protection.mdx#spam-handling). If CleanTalk returns no verdict, Freeform logs the issue and continues processing.

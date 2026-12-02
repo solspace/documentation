@@ -1,0 +1,41 @@
+---
+title: JavaScript Test
+description: Configure Freeform’s JavaScript Test and review its settings for individual forms.
+---
+
+import { Badge } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# JavaScript Test<Badge type="feature" text="Improved in 5.0+" />
+
+JavaScript Test adds a hidden input with a value that Freeform’s frontend script clears. If the value remains when the form is submitted, the check fails. The check is disabled by default and is available in all editions, including Express since Freeform 5.9.
+
+## Set up the integration
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Choose the default in Freeform Settings">
+
+Go to **Freeform → Settings → Integrations → Spam Blocking → JavaScript Test**. Turn on **Enabled by default** to apply the check to forms that have no saved override, then click **Save**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Enable and test it on your form">
+
+Open your form in the builder and go to **Integrations → Spam Blocking → JavaScript Test**. Enable the integration and save the form. Test a normal submission while signed out to confirm Freeform’s scripts are running on the page.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Settings
+
+- **Custom Input Name**
+  - Use this to rename the hidden input. The default is `freeform_check`.
+- **Custom Error Message**
+  - Enter the message to show when the JavaScript check fails and [Spam Protection Behavior](../configuration/settings/spam-protection.mdx#spam-protection-behavior) is set to **Display Errors**.
+
+:::info
+Choose a custom input name browsers are unlikely to autofill. A name such as `email_address2` could lead to legitimate submissions being flagged.
+:::
+
+## Templating
+
+Freeform inserts the hidden input automatically when it renders the form. If you load scripts manually, make sure you [load Freeform’s frontend scripts](../developer/js-plugin.mdx#loading-freeform-js-manually) on the page. For a custom REST frontend, see the [REST API security metadata](../headless/rest-api.mdx#security-metadata). Freeform skips this check for GraphQL submissions.

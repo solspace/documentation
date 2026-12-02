@@ -3,7 +3,7 @@ import clsx from 'clsx';
 import Link from '@docusaurus/Link';
 import Image from '@theme/IdealImage';
 import useBaseUrl from '@docusaurus/useBaseUrl';
-import { SimpleTextLink, Badge } from '@site/src/components/utils';
+import { SimpleTextLink, Badge, BadgeGroup } from '@site/src/components/utils';
 import fieldStyles from './FieldCards.module.css';
 import navigationStyles from './NavigationCards.module.css';
 
@@ -52,6 +52,7 @@ interface IntegrationProps {
   filterIcon?: boolean;
   description?: string;
   proOnly?: boolean;
+  liteAndPro?: boolean;
 }
 
 interface IntegrationCardsProps {
@@ -392,6 +393,7 @@ const IntroCards: React.FC<CardSectionProps> = ({ items, layout }) => {
 };
 
 interface CatalogCardProps extends FieldProps {
+  liteAndPro?: boolean;
   iconDirectory?: 'fields' | 'integrations';
   searchQuery?: string;
 }
@@ -415,6 +417,12 @@ const CatalogCard: React.FC<CatalogCardProps> = ({ iconDirectory = 'fields', sea
           <span className={fieldStyles.title}><CatalogMatchText text={item.title} query={searchQuery} /></span>
           {item.proOnly && (
             <Badge type="pro" text="Pro" ariaLabel="Available in Freeform Pro only" />
+          )}
+          {item.liteAndPro && (
+            <BadgeGroup>
+              <Badge type="lite" text="Lite" />
+              <Badge type="pro" text="Pro" />
+            </BadgeGroup>
           )}
         </span>
         <span className={fieldStyles.description}><CatalogMatchText text={item.description} query={searchQuery} /></span>

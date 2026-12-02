@@ -4,75 +4,59 @@ title: Spam Protection
 description: Configure spam protection features in Freeform 5.x for Craft CMS, including honeypot, captchas, throttling, and the Spam Folder.
 ---
 
-import { IntegrationCards } from '@site/src/components/docs';
+import { FlexCards, IntegrationCards, VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
 import { BadgeGroup, Badge, Photo } from '@site/src/components/utils';
+import { builtInBotChecks, captchaIntegrations, spamBlockingRules, spamScreeningIntegrations } from '../integrations/catalog';
 
 # Spam Protection
 
-Freeform includes a variety of robust spam control features to make managing forms easier.
+Freeform can check how a form is submitted and screen what visitors send. Configure the integrations in **Freeform → Settings → Integrations**, then enable the checks you need on each form.
 
-<IntegrationCards
-  layout="large"
+<FlexCards
+  navCards
   items={[
     {
-      icon: 'recaptcha',
-      title: 'reCAPTCHA',
-      link: '#captchas',
+      title: 'Built-in bot checks',
+      description: 'Use Honeypot and JavaScript Test.',
+      icon: Icons.ShieldIcon,
+      fullCardLink: '#available-options',
     },
     {
-      icon: 'hcaptcha',
-      title: 'hCaptcha',
-      link: '#captchas',
+      title: 'Captchas',
+      description: 'Verify visitors with a challenge.',
+      icon: Icons.CaptchaIcon,
+      fullCardLink: '#captchas',
     },
     {
-      icon: 'turnstile',
-      title: 'Turnstile',
-      link: '#captchas',
+      title: 'Spam Blocking',
+      description: 'Block specific values and patterns.',
+      icon: Icons.BlockedIcon,
+      fullCardLink: '#spam-blocking',
     },
     {
-      icon: 'friendly-captcha',
-      title: 'Friendly Captcha',
-      link: '#captchas',
+      title: 'Spam screening services',
+      description: 'Screen messages with AI or a service.',
+      icon: Icons.SpamIcon,
+      fullCardLink: '#spam-screening-services',
     },
     {
-      icon: 'honeypot',
-      title: 'Honeypot',
-      link: '#honeypot',
+      title: 'Spam Behavior',
+      description: 'Choose how Freeform handles spam.',
+      icon: Icons.SettingsIcon,
+      fullCardLink: '#spam-behavior',
     },
     {
-      icon: 'javascript-test',
-      title: 'Javascript Test',
-      link: '#javascript-test',
+      title: 'Spam Folder',
+      description: 'Review and recover flagged entries.',
+      icon: Icons.FolderAttentionIcon,
+      fullCardLink: '#spam-folder',
     },
     {
-      icon: 'ai-spam-analysis',
-      title: 'AI Spam Analysis',
-      link: '../../integrations/ai-spam-analysis',
-    },
-    {
-      icon: 'blocked-keywords',
-      title: 'Blocked Keywords',
-      link: '#spam-blocking',
-    },
-    {
-      icon: 'blocked-emails',
-      title: 'Blocked Emails',
-      link: '#spam-blocking',
-    },
-    {
-      icon: 'blocked-ip-addresses',
-      title: 'Blocked IP Addresses',
-      link: '#spam-blocking',
-    },
-    {
-      icon: 'block-gibberish',
-      title: 'Block Gibberish',
-      link: '#spam-blocking',
-    },
-    {
-      icon: 'snaptcha',
-      title: 'Snaptcha',
-      link: '#snaptcha',
+      title: 'Throttling',
+      description: 'Limit submissions per form.',
+      icon: Icons.HourglassIcon,
+      fullCardLink: '#throttling',
     },
   ]}
 />
@@ -81,291 +65,174 @@ Freeform includes a variety of robust spam control features to make managing for
 
 #### User Guides
 
-- [Spam protection best practices](../guides/guide/spam-protection.mdx)
-- [Troubleshoot form issues](../guides/guide/troubleshooting-form-issues.mdx)
+- Follow our [spam protection best practices](../guides/guide/spam-protection.mdx) to choose the right mix of built-in checks, captchas, and screening, then test your setup and review flagged submissions.
+- If a form fails to load or submit, use the [form troubleshooting guide](../guides/guide/troubleshooting-form-issues.mdx) to check diagnostics and narrow down caching, template, or script issues.
 :::
 
-## Honeypot<Badge type="feature" text="Improved in 5.0+" />
+<span id="honeypot" />
+<span id="javascript-test" />
 
-Freeform includes its own Honeypot spam protection feature. This is enabled by default, but can be disabled in the **Other** area of the _Integrations_ settings. You can then enable/disable per form.
+## Built-in bot checks {#available-options}
 
-It works by inserting an input in the form that is invisible to a regular user. A regular user will not see or be able to add a value to the field, leaving it empty and passing the test. If the bot enters a value in the input, the test will fail.
+Honeypot and JavaScript Test run in the background on forms that enable them. Find both under **Freeform → Settings → Integrations → Spam Blocking**.
 
-<details className="hidden-heading">
-  <summary>Settings</summary>
-
-  You can specify the behavior Freeform takes when the test fails with the [Spam Protection Behavior](../configuration/settings/spam-protection.mdx) setting:
-
-  - **Custom Input Name**
-  - Enter a new value to rename the default Honeypot input name. Default is `freeform_form_handle`.
-  - **Custom Error Message**
-  - Enter a new value to change the default error message for the Honeypot.
-  - This is only applied if the **Spam Behavior** setting is set to _Display Error Messages_.
-
-  :::info
-  If using the **Custom Input Name** setting, be careful when choosing a custom name, as it's possible the user's browser auto-fill settings may accidentally fill out the field unbeknownst to them (e.g. `email_address2`).
-  :::
-</details>
-<details className="hidden-heading">
-  <summary>Templating</summary>
-
-  The Honeypot will automatically be inserted in the form by Freeform when rendering the form.
-</details>
-
-## Javascript Test<Badge type="feature" text="Improved in 5.0+" />
-
-:::info
-In Freeform 5.9+, the Javascript Test became available to the _Express_ edition of Freeform.
-:::
-
-Freeform includes its own Javascript Test spam protection feature. When enabled, it will help fight spambots more aggressively by requiring that users have javascript enabled for their browser to submit the form. This is disabled by default, but can be enabled in the **Other** area of the _Integrations_ settings. You can then enable/disable per form.
-
-It works by inserting an input in the form that is invisible to a regular user with a random value. The javascript loaded into the page then automatically removes the value from the input, allowing the test to pass. If the user or bot doesn't have javascript enabled, the value will not be removed from the input and will fail the test.
-
-<details className="hidden-heading">
-  <summary>Settings</summary>
-
-  You can specify the behavior Freeform takes when the test fails with the [Spam Protection Behavior](../configuration/settings/spam-protection.mdx#spam-protection-behavior) setting:
-
-  - **Custom Input Name**
-    - Enter a new value to rename the default Javascript Test input name. Default is `freeform_check`.
-  - **Custom Error Message**
-    - Enter a new value to change the default error message for the Javascript Test.
-    - This is only applied if the **Spam Behavior** setting is set to _Display Error Messages_.
-
-  :::info
-  If using the **Custom Input Name** setting, be careful when choosing a custom name, as it's possible the user's browser auto-fill settings may accidentally fill out the field unbeknownst to them (e.g. `email_address2`).
-  :::
-</details>
-<details className="hidden-heading">
-  <summary>Templating</summary>
-
-  The Javascript Test will automatically be inserted in the form by Freeform when rendering the form.
-</details>
-
-## Spam Behavior
-
-The following spam protection behavior settings are available and apply to all spam settings and integrations.
-
-### Spam Protection Behavior
-
-Select the behavior you'd like Freeform to take when it detects a submission as being spam.
-
-- **Simulate Success**<Badge type="recommended" text="Recommended" />
-  - If you have the [Spam Folder](#spam-folder) feature enabled, spammy submissions will go through to the Spam Folder in the Freeform control panel.
-  - An error is not displayed so as not to give away the spam controls.
-- **Display Errors** (for debugging)
-  - Useful for troubleshooting if you're experiencing some issues with submissions being flagged as spam.
-
-### Bypass All Spam Checks for Logged in Users
-
-When enabled, Freeform will not run any spam protection measures for logged in users.
-
-## Spam Folder
-
-When the [Spam Folder](../configuration/settings/spam-protection.mdx#spam-folder-enabled) setting is enabled, all submissions caught by any spam measure (including Honeypot, reCAPTCHA, keyword blocking, etc) will be stored in the database but marked as spam. They will then be available to manage in a separate menu inside Freeform.
-
-:::info
-Enabling the **Spam Folder** feature will not retroactively bring back any previously blocked spam submissions. Any submissions that have been blocked in the past (without Spam Folder setting on) are never recorded in the database.
-:::
-
-<details className="hidden-heading">
-  <summary>How it Works</summary>
-
-  - Email notifications and API integrations will all be suppressed and queued.
-  - When viewing the _Spam Folder_ in the Freeform control panel, you have the ability to delete or approve/allow each submission.
-    - Allowing spammy submissions will retroactively fire off email notifications and any API integration data as well.
-  - The Spam Folder can be set to have older spammy submissions automatically purged after a period of time. To enable this, enable the [Automatically Purge Spam Submissions](../configuration/settings/spam-protection.mdx#purgable-spam-age-in-days) setting and specify the number of days after submission date it should purge them.
-    :::danger
-    Enabling this and saving this settings page will begin the purging of submissions flagged as spam, and cannot be undone.
-    :::
-</details>
-<br />
-
-<Photo
-  img={require('@site/static/img/craft/freeform/v5/forms/spam-folder.png')}
-  alt="Spam Folder"
+<IntegrationCards
+  layout="catalog"
+  items={builtInBotChecks.map((item) => ({
+    ...item,
+    link: `../../integrations/${item.link.slice(2)}`,
+  }))}
 />
-<Photo
-  img={require('@site/static/img/craft/freeform/v5/forms/spam-detail.png')}
-  alt="View and Manage Spam"
-/>
-
-### Spam Reasons
-
-If Freeform flags a submission as spam, it will provide specific reasons for the flagging. These reasons can help you determine why the submission failed and assist you in resolving any configuration errors or issues. You can find the detailed spam reasons in the right column of the submission detail page. Additionally, a summary of the reasons is displayed as a column in the index listing view of the Freeform Spam Folder. You also have the option to filter submissions based on the reason for the spam flag.
-
-## Spam Blocking<Badge type="feature" text="Improved in 5.5+" />
-
-If Freeform detects any blocked keywords/values in the form submission, it will flag it as spam. It will then go into the spam folder (if configured) or show an error at the top of the form (not recommended).
-
-Freeform's spam blocking features are now handled as integrations. Previously, whenever Craft's `allowAdminChanges` was set to `false`, it was no longer possible for users to modify blocked keywords, emails and IP addresses. This has been rectified by moving them from the settings to integration types. Users can now create pre-built sets of spam blocks, share them across forms, and manage each individually per form.
-
-To configure spam blocking, visit the **Settings** > **Integrations** > **Spam Blocking** section.
-
-### Available Options
-
-- [AI Spam Analysis](../../integrations/ai-spam-analysis)<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.12+" />
-- [Email Addresses](#email-address-blocking)<Badge type="feature" text="Improved in 5.13+" />
-- [Keywords](#keyword-blocking)
-- [IP Addresses](#ip-address-blocking)<Badge type="feature" text="Improved in 5.13+" />
-- [Gibberish](#gibberish-blocking)<Badge type="feature" text="New in 5.13+" />
-
-### Syntax
-
-- Add each rule on a new line.
-- Use `*` for wildcard matches (except on IP addresses), e.g. `cat*` will flag `cat`, `cats`, `category`, etc.
-  - When blocking individual characters (e.g. Russian letters) or partial words or strings, be sure to put the wildcard at the start and end of the value, e.g.: `*й*`, `*Д*`, `*url=http*`, etc.
-- To block phrases, wrap quotes around the keywords (e.g. `"generate new leads"`).
-
-<details className="hidden-heading">
-  <summary>How it Works</summary>
-
-  - If the submission fails, it will then match the behavior of the [Spam Protection Behavior](../configuration/settings/spam-protection.mdx#spam-protection-behavior) setting.
-  - If you have the [Spam Folder](#spam-folder) feature enabled, spammy submissions will go through to the Spam Folder in the Freeform control panel.
-  - You have the option to display errors for fields using a blocked email address or keyword, but we recommend only using this for troubleshooting purposes.
-</details>
-
-### Email Address Blocking<Badge type="feature" text="Improved in 5.13+" />
-
-This option allows you to block specific email addresses or domains used in [Email](./fields/email.mdx#email) field types.
-
-- **Check MX Record**<Badge type="feature" text="New in 5.13+" />
-  - Email addresses will be validated against their domain's MX records to ensure the domain can receive mail.
-- **Display Errors about Blocked Emails under each Email Field**
-  - Enable this if you'd like field-based errors to display under the email field(s) that the user has entered blocked emails for. Not recommended for regular use, but helpful if trying to troubleshoot submission issues.
-- **Blocked Email Addresses**
-  - Enter email addresses you would like blocked from being used in Email fields. Use asterisks for wildcards (e.g. `*@hotmail.ru`), and separate multiples on new lines.
-  - The values entered here will apply to all forms that use this integration. Additionally, form-specific blocks can be set inside the form builder.
-
-### Keyword Blocking
-
-This option allows you to block specific words used in fields.
-
-- **Display Errors about Blocked Keywords under each Field**
-  - Enable this if you'd like field-based errors to display under the field(s) that the user has entered blocked keywords for. Not recommended for regular use, but helpful if trying to troubleshoot submission issues.
-- **Blocked Keywords**
-  - Enter keywords you would like blocked from being used in all text and textarea fields. Use quotes for phrases (e.g. `"generate new leads"`), asterisks for wildcards (e.g. `lead*`), and separate multiples on new lines. When attempting to block individual characters (e.g. Russian letters) or partial words or strings, be sure to make good use of the wildcard character by placing one before and after (e.g. `*й*` or `*Д*`).
-  - The values entered here will apply to all forms that use this integration. Additionally, form-specific blocks can be set inside the form builder.
-
-### IP Address Blocking<Badge type="feature" text="Improved in 5.13+" />
-
-This option allows you to block specific IP addresses or ranges, including DNS block lists.
-
-- **Blocked IP Addresses**
-  - Enter IP addresses you would like blocked. Separate multiples on new lines.
-  - The values entered here will apply to all forms that use this integration. Additionally, form-specific blocks can be set inside the form builder.
-- **Check DNS Block Lists**<Badge type="feature" text="New in 5.13+" />
-  - IP addresses will be checked against the DNS block lists provided below to help detect spam and abusive activity.
-  - **Default DNS Block Lists**
-    - Enter the DNS block lists you'd like to use. Add one per line.
-    - The values entered here will apply to all forms that use this integration. Additionally, form-specific blocks can be set inside the form builder.
-
-### Gibberish Blocking<Badge type="feature" text="New in 5.13+" />
-
-This option allows you to block [Gibberish](https://en.wikipedia.org/wiki/Gibberish) values when entered into fields, e.g. `dfsjghdfjkghdsdfg` or `sdfg5769d9gd`.
-
-- **Gibberish Word Minimum Length**
-  - Minimum word length used to detect gibberish. Lower values increase sensitivity but may flag valid words.
-- **Allowed Terms**
-  - Enter words or abbreviations that should be ignored by gibberish detection. Add one per line (e.g., `RFP`, `ABB`, `KUKA`, or other technical terms).
-  - The values entered here will apply to all forms that use this integration. Additionally, form-specific blocks can be set inside the form builder.
-
-## Starter Lists<Badge type="feature" text="New in 5.18+" />
-
-Blocked emails, blocked keywords, and allowed gibberish terms offer editable starter lists. Review the proposed entries for your audience before applying them. Existing duplicates are skipped, and **Undo** reverses the starter-list change. Email block-list patterns match complete addresses, so a `.ru` suffix rule does not also match `.ru.com`.
-
-CAPTCHA service failures, invalid credentials, and provider outages produce retryable errors instead of classifying visitors as spam. See [reCAPTCHA](../integrations/recaptcha.mdx) for Legacy and Enterprise verification, score, hostname, and quota behavior.
-
-## Throttling
-
-If your site is being attacked by spammers or you're concerned about it, you can enable the [Form Submission Throttling](../configuration/settings/spam-protection.mdx#submission-throttling-count) setting. This will globally (affecting all users) prevent spam or attacks by limiting the number of times all forms can be submitted within a given timeframe.
-
-:::warning
-This feature is intended for extreme conditions, such as preventing your site from going down if attacked by a spammer. It should NOT be used as a 'fine-tuning' spam measure, as it applies to ALL users. For example, if you set it to '1 per minute', once one user submits any form, any other user will not be able to submit a form within that timeframe. A more realistic value for smaller websites is something like 50 per minute. Use extreme caution for larger and more active sites.
-:::
 
 ## Captchas
 
-Freeform currently supports the following **Captcha** services:
+Captchas help keep automated submissions out of your forms. Depending on the integration, visitors might check a box, answer a question you write, or pass a check that runs in the background. Configure your choice in **Freeform → Settings → Integrations → CAPTCHAs**, then enable it on the forms you want to protect.
 
 :::info
-In Freeform 5.9+, all captcha options became available to all editions of Freeform.
+Freeform 5.9 made all existing captcha options available in every edition. Starting in 5.19.1, Captcha.eu and Question require Lite or Pro. Snaptcha is available in every edition.
 :::
 
-### reCAPTCHA<Badge type="feature" text="Improved in 5.18+" />
+<div id="setup-guides">
+  <IntegrationCards
+    layout="catalog"
+    items={captchaIntegrations.map((item) => ({
+      ...item,
+      link: `../../integrations/${item.link.slice(2)}`,
+    }))}
+  />
+</div>
 
-In 5.18+, **Google Cloud** setup uses Enterprise API verification for Checkbox and Score-based keys. **Legacy** supports all three types below, including Invisible v2. Existing integrations keep Legacy verification. See [reCAPTCHA setup](../integrations/recaptcha.mdx).
+CAPTCHA service failures, invalid credentials, and provider outages produce retryable errors instead of classifying visitors as spam. See [reCAPTCHA](../integrations/recaptcha.mdx) for Legacy and Enterprise verification, score, hostname, and quota behavior.
 
-- [Challenge - Checkbox (v2)](../integrations/recaptcha.mdx)
-- [Challenge - Invisible (v2)](../integrations/recaptcha.mdx)
-- [Score Based (v3)](../integrations/recaptcha.mdx)
+## Spam Blocking<Badge type="feature" text="Improved in 5.5+" />
 
-### hCaptcha
-
-- [Checkbox](../integrations/hcaptcha.mdx)
-- [Invisible](../integrations/hcaptcha.mdx)
-
-### Turnstile
-
-- [Managed/Non-Interactive/Invisible](../integrations/turnstile.mdx)
-
-### Friendly Captcha<Badge type="feature" text="Improved in 5.15.10+" />
-
-- [One-Click/Zero-Click/Smart](../integrations/friendly-captcha.mdx)
-
-### Setup Guides
-
-If you're interested in using any of the following captchas, please click on the applicable button below.
+Set up a shared list in **Freeform → Settings → Integrations → Spam Blocking**. In the form builder, enable the integration and add any entries specific to that form. Freeform uses the shared list and the form’s entries together.
 
 <IntegrationCards
-  layout="large"
-  items={[
-    {
-      icon: 'recaptcha',
-      title: 'reCAPTCHA',
-      link: '../../integrations/recaptcha/',
-    },
-    {
-      icon: 'hcaptcha',
-      title: 'hCaptcha',
-      link: '../../integrations/hcaptcha/',
-    },
-    {
-      icon: 'turnstile',
-      title: 'Turnstile',
-      link: '../../integrations/turnstile/',
-    },
-    {
-      icon: 'friendly-captcha',
-      title: 'Friendly Captcha',
-      link: '../../integrations/friendly-captcha/',
-    },
-  ]}
+  layout="catalog"
+  items={spamBlockingRules.map((item) => ({
+    ...item,
+    link: item.link.slice('../forms/spam-protection/'.length),
+  }))}
 />
 
-## Snaptcha
+### Syntax
 
-Freeform is compatible with the [Snaptcha plugin](https://plugins.craftcms.com/snaptcha) if you wish to use it for spam protection.
+Add one entry per line. For keywords, use a whole word such as `spam`, a quoted phrase such as `"generate new leads"`, or a wildcard pattern such as `lead*` or `*offer*`. Use `*` in email patterns and CIDR notation for IP ranges.
 
-When using AJAX-based forms, you'll need to refresh Snaptcha after each submission to allow users to resubmit the form (for example, if validation fails or they submit multiple times). The Snaptcha docs provide a [guide for this in their AJAX Requests documentation](https://putyourlightson.com/plugins/snaptcha#ajax-requests).
+<details className="hidden-heading muted-details-copy">
+  <summary>How it Works</summary>
 
-To handle this automatically, add the following JavaScript after your form or the `{{ form.renderClosingTag }}` tag in your template:
+  - [Spam Protection Behavior](../configuration/settings/spam-protection.mdx#spam-protection-behavior) controls what visitors see when a submission is flagged.
+  - Enable the [Spam Folder](#spam-folder) to retain flagged submissions for review.
+  - For keywords and email addresses, turn on **Show Field Errors** under **Advanced settings** when troubleshooting. Freeform displays a message beside the field with the blocked value.
+</details>
 
-```js
-{% js %}
-  document.addEventListener('freeform-ajax-after-submit', async () => {
-    const snaptchaInput = document.querySelector('input[name="snaptcha"]');
+### Keyword Blocking
 
-    if (snaptchaInput) {
-      const nameResponse = await fetch('/actions/snaptcha/field/get-field-name');
-      const valueResponse = await fetch('/actions/snaptcha/field/get-field-value');
+Check text fields for unwanted words, phrases, or partial matches.
 
-      snaptchaInput.name = await nameResponse.text();
-      snaptchaInput.value = await valueResponse.text();
-    }
-  });
-{% endjs %}
-```
+- **Default Blocked Keywords** and **Blocked Keywords for this Form** accept the rules described under [Syntax](#syntax).
+- **Error Message** customizes the text shown when **Show Field Errors** is enabled. Use `{value}` for the submitted text and `{keyword}` for the matched rule.
 
-This script listens for Freeform's `freeform-ajax-after-submit` event and refreshes the Snaptcha field's name and value, ensuring the form can be submitted again without requiring a full page reload.
+### Email Address Blocking<Badge type="feature" text="Improved in 5.13+" />
+
+Block individual addresses or entire domains in [Email fields](./fields/email.mdx#email).
+
+- **Default Blocked Email Addresses** and **Blocked Email Addresses for this Form** accept full addresses, such as `person@example.com`, or patterns, such as `*@example.com`. Each pattern matches against the entire address.
+- **Check Email Domains**, under **Advanced settings**, checks the domain for an MX or A record.
+- **Error Message** customizes the text shown when **Show Field Errors** is enabled. Use `{email}` for the submitted address.
+
+### IP Address Blocking<Badge type="feature" text="Improved in 5.13+" />
+
+Check the IP address of the visitor who submitted the form.
+
+- **Default Blocked IP Addresses** and **Blocked IP Addresses for this Form** accept individual IPs such as `192.0.2.10` and CIDR ranges such as `192.0.2.0/24`.
+- **Check DNS Block Lists**, under **Advanced settings**, also checks the IP against external block lists. Add one hostname per line in **Default DNS Block Lists** or **DNS Block Lists** for a specific form.
+
+### Gibberish Blocking<Badge type="feature" text="New in 5.13+" />
+
+Flag submissions that contain nonsensical text.
+
+- **Gibberish Word Minimum Length** sets the minimum length for a word to be checked. A lower value makes the check more sensitive and may flag legitimate text.
+- **Default Allowed Terms** and **Allowed Terms for this Form** exempt words or abbreviations you expect to receive, such as `RFP` or a product name.
+
+### Starter Lists<Badge type="feature" text="New in 5.18+" />
+
+Blocked emails, blocked keywords, and allowed gibberish terms offer editable starter lists. Review the proposed entries for your audience before applying them. Existing duplicates are skipped, and **Undo** reverses the starter-list change. Email block-list patterns match complete addresses, so a `.ru` suffix rule does not also match `.ru.com`.
+
+## Spam screening services<Badge type="feature" text="Improved in 5.19.1+" /> {#spam-screening-services}
+
+In Freeform Lite and Pro, Akismet, CleanTalk, and OOPSpam screen final submissions on the server. If a service returns no verdict, Freeform logs the issue and continues processing. Freeform Pro also offers AI Spam Analysis.
+
+<IntegrationCards
+  layout="catalog"
+  items={spamScreeningIntegrations.map((item) => ({
+    ...item,
+    link: `../../integrations/${item.link.slice(2)}`,
+  }))}
+/>
+
+## Spam Behavior
+
+Go to **Freeform → Settings → Spam Protection** to choose what visitors see when Freeform flags a submission and whether signed-in users bypass spam checks.
+
+### Spam Protection Behavior
+
+- **Simulate Success**<Badge type="recommended" text="Recommended" /> shows the usual confirmation. Review the [Spam Folder](#spam-folder) regularly so you can catch legitimate entries that were flagged.
+- **Display Errors** shows the visitor an error. Use it while testing or diagnosing why a submission was blocked.
+
+Captchas also have a **Failure Behavior** setting. Check the [provider’s setup guide](#captchas) when deciding whether visitors should see an error and retry or have rejected submissions sent to the Spam Folder.
+
+### Bypass All Spam Checks for Logged in Users
+
+Enable this setting to skip spam checks for signed-in users. Test the form while signed out to see what visitors experience.
+
+## Spam Folder
+
+Enable [Use Spam Folder](../configuration/settings/spam-protection.mdx#spam-folder-enabled) to retain flagged submissions for review under **Freeform → Submissions → Spam**. For captcha failures, also choose the spam-folder option in the integration’s **Failure Behavior** setting.
+
+Entries discarded while the Spam Folder was disabled cannot be recovered.
+
+### Spam Reasons
+
+Use the **Reason** filter in the Spam view to find entries caught by a specific check, such as a blocked keyword or a failed captcha.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/forms/spam-folder.png')}
+  alt="Freeform Spam Folder with the Reason filter, row actions, and a Spam Reasons column"
+/>
+
+### Review flagged submissions
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Check the reason and review the entry">
+
+Open the submission and compare its content with the **Spam Reasons** listed in the right sidebar.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Approve a legitimate submission or delete spam">
+
+Choose **Approve** in the list or **Allow** on the detail page to move a legitimate entry to Submissions. Approval runs the form’s configured follow-up processing, including applicable email notifications and integrations. Use **Delete** for entries you want to remove.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/forms/spam-detail.png')}
+  alt="Flagged Contact sales submission with three spam reasons and the Block IP Address, Delete, and Allow buttons"
+/>
+
+### Automatic cleanup<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup>
+
+Use [Automatically Purge Spam Submissions](../configuration/settings/spam-protection.mdx#purgable-spam-age-in-days) to set how many days to keep spam. Choose a retention period that gives your team time to review flagged entries. Freeform permanently deletes entries after they become eligible for purging.
+
+## Throttling
+
+Set [Form Submission Throttling](../configuration/settings/spam-protection.mdx#submission-throttling-count) under **Freeform → Settings → Spam Protection** to limit bursts of submissions. The same limit applies to every form, and Freeform counts stored submissions separately for each form across all visitors.
+
+For example, with a limit of **50 per minute**, a form that has stored 50 submissions in the past minute asks the next visitor to try again later. Other forms have their own counts. Leave the count empty for unlimited submissions.
+
+:::warning
+Set the limit above the busiest legitimate traffic you expect on a single form. Once a form reaches the limit, even legitimate submissions are blocked until its count drops below the limit.
+:::

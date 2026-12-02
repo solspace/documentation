@@ -1,6 +1,5 @@
 ---
 title: 'HubSpot'
-sidebar_position: 18
 description: HubSpot integration for Freeform 5.x in Craft CMS.
 ---
 
@@ -9,17 +8,48 @@ import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # HubSpot<Badge type="pro" text="Pro" /><Badge type="feature" text="Improved in 5.0+" />
 
-This guide assumes you have a [HubSpot](https://www.hubspot.com) account already.
+Connect a [HubSpot](https://www.hubspot.com) account to map submissions to contacts, companies, and deals. For new connections, use [HubSpot (Service Key)](#hubspot-service-key). Existing connections can follow the [original HubSpot setup](#setup-instructions).
 
 :::warning
 Please note this is a complete integration between Freeform and HubSpot and should NOT be used along with [HubSpot's "Collected Forms" javascript-based feature](https://knowledge.hubspot.com/forms/use-non-hubspot-forms). Otherwise, you may observe unintended behavior.
 :::
 
+## HubSpot (Service Key)<Badge type="feature" text="New in 5.19.1+" /> {#hubspot-service-key}
+
+Use **HubSpot (Service Key)** from the CRM provider list for new connections. If you're switching an existing form, copy its mappings to the new connection and test it before disabling the original.
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Create and authorize a service key">
+
+Create a key in HubSpot under **Development → Keys → Service keys**. Grant read and write access for each object you plan to map. Freeform always needs `crm.objects.contacts.read` to authorize the key. [HubSpot’s service key guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys)
+
+<span id="hubspot-scopes" />
+
+| CRM object | Read scope | Write scope |
+| --- | --- | --- |
+| Companies | `crm.objects.companies.read` | `crm.objects.companies.write` |
+| Contacts | `crm.objects.contacts.read` | `crm.objects.contacts.write` |
+| Deals | `crm.objects.deals.read` | `crm.objects.deals.write` |
+
+In Craft, add **HubSpot (Service Key)** under **Freeform → Integrations → CRM**. Enter the key or a Craft environment variable that contains it in **Service Key**, then save and click **Authorize**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Map fields and test a submission">
+
+Enable the new connection in the form builder's **Integrations** tab and choose which CRM objects to map.
+
+- **Contacts** match by the mapped email address. If there’s no match, Freeform creates a contact.
+- **Companies** match by the mapped domain, such as `example.com`. If there’s no match, Freeform creates a company.
+- **Deals** are created per submission by default. Map **Deal Name** and **Deal Stage**. If you use multiple pipelines, also map **Pipeline**. Use HubSpot’s internal pipeline and stage IDs. To update the same deal each time, enter its record ID in **Existing Deal Record ID**.
+
+Save the form, send a test submission, and check the mapped records and associations in HubSpot. Freeform creates default associations between the records it creates or updates for that submission.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
 ## Compatibility
 
-Freeform connects to the HubSpot CRM REST API using the credential in the **Access Token** field.
-
-[HubSpot removed the option to create legacy Private Apps](https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset). If you already have a working legacy Private App token, you do not need to replace it because of this change. For new connections, HubSpot recommends [service keys](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys).
+The remainder of this guide covers the original **HubSpot** integration, which connects through the **Access Token** field. A working legacy Private App token can still be used with that integration. [HubSpot’s legacy Private App announcement](https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset)
 
 ### Endpoints
 
@@ -82,14 +112,7 @@ A duplicate check on records is done in the following way:
 If you already have a working legacy Private App token for this account, skip this step and use that token.
 
 1. In your [HubSpot account](https://app.hubspot.com/), go to **Development** → **Keys** → **Service keys**. You can also find **Service keys** under **Settings** → **Integrations**.
-2. Click **Create service key**, enter a name, and select **Add new scope**. Select the read and write scopes for each CRM object you plan to map. Always include `crm.objects.contacts.read` so Freeform can authorize the connection.
-
-   | CRM object | Read scope | Write scope |
-   | --- | --- | --- |
-   | Companies | `crm.objects.companies.read` | `crm.objects.companies.write` |
-   | Contacts | `crm.objects.contacts.read` | `crm.objects.contacts.write` |
-   | Deals | `crm.objects.deals.read` | `crm.objects.deals.write` |
-
+2. Click **Create service key**, enter a name, and select **Add new scope**. Select the [read and write scopes](#hubspot-scopes) for each CRM object you plan to map. Always include `crm.objects.contacts.read` so Freeform can authorize the connection.
 3. Click **Update** to save the scope selection, then **Create** and confirm.
 4. Open the new key. Click **Show**, then **Copy**.
 

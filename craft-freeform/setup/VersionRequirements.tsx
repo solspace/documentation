@@ -11,7 +11,7 @@ const tracks = [
       { minors: 1, requirement: null },
       { minors: 13, requirement: '5.0+' },
       { minors: 5, requirement: '5.9+' },
-      { minors: 1, requirement: '5.12' },
+      { minors: 1, requirement: '5.12+' },
     ],
   },
   {

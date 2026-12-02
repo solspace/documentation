@@ -36,6 +36,7 @@ interface IconItem {
   icon: string;
   link: string;
   proOnly?: boolean;
+  liteAndPro?: boolean;
   filterIcon?: boolean;
   color?: string;
   iconDirectory?: 'plugins';
@@ -58,10 +59,6 @@ const integrationLinks = alphabeticalIntegrations
   .map(withOverviewLink);
 
 const logoPositions = {
-  12: [
-    [12, 24, 0.85], [29, 12, 0.3], [49, 18, 0.58], [70, 12, 0.98], [88, 24, 0.34], [8, 51, 0.72],
-    [92, 53, 0.48], [88, 78, 0.12], [70, 88, 0.65], [50, 81, 0.37], [30, 89, 0.77], [12, 77, 0.22],
-  ],
   9: [
     [13, 26, 0.82], [31, 13, 0.47], [51, 20, 0.19], [72, 12, 0.98], [89, 28, 0.58],
     [88, 74, 0.35], [68, 86, 0.77], [41, 83, 0.28], [15, 74, 0.62],
@@ -107,9 +104,10 @@ function IconGrid({ items, icons, positions }: {
 
   return (
     <ul ref={grid} className={styles.iconGrid} data-icons={icons} data-cloud={positions ? '' : undefined}>
-      {items.map(({ title, icon, link, proOnly, filterIcon, color, iconDirectory, iconClassName }, index) => {
+      {items.map(({ title, icon, link, proOnly, liteAndPro, filterIcon, color, iconDirectory, iconClassName }, index) => {
         const iconUrl = `${iconBase}/${iconDirectory ?? icons}/${icon}.svg`;
         const position = positions?.[index];
+        const editionLabel = proOnly ? 'Freeform Pro' : liteAndPro ? 'Freeform Lite or Pro' : undefined;
 
         return (
           <li key={title} style={position && {
@@ -120,7 +118,7 @@ function IconGrid({ items, icons, positions }: {
           } as CSSProperties}>
             <Link
               to={link}
-              aria-label={proOnly ? `${title} (Freeform Pro)` : title}
+              aria-label={editionLabel ? `${title} (${editionLabel})` : title}
               onPointerEnter={event => {
                 if (event.pointerType !== 'touch') placeTooltip(event.currentTarget);
               }}
@@ -183,16 +181,15 @@ export default function OverviewCatalogs() {
         </div>
         <IconGrid icons="integrations" items={integrationLinks} />
       </section>
+      <section className={styles.catalogBand} id="spam-protection" aria-labelledby="spam-protection-heading">
+        <div className={styles.sectionIntro}>
+          <h3 id="spam-protection-heading">Spam protection</h3>
+          <p>Filter unwanted submissions with CAPTCHAs, built-in checks, and services that screen submitted content.</p>
+          <Link to="./forms/spam-protection/" className={`${styles.textAction} ${styles.outlinedAction}`}><span>See spam tools</span><span aria-hidden="true">→</span></Link>
+        </div>
+        <IconGrid icons="integrations" items={spamProtectionLinks} />
+      </section>
       <div className={styles.catalogGroups}>
-        <section className={styles.catalogGroup} id="spam-protection" aria-labelledby="spam-protection-heading" data-tone="teal">
-          <div className={styles.sectionIntro}>
-            <h3 id="spam-protection-heading">Spam protection</h3>
-            <p>Filter unwanted submissions with built-in checks, CAPTCHAs, and AI spam analysis.</p>
-          </div>
-          <LogoCloud items={spamProtectionLinks}>
-            <Link to="./forms/spam-protection/" className={styles.textAction}><span>See spam tools</span><span aria-hidden="true">→</span></Link>
-          </LogoCloud>
-        </section>
         <section className={styles.catalogGroup} id="content-integrations" aria-labelledby="content-integrations-heading" data-tone="blue">
           <div className={styles.sectionIntro}>
             <h3 id="content-integrations-heading">Content integrations</h3>

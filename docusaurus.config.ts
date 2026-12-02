@@ -81,6 +81,35 @@ const config: Config = {
           routeBasePath: '/craft/freeform',
           path: './craft-freeform',
           sidebarPath: './sidebars.ts',
+          async sidebarItemsGenerator(args) {
+            const sidebar = await args.defaultSidebarItemsGenerator(args);
+            if (args.version.versionName !== 'current') {
+              return sidebar;
+            }
+
+            const docTitles = new Map(args.docs.map(({ id, title }) => [id, title]));
+            const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
+            return sidebar.map((item) => {
+              if (item.type !== 'category' || item.link?.type !== 'doc' || item.link.id !== 'integrations/index') {
+                return item;
+              }
+
+              const { items } = item;
+              // Integrations are sorted by their visible labels, which can differ from file names.
+              function getLabel(child: (typeof items)[number]) {
+                if (child.type === 'doc') {
+                  return child.label ?? docTitles.get(child.id) ?? child.id;
+                }
+                return 'label' in child ? child.label ?? '' : '';
+              }
+
+              return {
+                ...item,
+                items: [...items].sort((a, b) => collator.compare(getLabel(a), getLabel(b))),
+              };
+            });
+          },
           admonitions: {
             keywords: ['youtube', 'guide'],
             extendDefaults: true,

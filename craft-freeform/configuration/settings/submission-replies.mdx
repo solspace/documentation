@@ -1,0 +1,45 @@
+---
+title: Submission Replies
+sidebar_position: 10
+description: Enable control panel submission replies in Freeform Pro and configure the reply workflow and message defaults.
+---
+
+import { Badge, Photo } from '@site/src/components/utils';
+import { SettingMeta } from '@site/src/components/docs';
+
+# Submission Replies<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.1+" />
+
+Configure email replies across your forms. For staff permissions, sending instructions, and saved history, see [Submission Replies](../../submissions/submission-replies.mdx).
+
+## Enable Replies
+
+Open **Freeform → Settings → Submission Replies**, turn on **Allow Email Responses in the Control Panel**, choose a workflow, and save. The settings page is read-only when Craft's `allowAdminChanges` setting is `false`.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/cp/submission-replies-settings.png')}
+  alt="Allow Email Responses enabled with Replies are expected selected and example subject, greeting, and signature defaults"
+/>
+
+<SettingMeta configKey="allowEmailResponses" defaultValue="true on a new Pro install" />
+
+## Reply Workflow
+
+- **Replies are optional** lets staff reply as needed.
+- **Replies are expected** flags submissions that need a reply and lets staff mark exceptions.
+- **Track until replied** keeps the flag visible until a reply is sent.
+
+<SettingMeta configKey="emailResponseWorkflow" defaultValue="optional" />
+
+See [Track Replies](../../submissions/submission-replies.mdx#track-replies) for what staff see on submissions.
+
+## Message Defaults
+
+Freeform fills in these values when you open a new reply. You can edit them before sending. All three settings start blank.
+
+- **Default Subject** fills in the subject line. Use `@subject` for the submission title, such as `Re: @subject`.
+- **Default Opening Greeting** starts the message. Use `@name` or `@firstName`, such as `Hi @firstName,`. Freeform skips the greeting if it cannot find the name it needs.
+- **Default Signature** adds plain text at the end of the message.
+
+<SettingMeta configKey="emailResponseSubject" defaultValue="Empty" example="Re: @subject" />
+<SettingMeta configKey="emailResponseGreeting" defaultValue="Empty" example="Hi @firstName," />
+<SettingMeta configKey="emailResponseSignature" defaultValue="Empty" />

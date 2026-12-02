@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 interface PrimaryButtonWithLink {
   to: string;
   label?: string;
+  iconSrc?: string;
   outline?: boolean;
   arrowDown?: boolean;
   classes?: string;
@@ -17,6 +18,7 @@ interface ButtonProps {
 const PrimaryButtonWithLink: React.FC<PrimaryButtonWithLink> = ({
   to,
   label,
+  iconSrc,
   outline = false,
   arrowDown = false,
   classes,
@@ -28,9 +30,12 @@ const PrimaryButtonWithLink: React.FC<PrimaryButtonWithLink> = ({
       to={to}
       className={`primary-btn ${classes || ''} ${
         size === 'sm' ? 'text-sm py-2 px-2' : 'text-md py-2 px-4'
-      } ${outline ? 'outline-btn' : ''} ${mobileHidden ? 'mobile-hidden' : ''}`}
+      } ${outline ? 'outline-btn' : ''} ${mobileHidden ? 'mobile-hidden' : ''} ${iconSrc ? 'primary-btn--with-icon' : ''}`}
     >
-      <span className={arrowDown ? 'arrow-down' : ''}>
+      <span
+        className={`${arrowDown ? 'arrow-down' : ''} ${iconSrc ? 'inline-flex items-center gap-2' : ''}`}
+      >
+        {iconSrc && <img src={iconSrc} alt="" width={20} height={20} className="shrink-0" />}
         {label || 'Learn more'}
       </span>
     </Link>
@@ -46,6 +51,7 @@ const FlexButton: React.FC<ButtonProps> = ({ items }) => {
             key={`${item.to}-${item.label ?? 'btn'}-${index}`}
             to={item.to}
             label={item.label || 'Learn more'}
+            iconSrc={item.iconSrc}
             outline={item?.outline || false}
             arrowDown={item?.arrowDown || false}
             mobileHidden={item?.mobileHidden || false}

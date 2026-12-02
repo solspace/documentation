@@ -4,10 +4,40 @@ interface Integration {
   icon: string;
   link: string;
   proOnly?: boolean;
+  liteAndPro?: boolean;
   filterIcon?: boolean;
 }
 
-// Both views use this catalog so names, descriptions, and edition requirements stay consistent.
+export const captchaIntegrations: Integration[] = [
+  { title: 'reCAPTCHA', description: 'Google checkbox, invisible, and score-based options', icon: 'recaptcha', link: './recaptcha/' },
+  { title: 'hCaptcha', description: 'Checkbox or invisible verification', icon: 'hcaptcha', link: './hcaptcha/' },
+  { title: 'Friendly Captcha', description: 'One-click, zero-click, or smart verification', icon: 'friendly-captcha', link: './friendly-captcha/' },
+  { title: 'Cloudflare Turnstile', description: 'Managed, non-interactive, or invisible verification', icon: 'turnstile', link: './turnstile/' },
+  { title: 'Captcha.eu', description: 'Verify visitors with an invisible challenge', icon: 'captcha-eu', link: './captcha-eu/', liteAndPro: true },
+  { title: 'Question', description: 'Ask visitors a security question', icon: 'question', link: './question/', liteAndPro: true },
+  { title: 'Snaptcha', description: 'Invisible verification with the Snaptcha Craft plugin', icon: 'snaptcha', link: './snaptcha/' },
+];
+
+export const spamScreeningIntegrations: Integration[] = [
+  { title: 'Akismet', description: 'Screen submitted text and visitor details', icon: 'akismet', link: './akismet/', filterIcon: true, liteAndPro: true },
+  { title: 'CleanTalk', description: 'Screen messages and sign-ups for spam', icon: 'cleantalk', link: './cleantalk/', liteAndPro: true },
+  { title: 'OOPSpam', description: 'Flag submissions by spam score', icon: 'oopspam', link: './oopspam/', liteAndPro: true },
+  { title: 'AI Spam Analysis', description: 'Analyze submissions for spam', icon: 'ai-spam-analysis', link: './ai-spam-analysis/', proOnly: true },
+];
+
+export const builtInBotChecks: Integration[] = [
+  { title: 'Honeypot', description: 'Catch bots with a hidden input', icon: 'honeypot', link: './honeypot/' },
+  { title: 'JavaScript Test', description: 'Require JavaScript to submit', icon: 'javascript-test', link: './javascript-test/' },
+];
+
+export const spamBlockingRules: Integration[] = [
+  { title: 'Blocked Keywords', description: 'Block selected words and phrases', icon: 'blocked-keywords', link: '../forms/spam-protection/#keyword-blocking' },
+  { title: 'Blocked Emails', description: 'Block selected email addresses', icon: 'blocked-emails', link: '../forms/spam-protection/#email-address-blocking' },
+  { title: 'Blocked IP Addresses', description: 'Block selected IP addresses', icon: 'blocked-ip-addresses', link: '../forms/spam-protection/#ip-address-blocking' },
+  { title: 'Block Gibberish', description: 'Reject nonsensical text', icon: 'block-gibberish', link: '../forms/spam-protection/#gibberish-blocking' },
+];
+
+// Share names, descriptions, and edition requirements across the integration listings.
 export const integrationGroups: Record<string, Integration[]> = {
   crm: [
     { title: 'ActiveCampaign', description: 'Sync contacts and subscribe to lists', icon: 'active-campaign', link: './activecampaign/', proOnly: true },
@@ -40,18 +70,10 @@ export const integrationGroups: Record<string, Integration[]> = {
     { title: 'Edit Elements', description: 'Update existing Craft elements', icon: 'edit-elements', link: './elements/#editing-elements', proOnly: true, filterIcon: true },
   ],
   spam: [
-    { title: 'reCAPTCHA', description: 'Google CAPTCHA verification', icon: 'recaptcha', link: './recaptcha/' },
-    { title: 'hCaptcha', description: 'CAPTCHA verification', icon: 'hcaptcha', link: './hcaptcha/' },
-    { title: 'Friendly Captcha', description: 'Friendly Captcha verification', icon: 'friendly-captcha', link: './friendly-captcha/' },
-    { title: 'Cloudflare Turnstile', description: 'Cloudflare bot verification', icon: 'turnstile', link: './turnstile/' },
-    { title: 'Honeypot', description: 'Catch bots with a hidden input', icon: 'honeypot', link: '../forms/spam-protection/#honeypot' },
-    { title: 'JavaScript Test', description: 'Require JavaScript to submit', icon: 'javascript-test', link: '../forms/spam-protection/#javascript-test' },
-    { title: 'AI Spam Analysis', description: 'Analyze submissions for spam', icon: 'ai-spam-analysis', link: './ai-spam-analysis/', proOnly: true },
-    { title: 'Blocked Keywords', description: 'Block selected words and phrases', icon: 'blocked-keywords', link: '../forms/spam-protection/#spam-blocking' },
-    { title: 'Blocked Emails', description: 'Block selected email addresses', icon: 'blocked-emails', link: '../forms/spam-protection/#spam-blocking' },
-    { title: 'Blocked IP Addresses', description: 'Block selected IP addresses', icon: 'blocked-ip-addresses', link: '../forms/spam-protection/#spam-blocking' },
-    { title: 'Block Gibberish', description: 'Reject nonsensical text', icon: 'block-gibberish', link: '../forms/spam-protection/#spam-blocking' },
-    { title: 'Snaptcha', description: 'Connect to the Snaptcha plugin', icon: 'snaptcha', link: '../forms/spam-protection/#snaptcha' },
+    ...captchaIntegrations,
+    ...spamScreeningIntegrations,
+    ...builtInBotChecks,
+    ...spamBlockingRules,
   ],
   webhooks: [
     { title: 'Slack', description: 'Send submissions to Slack', icon: 'slack', link: './slack/', proOnly: true },

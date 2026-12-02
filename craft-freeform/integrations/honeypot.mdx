@@ -1,0 +1,41 @@
+---
+title: Honeypot
+description: Configure Freeform’s hidden Honeypot check and review its settings for individual forms.
+---
+
+import { Badge } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# Honeypot<Badge type="feature" text="Improved in 5.0+" />
+
+Honeypot adds a hidden input to your form. Visitors leave it empty. If a bot fills it in, Freeform flags the submission. Honeypot is enabled by default and is available in all editions.
+
+## Set up the integration
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Review the default in Freeform Settings">
+
+Go to **Freeform → Settings → Integrations → Spam Blocking → Honeypot**. Use **Enabled by default** to control whether the check runs on forms that have no saved override, then click **Save**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Check the setting on your form">
+
+Open your form in the builder and go to **Integrations → Spam Blocking → Honeypot**. Enable or disable it for that form, then save and test the form while signed out.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Settings
+
+- **Custom Input Name**
+  - Use this to rename the hidden input. The default is `freeform_form_handle`.
+- **Custom Error Message**
+  - Enter the message to show when the Honeypot check fails and [Spam Protection Behavior](../configuration/settings/spam-protection.mdx#spam-protection-behavior) is set to **Display Errors**.
+
+:::info
+Choose a custom input name browsers are unlikely to autofill. A name such as `email_address2` could lead to legitimate submissions being flagged.
+:::
+
+## Templating
+
+Freeform inserts the hidden input automatically when it renders the form. For a custom headless frontend, see the [REST API security metadata](../headless/rest-api.mdx#security-metadata) or the [GraphQL Honeypot interface](../headless/graphql.mdx#honeypot-interface).

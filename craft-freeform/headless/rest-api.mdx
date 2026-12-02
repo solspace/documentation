@@ -331,6 +331,18 @@ The manifest includes `security` for honeypot, javascript test, and captcha site
 
 **Google Cloud** setup verifies tokens through the Enterprise API for Score-based or Checkbox keys. Existing integrations retain **Legacy** verification. Use a compatible Freeform CAPTCHA extension, or generate a fresh token and include `meta.captcha.name` and `meta.captcha.value`. The name is `g-recaptcha-response`. For GraphQL use the `captcha` input's name/value fields. See [reCAPTCHA](../integrations/recaptcha.mdx) for action matching, exact hostname allowlists, and custom token handling. Keep server credentials in Craft.
 
+### Additional CAPTCHAs in 5.19.1 {#additional-captchas-in-5191}
+
+Captcha.eu and Question are available in Freeform Lite and Pro.
+
+For custom frontends, read each provider from `security.captchas` in the manifest. Include each response in `meta.captchas` as a `{ name, value }` entry, using the exact `name` from the manifest.
+
+| Provider | Metadata | Response value |
+| --- | --- | --- |
+| [Captcha.eu](../integrations/captcha-eu.mdx) (`captcha-eu`) | `siteKey`, `apiEndpoint` | JSON string of the solution object returned by the Captcha.eu SDK |
+| [Question](../integrations/question.mdx) (`question`) | `question`, `challenge` | JSON string with the visitor’s `answer` and the supplied `challenge` |
+
+Snaptcha requires a server-rendered Freeform form. The [Snaptcha setup guide](../integrations/snaptcha.mdx) covers Twig and AJAX forms.
 
 ## Compatibility headers
 

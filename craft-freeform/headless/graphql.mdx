@@ -534,6 +534,27 @@ Example response data:
 |----------|------|------------------------------------------------------|
 | `...`    |      | Arguments depending on the field layout for the form |
 
+### Submitting Multiple CAPTCHA Responses {#submitting-multiple-captcha-responses}
+
+In 5.19.1 or later, declare `$captchas: [FreeformCaptchaInputType!]` in the mutation and pass `captchas: $captchas` to the submission field when a form uses multiple CAPTCHAs. Query `captchas { provider name siteKey apiEndpoint question challenge }` on the form. Use each provider’s exact `name` for its response. The singular `captcha` argument still accepts a single response.
+
+Captcha.eu and Question are available in Freeform Lite and Pro. For [Captcha.eu](../integrations/captcha-eu.mdx), query `siteKey` and `apiEndpoint`. Send the SDK’s solution object as a JSON string in `value`. For [Question](../integrations/question.mdx), query `question` and `challenge`. Display the prompt, then JSON-encode the visitor’s `answer` and the returned `challenge` into `value`. For example, the variables for a form with both providers have this shape. Replace the example names with the names returned by your form query.
+
+```json
+{
+  "captchas": [
+    {
+      "name": "captcha-eu-response-captchaEu",
+      "value": "<serialized SDK solution>"
+    },
+    {
+      "name": "freeform-captcha-answer-question",
+      "value": "{\"answer\":\"four\",\"challenge\":\"<challenge from the form query>\"}"
+    }
+  ]
+}
+```
+
 ## Interfaces
 
 ### Form Interface<Badge type="feature" text="Improved in 5.9.6+" />
@@ -1288,8 +1309,8 @@ To be able to make a form submittable you will need several things:
 
 - An `action` entry in the POST payload that points to `freeform/submit`.
 - A `formHash` entry which you will have to retrieve from an endpoint you create.
-- A `honeypot` entry if you're using the [Honeypot](../forms/spam-protection.mdx#honeypot).
-- A `captcha` entry if you're using the [Freeform Captchas](../forms/spam-protection.mdx#captchas).
+- A `honeypot` entry if you're using the [Honeypot](../integrations/honeypot.mdx).
+- A `captcha` entry for a single [CAPTCHA response](../forms/spam-protection.mdx#captchas), or [`captchas`](#submitting-multiple-captcha-responses) for multiple named responses (5.19.1+).
 - A `csrfToken` entry if you're using [Craft's CSRF tokens](https://craftcms.com/docs/5.x/development/forms.html#csrf).
 - A `freeform_payload` entry if you're using `Encrypted Payload` as the session storage type.
 

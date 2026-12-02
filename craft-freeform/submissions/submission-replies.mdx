@@ -1,0 +1,75 @@
+---
+title: Submission Replies
+sidebar_position: 1.5
+description: Send plain-text email replies from saved Freeform submissions, track which submissions need a reply, and review reply history in Craft.
+---
+
+import { Badge, Photo } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# Submission Replies<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.1+" />
+
+Reply to a saved submission from the Craft control panel. Freeform sends the message by email and saves it with the submission so your team can see what was sent, by whom, and when.
+
+## Who Can Reply
+
+Sending replies requires Freeform Pro and [Submission Replies to be enabled](../configuration/settings/submission-replies.mdx#enable-replies).
+
+In Craft's user or user group permissions, grant **Reply to submissions** under **Access Submissions**. Staff also need control panel access, **Access Freeform**, permission to manage submissions for the form, and access to edit the submission's site. See [Permissions](../configuration/permissions.mdx#access-submissions).
+
+## Compose and Send a Reply
+
+<VerticalStepWrapper>
+<StepMarkdown>
+### Open the Submission
+
+Go to **Freeform → Submissions**, open a saved submission, and click **Reply to submission**. Freeform offers replies for regular submissions with a valid address in a saved **Email** field.
+
+</StepMarkdown>
+<StepMarkdown>
+### Review the Recipients
+
+**From** uses Craft's configured sender for the submission's site. **To** is preselected when there's one saved address. If there are several, choose one. To copy other recipients, open **Cc** or **Bcc** and separate addresses with commas.
+
+</StepMarkdown>
+<StepMarkdown>
+### Write the Reply
+
+Enter a **Subject** and a plain-text **Message**. Use **Insert** or type `@` to find and insert a saved field value into either field. Freeform inserts the value as text so you can review it before sending.
+
+</StepMarkdown>
+<StepMarkdown>
+### Send the Reply
+
+Click **Send reply**. To follow up after a successful send, click **Send another reply**.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/cp/submission-reply-composer.png')}
+  alt="Email reply to a woodworking class inquiry with a Cc recipient, subject, and plain-text message"
+/>
+
+Submission replies are new messages you write in Craft. A notification template's **Reply-To Email** and **Reply-To Name** tell an email client where to address a reply to that notification. See the [Reply-to setup guide](../guides/guide/admin-notifications-replyto-submitter.mdx).
+
+## Track Replies
+
+Use the **Replied** column on the Submissions list to see which submissions have received a reply. In the two tracking workflows, staff who can reply can click **Needs reply** in that column to open the composer for a submission with a valid email address.
+
+| Workflow | Behavior |
+| --- | --- |
+| **Replies are optional** | Reply as needed. Submissions with a sent reply show **Replied**. |
+| **Replies are expected** | Eligible submissions show **Needs reply** until a reply is sent or a staff member selects **No reply needed** on the submission. Use **Mark as needing a reply** to restore the flag, or **Reply anyway** to send a message. |
+| **Track until replied** | Eligible submissions show **Needs reply** until a reply is sent. This workflow has no dismissal action. |
+
+## Saved Reply History
+
+The submission keeps its reply history in every workflow. Expand a history entry to see the recipients, subject, message, and send status. Successful replies show who sent them and when. Staff with permission to manage the submission can review its history even when they lack permission to send replies or when sending is disabled.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/cp/submission-reply-history.png')}
+  alt="Two saved replies on a submission, with the latest reply expanded to show its recipient and message"
+/>
+
+Only a successful send marks the submission **Replied**. Craft mail test mode records **Sent in test mode** and leaves reply tracking as it was. When Freeform confirms a send failed, you can use **Retry sending** if the original address is still available on the submission.

@@ -1,0 +1,46 @@
+---
+title: Akismet
+description: Screen submitted text and visitor details with Freeform 5.19.1 or later in Craft CMS.
+---
+
+import { Badge, BadgeGroup } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# Akismet<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup><Badge type="feature" text="New in 5.19.1+" />
+
+Akismet checks submitted content for spam when a visitor submits the final page of a form. The check runs on your server.
+
+## Set up the integration
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Get your API key">
+
+Copy the API key from your [Akismet account](https://akismet.com/account/).
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Configure Akismet in Freeform">
+
+Go to **Freeform → Settings → Integrations → Spam Blocking → Akismet** in the Craft control panel. Enter it in **API Key**, choose whether the integration should be **Enabled by default**, and click **Save**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Enable Akismet on the form">
+
+Open your form in the builder and select **Integrations → Spam Blocking → Akismet**. Enable the integration and save the form.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Test the form">
+
+Submit a test entry with representative form values.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Store the API key
+
+Keep the API key on the server. Enter it directly or reference an environment variable such as `$AKISMET_API_KEY`.
+
+## What Akismet checks
+
+Freeform sends the site URL, Text and Textarea field values, the first valid Email field value, and request details such as IP address, user agent, and referrer. Encrypted fields are skipped.
+
+When Akismet flags a submission, Freeform marks it as spam and applies your site’s [spam handling settings](../configuration/settings/spam-protection.mdx#spam-handling). If Akismet returns no verdict, Freeform logs the issue and continues processing.
