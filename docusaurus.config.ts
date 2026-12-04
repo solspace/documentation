@@ -87,7 +87,7 @@ const config: Config = {
               return sidebar;
             }
 
-            const docTitles = new Map(args.docs.map(({ id, title }) => [id, title]));
+            const docsById = new Map(args.docs.map((doc) => [doc.id, doc]));
             const collator = new Intl.Collator('en', { sensitivity: 'base' });
 
             return sidebar.map((item) => {
@@ -96,17 +96,29 @@ const config: Config = {
               }
 
               const { items } = item;
-              // Integrations are sorted by their visible labels, which can differ from file names.
+              // Keep explicitly positioned docs first, then sort by visible label.
               function getLabel(child: (typeof items)[number]) {
                 if (child.type === 'doc') {
-                  return child.label ?? docTitles.get(child.id) ?? child.id;
+                  return child.label ?? docsById.get(child.id)?.title ?? child.id;
                 }
                 return 'label' in child ? child.label ?? '' : '';
               }
 
+              function getPosition(child: (typeof items)[number]) {
+                return child.type === 'doc'
+                  ? docsById.get(child.id)?.sidebarPosition ?? Infinity
+                  : Infinity;
+              }
+
               return {
                 ...item,
-                items: [...items].sort((a, b) => collator.compare(getLabel(a), getLabel(b))),
+                items: [...items].sort((a, b) => {
+                  const aPosition = getPosition(a);
+                  const bPosition = getPosition(b);
+                  return aPosition === bPosition
+                    ? collator.compare(getLabel(a), getLabel(b))
+                    : aPosition - bPosition;
+                }),
               };
             });
           },

@@ -1,0 +1,518 @@
+---
+title: Provider Updates
+sidebar_position: 0
+description: Track provider API changes and deprecations that affect Freeform integrations for Craft CMS. Check compatibility, deadlines, and migration steps.
+---
+
+import Link from '@docusaurus/Link';
+import { useHistory, useLocation } from '@docusaurus/router';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import IconCopy from '@theme/Icon/Copy';
+import IconSuccess from '@theme/Icon/Success';
+import { useEffect, useRef, useState } from 'react';
+import feed from '@site/static/feeds/craft-freeform-provider-updates.json';
+import styles from './provider-updates.module.css';
+import supportStyles from '@site/src/components/support/SupportPage.module.css';
+
+export const impactLabels = {
+  affected: 'Affected',
+  conditional: 'Some setups',
+  unaffected: 'No action',
+  reviewing: 'Under review',
+};
+
+export const impactDescriptions = {
+  affected: 'The provider change calls for a Freeform update. See our response and what to do if your site is affected.',
+  conditional: 'You may need to update your settings, such as your selected model or field mappings.',
+  unaffected: 'Freeform needs no changes. Other apps connected to the same provider may still be affected.',
+  reviewing: 'Freeform’s impact is still being checked. Guidance will follow once it’s confirmed.',
+};
+
+export function Highlight({ text, pattern }) {
+  if (!pattern) return text;
+  return text.split(pattern).map((part, index) => index % 2
+    ? <mark className={styles.highlight} key={index}>{part}</mark>
+    : part);
+}
+
+export function ImpactBadge({ impact, pattern, dotOnly = false }) {
+  return (
+    <span className={styles.impact} data-impact={impact} data-dot-only={dotOnly || undefined} aria-hidden={dotOnly || undefined}>
+      {!dotOnly && <span><Highlight text={impactLabels[impact]} pattern={pattern} /></span>}
+    </span>
+  );
+}
+
+export const providerIcons = {
+  Anthropic: 'anthropic',
+  Gemini: 'gemini',
+  HubSpot: 'hubspot',
+  OpenAI: 'openai',
+  Pipedrive: 'pipedrive',
+  reCAPTCHA: 'recaptcha',
+  Salesforce: 'salesforce',
+  Stripe: 'stripe',
+};
+
+export const dateFormat = new Intl.DateTimeFormat('en', {
+  day: 'numeric',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export const monthFormat = new Intl.DateTimeFormat('en', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+
+export function formatEffectiveDate(value) {
+  return (value.length === 7 ? monthFormat : dateFormat).format(new Date(value));
+}
+
+export const orderedUpdates = [...feed.updates].sort((a, b) => b.date.localeCompare(a.date));
+export const pageSize = 20;
+
+export const providers = [...new Set(orderedUpdates.map(({ provider }) => provider))].sort();
+export const integrationChoices = [
+  { value: '', label: 'All integrations' },
+  ...providers.map((provider) => ({ value: provider, label: provider })),
+];
+export const actionChoices = [
+  { value: '', label: 'All action types' },
+  ...Object.entries(impactLabels).map(([value, label]) => ({ value, label })),
+];
+
+export function visibleSearchText(update) {
+  return [
+    update.provider,
+    dateFormat.format(new Date(update.date)),
+    update.effectiveDate && formatEffectiveDate(update.effectiveDate),
+    update.title,
+    update.summary,
+    update.guidance?.solution?.label,
+    impactLabels[update.impact],
+  ].filter(Boolean).join(' ').toLowerCase();
+}
+
+export function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" aria-hidden="true">
+      <circle cx="10.5" cy="10.5" r="6" />
+      <path d="m15 15 4 4" />
+    </svg>
+  );
+}
+
+export function ArchivePicker({ label, choices, value, onChange, searchable = false }) {
+  const pickerRef = useRef(null);
+  const trigger = useRef(null);
+  const searchInput = useRef(null);
+  const [term, setTerm] = useState('');
+  const icons = useBaseUrl('/icons/integrations');
+  const selection = choices.find((choice) => choice.value === value) ?? choices[0];
+  const options = choices.filter(({ label }) => label.toLowerCase().includes(term.trim().toLowerCase()));
+
+  useEffect(() => {
+    function closeOutside(event) {
+      const picker = pickerRef.current;
+      if (picker?.open && !event.composedPath().includes(picker)) picker.open = false;
+    }
+
+    document.addEventListener('pointerdown', closeOutside, true);
+    return () => document.removeEventListener('pointerdown', closeOutside, true);
+  }, []);
+
+  function optionIcon(option) {
+    if (!searchable && option.value) return <ImpactBadge impact={option.value} dotOnly />;
+
+    const icon = providerIcons[option.value];
+    if (searchable && icon) {
+      return <img src={`${icons}/${icon}.svg`} data-provider={icon} alt="" width="18" height="18" />;
+    }
+    return (
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d={searchable
+          ? 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'
+          : 'M4 6h16l-6 7v5l-4 2v-7z'} />
+      </svg>
+    );
+  }
+
+  function optionContent(option) {
+    return (
+      <>
+        {optionIcon(option)}
+        <span>{option.label}</span>
+      </>
+    );
+  }
+
+  function close(picker) {
+    picker.open = false;
+    trigger.current?.focus();
+  }
+
+  function choose(picker, option) {
+    onChange(option.value);
+    close(picker);
+  }
+
+  return (
+    <div className={styles.filterField}>
+      <details
+        ref={pickerRef}
+        className={`${supportStyles.pluginPicker} ${styles.archivePicker}`}
+        onToggle={(event) => {
+          if (event.currentTarget.open) searchInput.current?.focus();
+          else setTerm('');
+        }}
+        onBlur={(event) => {
+          if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
+            event.currentTarget.open = false;
+          }
+        }}
+        onKeyDown={(event) => {
+          if (event.key === 'Escape' && event.currentTarget.open) {
+            event.preventDefault();
+            close(event.currentTarget);
+          }
+        }}
+      >
+        <summary ref={trigger} aria-label={`${label}: ${selection.label}`}>
+          {optionContent(selection)}
+          <span className={supportStyles.pickerChevron} aria-hidden="true" />
+        </summary>
+        <div className={supportStyles.subjectMenu}>
+          {searchable && (
+            <div className={styles.pickerSearch}>
+              <SearchIcon />
+              <input
+                type="search"
+                ref={searchInput}
+                aria-label="Search integrations"
+                placeholder="Search integrations"
+                value={term}
+                onChange={(event) => setTerm(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === 'ArrowDown' || (event.key === 'Enter' && options.length)) {
+                    event.preventDefault();
+                    event.currentTarget.closest('details')?.querySelector('button')?.focus();
+                  }
+                }}
+              />
+            </div>
+          )}
+          {options.map((option) => (
+            <button
+              className={supportStyles.subjectOption}
+              key={option.value}
+              type="button"
+              aria-pressed={selection.value === option.value}
+              onClick={(event) => choose(event.currentTarget.closest('details'), option)}
+            >
+              {optionContent(option)}
+              {selection.value === option.value && <span className={`${supportStyles.subjectCheck} ${styles.pickerCheck}`} aria-hidden="true">✓</span>}
+            </button>
+          ))}
+          {options.length === 0 && <p className={styles.pickerEmpty} role="status">No matching integrations.</p>}
+        </div>
+      </details>
+    </div>
+  );
+}
+
+export function ProviderUpdate({ update, pattern, query, revealMatch }) {
+  const icon = providerIcons[update.provider];
+  const iconUrl = useBaseUrl(icon ? `/icons/integrations/${icon}.svg` : '/');
+
+  const { hash, pathname } = useLocation();
+  const [expansion, setExpansion] = useState(null);
+  const [copyResult, setCopyResult] = useState(null);
+  const linked = hash === `#${update.id}`;
+  const expanded = expansion?.query === query && expansion?.hash === hash
+    ? expansion.open
+    : linked || revealMatch;
+  const detailsId = `${update.id}-details`;
+
+  function toggleDetails() {
+    setExpansion({ query, hash, open: !expanded });
+    setCopyResult(null);
+  }
+
+  async function copyNoticeLink() {
+    const url = new URL(pathname, window.location.origin);
+    url.hash = update.id;
+
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setCopyResult({ copied: true });
+    } catch {
+      setCopyResult({ manualUrl: url.href });
+    }
+  }
+
+  function handleRowClick(event) {
+    if (event.target.closest('a, button') || window.getSelection()?.isCollapsed === false) return;
+    toggleDetails();
+  }
+
+  useEffect(() => {
+    if (linked) document.getElementById(update.id)?.scrollIntoView();
+  }, [linked, update.id]);
+
+  return (
+    <>
+      <tr className={styles.update} role="row" onClick={handleRowClick}>
+        <th scope="row" role="rowheader" className={styles.providerCell}>
+          <div className={styles.provider}>
+            {icon && (
+              <span className={styles.logo} data-provider={icon}>
+                <img src={iconUrl} alt="" width="18" height="18" />
+              </span>
+            )}
+            <span><Highlight text={update.provider} pattern={pattern} /></span>
+          </div>
+          <time dateTime={update.date}><Highlight text={dateFormat.format(new Date(update.date))} pattern={pattern} /></time>
+        </th>
+        <td className={styles.announcement} role="cell">
+          <h2 id={update.id}><Highlight text={update.title} pattern={pattern} /></h2>
+          <p><Highlight text={update.summary} pattern={pattern} /></p>
+          {update.effectiveDate && (
+            <div className={styles.effectiveDate}>
+              Effective <time dateTime={update.effectiveDate}><Highlight text={formatEffectiveDate(update.effectiveDate)} pattern={pattern} /></time>
+            </div>
+          )}
+          {update.guidance?.solution && (
+            <div className={styles.solutionStatus} data-solution={update.guidance.solution.status}>
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                {update.guidance.solution.status === 'available' ? (
+                  <path d="m3.5 8 3 3 6-6" />
+                ) : (
+                  <>
+                    <circle cx="8" cy="8" r="5.75" />
+                    <path d="M8 4.75V8l2 1.25" />
+                  </>
+                )}
+              </svg>
+              <span><Highlight text={update.guidance.solution.label} pattern={pattern} /></span>
+            </div>
+          )}
+        </td>
+        <td className={styles.impactCell} role="cell">
+          <ImpactBadge impact={update.impact} pattern={pattern} />
+          <button
+            type="button"
+            className={styles.detailsButton}
+            aria-label={`${expanded ? 'Hide' : 'See'} details for ${update.title}`}
+            aria-expanded={expanded}
+            aria-controls={detailsId}
+            onClick={toggleDetails}
+          >
+            {expanded ? 'Hide details' : 'See details'}
+          </button>
+        </td>
+      </tr>
+      <tr className={styles.detailRow} role="row" aria-hidden={!expanded}>
+        <td colSpan={3} role="cell">
+          <div id={detailsId} className={styles.detailPanel} data-expanded={expanded} inert={!expanded}>
+            <div className={styles.detailClip}>
+              <div className={styles.detailContent}>
+                {update.guidance && (
+                  <dl>
+                    <dt>Who’s affected</dt>
+                    <dd><Highlight text={update.guidance.appliesTo} pattern={pattern} /></dd>
+                    {update.guidance.solution?.response && (
+                      <>
+                        <dt>Freeform response</dt>
+                        <dd><Highlight text={update.guidance.solution.response} pattern={pattern} /></dd>
+                      </>
+                    )}
+                    <dt>What to do</dt>
+                    <dd>
+                      <Highlight text={update.guidance.action} pattern={pattern} />
+                      {update.guidance.steps && (
+                        <ol className={styles.guidanceSteps}>
+                          {update.guidance.steps.map(({ title, body }) => (
+                            <li key={title}>
+                              <strong><Highlight text={title} pattern={pattern} /></strong>{' '}
+                              <Highlight text={body} pattern={pattern} />
+                            </li>
+                          ))}
+                        </ol>
+                      )}
+                    </dd>
+                  </dl>
+                )}
+                <div className={styles.detailLinks}>
+                  {update.guidance?.setupGuide && (
+                    <Link className={styles.source} to={update.guidance.setupGuide}>Freeform setup guide</Link>
+                  )}
+                  <a className={styles.source} href={update.source} target="_blank" rel="noreferrer">
+                    Provider announcement <span aria-hidden="true">↗</span>
+                  </a>
+                  <button
+                    type="button"
+                    className={`${styles.source} ${styles.copyLink}`}
+                    aria-label="Copy link to this notice"
+                    onClick={copyNoticeLink}
+                  >
+                    {copyResult?.copied ? <IconSuccess aria-hidden="true" /> : <IconCopy aria-hidden="true" />}
+                    {copyResult?.copied ? 'Copied' : 'Copy link'}
+                  </button>
+                </div>
+                <span className="sr-only" role="status">{copyResult?.copied && 'Notice link copied.'}</span>
+                {copyResult?.manualUrl && (
+                  <label className={styles.manualLink}>
+                    Couldn’t copy automatically. Copy this link:
+                    <input type="url" readOnly value={copyResult.manualUrl} onFocus={(event) => event.currentTarget.select()} />
+                  </label>
+                )}
+              </div>
+            </div>
+          </div>
+        </td>
+      </tr>
+    </>
+  );
+}
+
+export function ProviderArchive() {
+  const history = useHistory();
+  const { hash, pathname, search } = useLocation();
+  const params = new URLSearchParams(search);
+  const query = params.get('q') ?? '';
+  const provider = providers.includes(params.get('integration')) ? params.get('integration') : '';
+  const impact = actionChoices.some(({ value }) => value === params.get('impact')) ? params.get('impact') : '';
+  const terms = [...new Set(query.trim().toLowerCase().split(/\s+/).filter(Boolean))];
+  const pattern = terms.length
+    ? new RegExp(`(${[...terms].sort((a, b) => b.length - a.length).map((term) => term.replace(/[.*+?^\${}()|[\]\\]/g, '\\$&')).join('|')})`, 'gi')
+    : null;
+  const filtered = Boolean(terms.length || provider || impact);
+  const matches = orderedUpdates.filter((update) => {
+    if (provider && update.provider !== provider || impact && update.impact !== impact) return false;
+    if (!terms.length) return true;
+    const { appliesTo, action, solution, steps = [] } = update.guidance ?? {};
+    const text = [visibleSearchText(update), appliesTo, solution?.response, action, ...steps.map(({ title, body }) => `${title} ${body}`)]
+      .join(' ')
+      .toLowerCase();
+    return terms.every((term) => text.includes(term));
+  });
+  const requestedPage = Number(params.get('page'));
+  const linkedIndex = matches.findIndex(({ id }) => hash === `#${id}`);
+  const pageCount = Math.ceil(matches.length / pageSize);
+  const validPage = Number.isInteger(requestedPage) && requestedPage >= 1 && requestedPage <= pageCount;
+  const page = linkedIndex >= 0 ? Math.floor(linkedIndex / pageSize) + 1 : (validPage ? requestedPage : 1);
+  const first = (page - 1) * pageSize;
+  const updates = matches.slice(first, first + pageSize);
+
+  function changeFilters(values) {
+    const nextParams = new URLSearchParams(search);
+    for (const [key, value] of Object.entries(values)) {
+      if (value) nextParams.set(key, value);
+      else nextParams.delete(key);
+    }
+    nextParams.delete('page');
+    const nextSearch = nextParams.toString();
+    history.replace({ pathname, search: nextSearch ? `?${nextSearch}` : '', hash: '' });
+  }
+
+  function pageLink(number) {
+    const nextParams = new URLSearchParams(search);
+    if (number === 1) {
+      nextParams.delete('page');
+    } else {
+      nextParams.set('page', String(number));
+    }
+
+    const query = nextParams.toString();
+    return `${pathname}${query ? `?${query}` : ''}#provider-announcements`;
+  }
+
+  useEffect(() => {
+    if (hash === '#provider-announcements') {
+      document.getElementById('provider-announcements')?.scrollIntoView();
+    }
+  }, [hash, page]);
+
+  return (
+    <>
+      <div className={styles.archiveFilters} role="group" aria-label="Filter provider announcements">
+        <div className={styles.filterField}>
+          <span className={styles.archiveSearch}>
+            <SearchIcon />
+            <input type="search" aria-label="Search updates" placeholder="Search announcements" value={query} onChange={(event) => changeFilters({ q: event.target.value })} />
+          </span>
+        </div>
+        <ArchivePicker label="Integration" choices={integrationChoices} value={provider} onChange={(value) => changeFilters({ integration: value })} searchable />
+        <ArchivePicker label="Action type" choices={actionChoices} value={impact} onChange={(value) => changeFilters({ impact: value })} />
+      </div>
+      {(filtered || query) && (
+        <div className={styles.filterSummary} data-empty={matches.length === 0 || undefined}>
+          <span role="status">{matches.length === 0 ? 'No updates match your filters.' : `${matches.length} matching ${matches.length === 1 ? 'update' : 'updates'}`}</span>
+          <button type="button" onClick={() => changeFilters({ q: '', integration: '', impact: '' })}>Clear filters</button>
+        </div>
+      )}
+      {updates.length > 0 && <div id="provider-announcements" className={styles.tableRegion} role="region" aria-label="Provider announcements" tabIndex={0}>
+        <table className={styles.table} role="table" aria-label="Provider announcements">
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">Provider</th>
+              <th scope="col" role="columnheader">Announcement</th>
+              <th scope="col" role="columnheader">Freeform impact</th>
+            </tr>
+          </thead>
+          <tbody role="rowgroup">
+            {updates.map((update) => (
+              <ProviderUpdate
+                key={update.id}
+                update={update}
+                pattern={pattern}
+                query={query}
+                revealMatch={terms.some((term) => !visibleSearchText(update).includes(term))}
+              />
+            ))}
+          </tbody>
+        </table>
+      </div>}
+      {pageCount > 1 && (
+        <nav className={styles.pagination} aria-label="Provider announcements pagination">
+          <span className={styles.pageRange} role="status">
+            Showing {first + 1}–{first + updates.length} of {matches.length}
+          </span>
+          <div className={styles.pageControls}>
+            {page > 1
+              ? <Link className={styles.pageButton} to={pageLink(page - 1)}>Previous</Link>
+              : <button className={styles.pageButton} type="button" disabled>Previous</button>}
+            <span>Page {page} of {pageCount}</span>
+            {page < pageCount
+              ? <Link className={styles.pageButton} to={pageLink(page + 1)}>Next</Link>
+              : <button className={styles.pageButton} type="button" disabled>Next</button>}
+          </div>
+        </nav>
+      )}
+    </>
+  );
+}
+
+# Provider Updates
+
+See which provider API changes and deprecations affect your Freeform integrations and what to do about them.
+
+<p className={styles.updated}>Last updated <time dateTime={feed.updatedAt}>{dateFormat.format(new Date(feed.updatedAt))}</time></p>
+
+<ProviderArchive />
+
+<dl className={styles.impactLegend} aria-label="Freeform impact legend">
+  {Object.entries(impactLabels).map(([impact]) => (
+    <div key={impact}>
+      <dt><ImpactBadge impact={impact} /></dt>
+      <dd>{impactDescriptions[impact]}</dd>
+    </div>
+  ))}
+</dl>
+
+<p className={styles.note}>
+  Dates reflect when the provider announced the change or when it took effect.
+</p>

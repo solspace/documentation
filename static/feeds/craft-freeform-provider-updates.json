@@ -1,0 +1,329 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-04",
+  "updates": [
+    {
+      "id": "hubspot-pipelines-v1-2026-12",
+      "date": "2026-12-04",
+      "provider": "HubSpot",
+      "title": "HubSpot retired the Pipelines v1 API",
+      "impact": "unaffected",
+      "summary": "HubSpot shut down the legacy Pipelines v1 API. Freeform’s HubSpot connections do not call these endpoints.",
+      "source": "https://developers.hubspot.com/changelog/pipelines-api-v1-sunset",
+      "guidance": {
+        "appliesTo": "Apps and scripts that make requests to HubSpot’s Pipelines v1 endpoints.",
+        "action": "No changes are needed in Freeform. If you manage another integration that uses those endpoints, check HubSpot’s migration guidance."
+      }
+    },
+    {
+      "id": "hubspot-crm-properties-2026-12",
+      "date": "2026-12-03",
+      "effectiveDate": "2027-03-30",
+      "provider": "HubSpot",
+      "title": "HubSpot will remove retired CRM properties",
+      "impact": "conditional",
+      "summary": "HubSpot starts removing the listed CRM properties on March 30, 2027. If a Freeform form maps a field to any of them, replace that mapping with a supported property and test a submission before the rollout.",
+      "source": "https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api",
+      "guidance": {
+        "appliesTo": "Freeform forms that map a field to one of the retired HubSpot CRM properties in the provider announcement.",
+        "action": "Check your HubSpot field mappings in the Freeform form builder. Replace any retired property with a supported one, then test a submission before March 30, 2027. If your forms use none of the listed properties, no change is needed."
+      }
+    },
+    {
+      "id": "gemini-25-model-routing-2026-12",
+      "date": "2026-12-01",
+      "provider": "Gemini",
+      "title": "Google now routes Gemini 2.5 Pro and Flash to newer models",
+      "impact": "conditional",
+      "summary": "Google now routes Gemini 2.5 Pro to Gemini 3.8 Flash and Gemini 2.5 Flash to Gemini 3.5 Flash-Lite. The replacement models have their own behavior and pricing.",
+      "source": "https://aistudio.google.com/docs/changelog#11-02-2026",
+      "guidance": {
+        "appliesTo": "Freeform Gemini connections or workflows that select Gemini 2.5 Pro or Gemini 2.5 Flash.",
+        "action": "For a specific model version, replace 2.5 Pro with Gemini 3.8 Flash or 2.5 Flash with Gemini 3.5 Flash-Lite. If you want automatic model updates, choose an available Latest alias for the model family you want. Google can change the model behind that alias, which may change results or pricing. Save and retest your workflows."
+      }
+    },
+    {
+      "id": "openai-realtime-live-models-2026-12",
+      "date": "2026-12-01",
+      "effectiveDate": "2027-06-01",
+      "provider": "OpenAI",
+      "title": "OpenAI will retire two voice models",
+      "impact": "unaffected",
+      "summary": "OpenAI plans to retire GPT Realtime 2 and GPT Live 1 on June 1, 2027. Freeform’s OpenAI integration uses text-generation endpoints and does not use these voice models.",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "guidance": {
+        "appliesTo": "Applications that use gpt-realtime-2 or gpt-live-1 for voice workflows.",
+        "action": "No changes are needed in Freeform. Check any separate voice integrations that use either model."
+      }
+    },
+    {
+      "id": "salesforce-soap-login-permission-2026-12",
+      "date": "2026-12-01",
+      "provider": "Salesforce",
+      "title": "Salesforce requires a permission for legacy SOAP login",
+      "impact": "unaffected",
+      "summary": "As of December 1, Salesforce requires the Use Any API Auth permission for legacy SOAP login. Freeform’s Salesforce CRM integration signs in using OAuth 2.0 and sends records through the REST API.",
+      "source": "https://developer.salesforce.com/blogs/2026/10/developers-guide-to-the-winter-27-release",
+      "guidance": {
+        "appliesTo": "Salesforce users whose apps still authenticate with the SOAP login() call.",
+        "action": "No changes are needed in Freeform. Review separate apps that still use SOAP login before Salesforce retires it in Summer ’27."
+      }
+    },
+    {
+      "id": "openai-prompt-objects-2026-11",
+      "date": "2026-11-30",
+      "provider": "OpenAI",
+      "title": "OpenAI shut down reusable prompt objects",
+      "impact": "unaffected",
+      "summary": "OpenAI shut down the reusable prompt objects endpoint on November 30. Freeform sends prompts directly with its API requests, so its built-in OpenAI integration needs no change for this shutdown.",
+      "source": "https://developers.openai.com/api/docs/guides/prompting/migrate-from-prompt-object",
+      "guidance": {
+        "appliesTo": "Apps that retrieve or reference reusable prompt objects through the OpenAI API.",
+        "action": "Freeform sends prompts directly with each request, so no change is needed. Review any custom OpenAI integrations that use prompt IDs separately."
+      }
+    },
+    {
+      "id": "anthropic-sonnet-45-retirement-2026-11",
+      "date": "2026-11-30",
+      "provider": "Anthropic",
+      "title": "Anthropic retired Claude Sonnet 4.5",
+      "impact": "conditional",
+      "summary": "The Claude API stopped serving Claude Sonnet 4.5 on November 30. Freeform workflows that still select that model need a replacement.",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "guidance": {
+        "appliesTo": "Freeform Anthropic connections or workflows using claude-sonnet-4-5 or claude-sonnet-4-5-20250929.",
+        "action": "Choose Claude Sonnet 5.5 or another supported model, save, and retest the affected workflows."
+      }
+    },
+    {
+      "id": "hubspot-crm-record-merge-2026-11",
+      "date": "2026-11-24",
+      "effectiveDate": "2027-03-01",
+      "provider": "HubSpot",
+      "title": "HubSpot will keep the primary record ID after a merge",
+      "impact": "unaffected",
+      "summary": "Starting March 1, 2027, a HubSpot CRM merge will keep the primary record’s ID instead of creating a new one. Freeform does not merge records or rely on a new ID being generated after a merge.",
+      "source": "https://developers.hubspot.com/changelog/breaking-change-primary-record-id-now-preserved-after-merge",
+      "guidance": {
+        "appliesTo": "Apps that call the merge endpoint, consume merge events, or expect merges to generate a new record ID.",
+        "action": "No changes are needed in Freeform. Review any separate CRM sync or automation that relies on a merge creating a new ID."
+      }
+    },
+    {
+      "id": "anthropic-opus-45-retirement-2026-11",
+      "date": "2026-11-23",
+      "effectiveDate": "2027-01-22",
+      "provider": "Anthropic",
+      "title": "Anthropic will retire Claude Opus 4.5",
+      "impact": "conditional",
+      "summary": "Anthropic will retire Claude Opus 4.5 from the Claude API on January 22, 2027. Freeform workflows using this model should switch before then.",
+      "source": "https://platform.claude.com/docs/en/about-claude/model-deprecations",
+      "guidance": {
+        "appliesTo": "Freeform Anthropic connections or workflows using claude-opus-4-5 or claude-opus-4-5-20251101.",
+        "action": "Choose Claude Opus 5.5 or another supported model, save, and retest before January 22."
+      }
+    },
+    {
+      "id": "stripe-payment-links-2026-11",
+      "date": "2026-11-18",
+      "provider": "Stripe",
+      "title": "Stripe lets you change capture settings on existing Payment Links",
+      "impact": "unaffected",
+      "summary": "This changes how Stripe Payment Links are edited. Freeform creates PaymentIntents for form payments, so this update requires no action in Freeform.",
+      "source": "https://docs.stripe.com/changelog/endive/2026-11-18/payment-links-update-capture-method",
+      "guidance": {
+        "appliesTo": "Stripe users who edit how funds are captured through an existing Stripe Payment Link.",
+        "action": "Freeform uses PaymentIntents for form payments, so no change is needed. If you manage Payment Links separately, see Stripe’s announcement for the updated capture setting."
+      }
+    },
+    {
+      "id": "stripe-microdeposit-arrival-dates-2026-11",
+      "date": "2026-11-18",
+      "provider": "Stripe",
+      "title": "Stripe preview makes microdeposit arrival dates optional",
+      "impact": "unaffected",
+      "summary": "The November 18 preview API can return a null microdeposit arrival date for instant verification payments. Freeform does not read that field.",
+      "source": "https://docs.stripe.com/changelog/endive/2026-11-18/makes-microdeposit-arrival-dates-nullable",
+      "guidance": {
+        "appliesTo": "Stripe preview API integrations that read the scheduled arrival date during bank account verification.",
+        "action": "No changes are needed in Freeform. Separately check any custom Stripe code that displays or processes the arrival date."
+      }
+    },
+    {
+      "id": "openai-eu-priority-processing-2026-11",
+      "date": "2026-11-18",
+      "effectiveDate": "2027-01-11",
+      "provider": "OpenAI",
+      "title": "OpenAI will change priority processing for some EU model requests",
+      "impact": "unaffected",
+      "summary": "On January 11, 2027, OpenAI is removing Fast and Priority processing for certain GPT-5.2 and GPT-5.4 models with EU data residency. Freeform’s built-in connection uses the standard API endpoint and does not request these processing tiers.",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "guidance": {
+        "appliesTo": "Apps using the listed GPT-5.2, GPT-5.4, or GPT-5.4 mini models with EU data residency and Fast or Priority processing.",
+        "action": "No changes are needed in Freeform. Check separate apps that explicitly request Fast or Priority processing with EU data residency."
+      }
+    },
+    {
+      "id": "openai-legacy-models-2026-10",
+      "date": "2026-10-23",
+      "provider": "OpenAI",
+      "title": "OpenAI retired GPT-3.5 Turbo and older GPT-4 models",
+      "impact": "conditional",
+      "summary": "OpenAI shut down several older models, including GPT-3.5 Turbo, GPT-4, GPT-4 Turbo, and GPT-4.1 nano. Freeform setups that still select one of the retired models need a replacement.",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "guidance": {
+        "appliesTo": "Freeform’s OpenAI integration when its saved model matches one of the retired models or snapshots in the announcement.",
+        "action": "Open the OpenAI integration settings, choose an available model, save, and test the affected forms."
+      }
+    },
+    {
+      "id": "openai-gpt4o-gpt41-retirement-2026-10",
+      "date": "2026-10-14",
+      "effectiveDate": "2027-01-14",
+      "provider": "OpenAI",
+      "title": "OpenAI will retire GPT-4o and GPT-4.1 text models",
+      "impact": "conditional",
+      "summary": "OpenAI has scheduled GPT-4o, GPT-4o mini, GPT-4.1, GPT-4.1 mini, and the listed snapshots to retire on January 14, 2027.",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "guidance": {
+        "appliesTo": "Freeform OpenAI connections or workflows that select one of the listed models or snapshots.",
+        "action": "Select a supported model before January 14. OpenAI recommends GPT-6 Luna. Save the change and retest the workflows that use the model."
+      }
+    },
+    {
+      "id": "stripe-payment-records-2026-09",
+      "date": "2026-09-30",
+      "provider": "Stripe",
+      "title": "Stripe added Payment Records to PaymentIntents",
+      "impact": "unaffected",
+      "summary": "Stripe added an optional field that links PaymentIntents to Payment Records. Freeform’s payment flow does not depend on this field.",
+      "source": "https://docs.stripe.com/changelog/endive/2026-09-30/payment-records-on-payment-intents",
+      "guidance": {
+        "appliesTo": "Stripe integrations that want to retrieve a Payment Record from a PaymentIntent.",
+        "action": "No changes are needed for Freeform form payments."
+      }
+    },
+    {
+      "id": "hubspot-legacy-platform-2026-09",
+      "date": "2026-09-15",
+      "effectiveDate": "2027-09",
+      "provider": "HubSpot",
+      "title": "HubSpot plans to end support for legacy APIs and apps",
+      "impact": "affected",
+      "summary": "HubSpot will end support for v1–v3 APIs and legacy apps in September 2027. Freeform’s legacy HubSpot connection uses v3 endpoints. HubSpot plans to publish its full endpoint migration documentation in March 2027.",
+      "source": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
+      "guidance": {
+        "appliesTo": "Freeform sites using the legacy HubSpot connection. HubSpot (Service Key) uses date-based APIs.",
+        "action": "If your forms still use the legacy Freeform connection, upgrade to Freeform 5.19.1 or later, authorize HubSpot (Service Key), and copy and test each form’s mappings before switching. If your forms use CRM associations, switch before the earlier March 30, 2027 deadline. Review any other HubSpot apps separately.",
+        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#hubspot-service-key",
+        "solution": {
+          "status": "available",
+          "label": "Migration available in Freeform 5.19.1+",
+          "response": "We released HubSpot (Service Key) in Freeform 5.19.1. It uses HubSpot’s date-based APIs, so forms already using it are covered by this change to the legacy APIs."
+        }
+      }
+    },
+    {
+      "id": "pipedrive-v1-endpoints-out-of-support-2026-08",
+      "date": "2026-08-01",
+      "provider": "Pipedrive",
+      "title": "Pipedrive ended support for selected v1 endpoints",
+      "impact": "affected",
+      "summary": "Pipedrive no longer supports certain v1 endpoints used by Freeform’s Pipedrive v1 integration, including creating people, organizations, and deals. Those endpoints may still respond, but Pipedrive no longer guarantees their availability.",
+      "source": "https://developers.pipedrive.com/changelog/post/deprecated-apiv1-endpoints-become-out-of-support",
+      "guidance": {
+        "appliesTo": "Freeform forms that use Pipedrive v1 for people, organizations, deals, or duplicate searches.",
+        "action": "Record your current setup now. Once a Freeform release includes Pipedrive v2, use the remaining steps to test and switch each form.",
+        "steps": [
+          {
+            "title": "Record your current setup.",
+            "body": "List the forms using v1. For each one, note its enabled record types, field mappings, and deal stage. Note the connection’s User ID and duplicate detection setting, too."
+          },
+          {
+            "title": "Authorize a separate v2 connection.",
+            "body": "Go to Freeform → Integrations and set up Pipedrive v2. Use its OAuth 2.0 Return URI when configuring the Pipedrive app. Save and authorize the connection, then check that it points to the intended Pipedrive account."
+          },
+          {
+            "title": "Rebuild the mappings on a test form.",
+            "body": "Use a staging copy or a test form with only v2 enabled. Map the same record types and verify required fields, custom fields, owner, and deal stage. Turn on duplicate detection if you use it on the live connection."
+          },
+          {
+            "title": "Verify the records in Pipedrive.",
+            "body": "Submit test data and confirm that the records, field values, and links between people, organizations, and deals are correct. If duplicate detection is enabled, submit the same person email again and confirm it updates the existing record. Check Freeform’s Activity Log for integration errors."
+          },
+          {
+            "title": "Switch production one form at a time.",
+            "body": "Enable and map v2, then disable v1 in the same form save to avoid both connections processing a submission. Submit a controlled test and verify the result in Pipedrive before switching the next form."
+          }
+        ],
+        "setupGuide": "/craft/freeform/v5/integrations/pipedrive/#setup-instructions",
+        "solution": {
+          "status": "in-development",
+          "label": "Solution in development",
+          "response": "We’re building a separate Pipedrive v2 connection in Freeform to move the affected operations to supported API endpoints."
+        }
+      }
+    },
+    {
+      "id": "openai-gpt5-o3-retirement-2026-06",
+      "date": "2026-06-11",
+      "effectiveDate": "2026-12-11",
+      "provider": "OpenAI",
+      "title": "OpenAI announced the retirement of GPT-5 and o3 models",
+      "impact": "conditional",
+      "summary": "OpenAI scheduled GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, o3-pro, and listed snapshots to shut down on December 11, 2026.",
+      "source": "https://developers.openai.com/api/docs/deprecations",
+      "guidance": {
+        "appliesTo": "Freeform’s OpenAI integration when it uses a model or snapshot listed for the December 11 shutdown.",
+        "action": "Choose a supported replacement in the OpenAI integration settings and test the affected forms before the shutdown."
+      }
+    },
+    {
+      "id": "hubspot-v4-support-2026-05",
+      "date": "2026-05-21",
+      "effectiveDate": "2027-03-30",
+      "provider": "HubSpot",
+      "title": "HubSpot will end support for v4 CRM associations",
+      "impact": "affected",
+      "summary": "HubSpot ends support for its v4 APIs on March 30, 2027. Freeform’s legacy HubSpot integration uses v4 to link contacts, companies, and deals.",
+      "source": "https://developers.hubspot.com/changelog/deprecating-support-for-hubspot-v4-apis",
+      "guidance": {
+        "appliesTo": "Freeform sites that use the legacy HubSpot integration to associate contacts, companies, or deals.",
+        "action": "If any forms still use the legacy connection, switch them before March 30, 2027.",
+        "steps": [
+          {
+            "title": "Upgrade and authorize the new connection.",
+            "body": "Use Freeform 5.19.1 or later. In Freeform → Integrations → CRM, add HubSpot (Service Key) as a separate connection. Grant its key access to the HubSpot objects you map, then save and authorize."
+          },
+          {
+            "title": "Copy your mappings and test the associations.",
+            "body": "On a staging copy or test form, map the same fields to the new connection. Submit test data and verify that Freeform creates or updates the expected contacts, companies, and deals and links them correctly in HubSpot."
+          },
+          {
+            "title": "Switch each live form.",
+            "body": "Enable and map HubSpot (Service Key) and disable the legacy connection in the same form save. Verify a test submission in HubSpot before switching the next form."
+          }
+        ],
+        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#hubspot-service-key",
+        "solution": {
+          "status": "available",
+          "label": "Migration available in Freeform 5.19.1+",
+          "response": "We released HubSpot (Service Key) in Freeform 5.19.1. It uses HubSpot’s date-based API to link CRM records, so forms already using it are covered by this change."
+        }
+      }
+    },
+    {
+      "id": "recaptcha-cloud-fraud-defense-2026-04",
+      "date": "2026-04-22",
+      "provider": "reCAPTCHA",
+      "title": "Google added reCAPTCHA to Cloud Fraud Defense",
+      "impact": "unaffected",
+      "summary": "Google made reCAPTCHA part of its Cloud Fraud Defense platform. Existing site keys and verification calls continue working, including the verification endpoint Freeform uses.",
+      "source": "https://cloud.google.com/blog/products/identity-security/introducing-google-cloud-fraud-defense-the-next-evolution-of-recaptcha/",
+      "guidance": {
+        "appliesTo": "Sites that already use reCAPTCHA web keys, including Freeform’s reCAPTCHA integrations.",
+        "action": "Keep your current Freeform settings. Manage your existing keys in Google Cloud if you need to change their configuration."
+      }
+    }
+  ]
+}
