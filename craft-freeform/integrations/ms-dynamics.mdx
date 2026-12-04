@@ -6,9 +6,9 @@ description: Microsoft Dynamics 365 integration for Freeform 5.x in Craft CMS.
 import { Badge, PrimaryButtonWithLink } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
-# Microsoft Dynamics 365<Badge type="pro" text="Pro" /><Badge type="addon" text="Beta" /><Badge type="feature" text="New in 5.16+" />
+# Microsoft Dynamics 365<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.16+" />
 
-Create **Leads** and **Contacts** from Freeform submissions using the Microsoft Dataverse Web API.
+Create **Leads**, **Accounts**, and **Contacts** in Microsoft Dynamics 365 from Freeform submissions using the Dataverse Web API. Link a new Contact to an existing Account or to one created from the same submission.
 
 :::warning
 This integration requires Freeform Pro and a Dynamics 365 commercial cloud environment with the applicable tables installed.
@@ -19,7 +19,7 @@ This integration requires Freeform Pro and a Dynamics 365 commercial cloud envir
 
 ### Create the Microsoft connection
 
-An administrator of the customer's Microsoft tenant and Dynamics environment should complete these steps:
+**Microsoft Entra ID** gives Freeform its app identity. **Microsoft Dataverse** stores the Leads, Accounts, and Contacts used by Dynamics 365 Sales. Ask your Microsoft or Dynamics administrator to complete these steps in your existing tenant and Sales environment.
 
 <VerticalStepWrapper>
 <StepMarkdown>
@@ -39,12 +39,21 @@ Under **Certificates & secrets**, create a client secret. Copy its **Value**, no
 </StepMarkdown>
 <StepMarkdown>
 
-In the **Power Platform admin center**, select the Dynamics environment, then **Settings → Users + permissions → Application users**. Create an application user associated with the app registration and select its business unit.
+In the **Power Platform admin center**, select the Dynamics environment and go to **Settings → Users + permissions → Security roles**. Create a dedicated role for the integration. In the role editor, choose **Show all tables** if needed.
+
+| Table | Privileges | Access level |
+| --- | --- | --- |
+| **Lead**, **Account**, and **Contact**, for the record types you map | **Create**, **Read** | **User** |
+| **Entity**, **Attribute**, and **Relationship Entity** | **Read** | **Organization** |
+
+Some environments call **Attribute** the **Field** table and **Relationship Entity** the **Relationship** table. These permissions let Freeform discover the field schema. Secured fields and custom logic may require additional access.
+
+To link a Contact, also grant **Append** on **Contact** and **Read** and **Append To** on the **Account**. **User** access covers records the application user owns. For an existing Account owned by someone else, grant access at the narrowest scope that reaches that record.
 
 </StepMarkdown>
 <StepMarkdown>
 
-Ask your Dynamics administrator to assign a role that can create the Leads and Contacts you map and read field metadata. Secured fields and custom server logic may need more permissions. Do not use System Administrator as the permanent integration role.
+Go to **Settings → Users + permissions → Application users** and select **New app user → Add an app**. Choose the Entra registration, select its business unit, and assign the dedicated role. Verify that the application user appears as **Active**.
 
 </StepMarkdown>
 <StepMarkdown>
@@ -54,7 +63,7 @@ Copy the environment URL, such as `https://yourorg.crm.dynamics.com`. Regional h
 </StepMarkdown>
 <StepMarkdown>
 
-In **Freeform → Settings → CRM Integrations**, create a **Microsoft Dynamics 365** integration. Enter the environment URL, tenant ID, client ID and client secret value, then save and check the connection.
+In **Freeform → Integrations → CRM**, create an **MS Dynamics 365** integration. Enter the environment URL, tenant ID, client ID, and client secret value. Select **Save**, then **Authorize**.
 
 </StepMarkdown>
 </VerticalStepWrapper>
@@ -66,7 +75,7 @@ Microsoft's [server-to-server setup guide](https://learn.microsoft.com/en-us/pow
 :::
 
 
-### Configure the Form
+### Configure the Form {#configure-the-form}
 
 <VerticalStepWrapper>
 <StepMarkdown>
@@ -76,7 +85,7 @@ Open the form's Integrations tab and enable the Dynamics integration.
 </StepMarkdown>
 <StepMarkdown>
 
-Enable **Map to Leads**, **Map to Contacts**, or both.
+Enable **Map to Leads**, **Map to Accounts**, and **Map to Contacts** as needed.
 
 </StepMarkdown>
 <StepMarkdown>
@@ -86,7 +95,7 @@ Map the appropriate fields. Supported writable standard and custom fields are lo
 </StepMarkdown>
 <StepMarkdown>
 
-Map required fields, typically `firstname`, `lastname`, `emailaddress1`, and the Lead topic (`subject`). Freeform shows the requirements reported by Dynamics. Custom business logic may require additional fields.
+Map **Account Name** (`name`) when creating an Account. Common Lead and Contact fields include `firstname`, `lastname`, `emailaddress1`, and the Lead topic (`subject`). Freeform shows the requirements reported by Dynamics. Custom business logic may require additional fields.
 
 </StepMarkdown>
 <StepMarkdown>
@@ -97,9 +106,21 @@ Configure Freeform's integration rules if records should only be sent for certai
 </VerticalStepWrapper>
 
 :::info
-The integration creates a new record for each enabled category with a nonempty mapping. If both are enabled, the Lead and Contact are independent records; they are not linked or converted into one another. A category with no mapped values is skipped.
+The integration creates a new record for each enabled category with a nonempty mapping. Leads remain independent of Accounts and Contacts. Submit a test through the published form and confirm the records in Dynamics.
 :::
 
+
+### Link a Contact to an Account {#link-a-contact-to-an-account}
+
+Under **Contacts → Contact Company**, choose how Freeform should link the new Contact.
+
+| Option | Behavior |
+| --- | --- |
+| **No Account** | Creates a standalone Contact. |
+| **Existing Account** | Links to the Account whose GUID you enter in **Existing Account ID**. |
+| **Account Created by This Submission** | Links to the Account created through **Map to Accounts** for the same submission. Map **Account Name** so the form can create that Account. |
+
+Check the Contact’s **Company** field in Dynamics to verify the link. To send multiple Contacts to the same company, use the existing Account ID.
 
 ## Duplicates and Errors
 
@@ -107,7 +128,27 @@ The integration asks Dynamics to apply its configured duplicate-detection rules.
 
 API failures use Freeform's normal integration error handling and logs. A missing field, insufficient permission, invalid choice, expired secret, or custom validation rule can prevent creation. Refresh field mappings after changing the Dynamics schema. Authentication errors include Microsoft's numeric AADSTS code when available, without logging the token request or client secret.
 
-Lead and Contact requests are separate operations. If one succeeds and the other fails, the successful record remains. Timeouts can also occur after Dynamics has created a record. Check Dynamics before retrying or resending a submission, since another attempt can create duplicates. This version does not automatically retry writes or provide exactly-once delivery.
+Freeform sends the Lead, Account, and Contact as separate requests, in that order. A failed write stops the remaining requests. Earlier successful records stay in Dynamics. If the Contact requires a newly created Account, Freeform needs the Account ID from Dynamics before sending the Contact.
+
+### Recover a failed delivery
+
+<VerticalStepWrapper>
+<StepMarkdown>
+
+Find the affected submission and inspect the Integrations Log. For future submissions, **Freeform → Settings → Logging → Classic Logging** at **Info** level records each attempted write and the record ID when Dynamics returns it.
+
+</StepMarkdown>
+<StepMarkdown>
+
+Check Dynamics for each mapped record type. Use the record ID when available. A timeout or server error can occur after Dynamics creates a record.
+
+</StepMarkdown>
+<StepMarkdown>
+
+Resolve the original error and create only the missing record in Dynamics. Resending the full submission can create duplicates. Freeform leaves retries to the site administrator.
+
+</StepMarkdown>
+</VerticalStepWrapper>
 
 ## Field Values
 
@@ -124,7 +165,7 @@ Lead and Contact requests are separate operations. If one succeeds and the other
 
 Use Dynamics option values as the values of corresponding Freeform options. For example, a choice labeled **Website** may have an underlying value of `100000002`; map that number. Blank values are omitted, except Yes/No fields, which send false. Zero and negative numbers are preserved. Dynamics validates field lengths, numeric ranges, permissions, and its own business logic.
 
-Read-only/calculated fields, lookups and relationships, owners, state/status, currency, large integers, files/images, and Time Zone Independent dates are not exposed for mapping in this first version. Custom tables, Accounts, Opportunities, updates to existing records, on-premises Dynamics, Business Central, Finance and Operations, and sovereign clouds are not supported.
+Field mapping supports writable fields for the Lead, Account, and Contact tables. It excludes read-only and calculated fields, general lookups, owners, state/status, currency, large integers, files/images, and Time Zone Independent dates. Use **Contact Company** for the Contact-to-Account relationship. Custom tables, Opportunities, updates to existing records, on-premises Dynamics, Business Central, Finance and Operations, and sovereign clouds are outside the supported scope.
 
 <br />
 Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />

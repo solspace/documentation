@@ -55,7 +55,7 @@ Purges permanently delete data. Age-based commands run immediately without a pro
 
 ### Purge Submissions<Badge type="pro" text="Pro" /><Badge type="feature" text="Improved in 5.18.5+" />
 
-Permanently deletes regular submissions and their associated uploads. Freeform uses the [**Automatically Purge Submission Data**](./settings/general.mdx#purgable-submission-age-in-days) setting for scheduled cleanup.
+Permanently deletes regular submissions, their associated uploads, and any saved replies attached to those submissions. Freeform uses the [**Automatically Purge Submission Data**](./settings/general.mdx#purgable-submission-age-in-days) setting for scheduled cleanup.
 
 - `--age-in-days` (`-d`) Deletes submissions older than the specified number of days. Use a positive number.
 - `--form` (`-f`) <Badge type="feature" text="5.18.5+" /> Accepts a form handle or ID. Omit it to include all forms.
@@ -92,6 +92,22 @@ Permanently deletes spam submissions and their associated uploads. Freeform uses
 php craft freeform/purge/spam --age-in-days=30
 php craft freeform/purge/spam --form=12 --age-in-days=30
 php craft freeform/purge/spam --form=12 --all
+```
+
+### Purge Replies<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.4+" /> {#purge-replies}
+
+Permanently deletes sent replies saved in Freeform. The original submission stays marked as replied. The command works independently of the [automatic reply purge setting](./settings/submission-replies.mdx#purge-saved-replies).
+
+- `--age-in-days` (`-d`) Deletes replies sent at least this many days ago. Use a whole number from 1 to 36,500.
+- `--form` (`-f`) Accepts a form handle or ID. Omit it to include all forms.
+- `--all` Includes sent replies of any age. Use it in place of `--age-in-days`. Requires interactive confirmation.
+
+**Examples**
+
+```sh
+php craft freeform/purge/replies --age-in-days=30
+php craft freeform/purge/replies --form=contactForm --age-in-days=30
+php craft freeform/purge/replies --form=contactForm --all
 ```
 
 ### Purge Unfinalized Assets<Badge type="feature" text="Improved in 5.18.5+" />

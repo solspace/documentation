@@ -5,6 +5,7 @@ description: Configure privacy, consent, submission storage, retention, and dele
 ---
 
 import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
 import Icons from '@site/static/icons/cards';
 
 # GDPR and Freeform
@@ -91,9 +92,15 @@ For anonymous forms, also review fields, tracking, and connected services for in
 
 ### Automatically purge submission data
 
-In Freeform Pro, go to **Freeform → Settings → General → Cleanup** and enable [**Automatically Purge Submission Data**](./settings/general.mdx#purgable-submission-age-in-days). Set the retention age and use **Apply to Forms** to scope the purge to selected forms. Eligible submissions are deleted permanently when the queued cleanup runs.
+In Freeform Pro, go to **Freeform → Settings → General → Cleanup** and enable [**Automatically Purge Submission Data**](./settings/general.mdx#purgable-submission-age-in-days). Set the retention age and use **Apply to Forms** to scope the purge to selected forms. When the queued cleanup runs, Freeform permanently deletes eligible submissions and any replies saved with them, even if automatic reply purging is off.
 
 [Spam submissions](./settings/spam-protection.mdx#purgable-spam-age-in-days) and [unfinalized uploads](./settings/general.mdx#purge-assets) have their own cleanup settings. Set retention separately for copies held in email, exports, integrations, and backups.
+
+### Automatically purge saved replies<Badge type="feature" text="New in 5.19.4+" /> {#automatically-purge-saved-replies}
+
+In Freeform Pro, go to **Freeform → Settings → Submission Replies** and turn on **Automatically Purge Saved Replies**. Freeform permanently deletes its saved copies of successfully sent replies once they reach the retention age you set. The submission stays marked as **Replied**. Manage copies in mailboxes separately.
+
+See the [reply retention settings](./settings/submission-replies.mdx#purge-saved-replies) or use the [Purge Replies console command](./console-commands.mdx#purge-replies) for a one-time cleanup.
 
 ## Handle privacy requests {#withdrawal-of-consent}
 

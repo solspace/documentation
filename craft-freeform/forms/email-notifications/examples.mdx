@@ -4,6 +4,8 @@ sidebar_position: 3
 description: Customize notification bodies with field loops, uploads, signatures, tables, translations, and reusable layouts.
 ---
 
+import { Badge } from '@site/src/components/utils';
+
 # Notification Examples & Recipes
 
 These examples use Twig in the email body. Replace field handles and template paths with your own. For the full list of variables and template file metadata, see the [Twig Reference](./twig-reference.mdx).
@@ -170,24 +172,27 @@ With [Site-Aware Forms](../../configuration/sites.mdx), field labels translated 
 
 Use language codes that match your sites, including regional codes if configured. See [form translations](../../configuration/sites.mdx#translations) for label setup.
 
-## Using Submission Object
+## Using Submission Data {#using-submission-object}
 
-Stored submission data can be read from the [Submission object](../../templates/objects/submission.mdx). Guard against an unavailable submission:
+Use [submission metadata](./twig-reference.mdx#submission--elements-data) for details about a saved submission. Check that it exists before using it:
 
 ```twig
 {% if submission is not null %}
   <h3>{{ submission.id }}: {{ submission.title }}</h3>
-  <ul>
-  {% for field in submission %}
-    <li>{{ field.label }}: {{ attribute(submission, field.handle) }}</li>
-  {% endfor %}
-  </ul>
 {% endif %}
 ```
 
-For ordinary email output, `allFields` and its string helpers are usually the simpler choice. For saved submission data, enable [Store Submitted Data](../builder/settings.mdx).
+Use `allFields` for ordinary field values and `loops.uploads` for uploaded files. To make saved submission data available, enable [Store Submitted Data](../builder/settings.mdx).
 
 ## Using Layouts
+
+Use [Template Wrappers](./templates.mdx#template-wrappers) to share headers, footers, and styling across notification templates. Choose a wrapper in the template settings, or set its `wrapperId` in a file template. Put `{{ emailBody }}` in the wrapper where the message should appear.
+
+Form-specific notification templates render in a Twig sandbox. Use a wrapper for these templates. Global database and file-based templates support Twig layouts.
+
+:::warning
+A future Freeform version may disable Twig’s `extends` by default for security, because it can load templates outside the notification template directory. Use Template Wrappers for shared layouts to avoid relying on `extends`.
+:::
 
 For file-based notification templates, you can use Twig's `extends` and blocks to share a layout. Create the layout outside the configured email template directory, for example `templates/_layouts/email.twig`:
 
@@ -214,24 +219,46 @@ In the notification file, keep its metadata comments at the top, then extend the
 
 Freeform treats each file in the email template directory as a complete notification template. Keep layouts and partials elsewhere. For a shared design managed in the control panel, use [Template Wrappers](./templates.mdx#template-wrappers).
 
-## Including File Upload Data
+## Including File Upload Data<Badge type="feature" text="Improved in 5.19.4+" /> {#including-file-upload-data}
 
-File Upload fields are excluded from `allFields`. To display uploaded file links, read their asset IDs from a stored submission. This example assumes an upload field with handle `uploadFieldHandle`:
+In a shared or form-specific notification, type `@` in the visual email editor and choose **Submission → Uploaded File Links**. In a Twig template, insert `{{ loops.uploadLinks }}` into the email body. Both options list uploaded files by field. Freeform uses the filename as the link text in HTML and prints the filename and URL in the plain-text body. When there are no uploads, the token outputs nothing.
+
+### Style all upload fields
+
+Use `loops.uploads` to control the HTML for each field and file. This example sets the heading spacing and link color:
 
 ```twig
-{% if submission is not null %}
-  {% set assetIds = submission.uploadFieldHandle.value ?? [] %}
-  {% if assetIds %}
-    <ul>
-    {% for asset in craft.assets.id(assetIds).all() %}
-      <li><a href="{{ asset.url }}">{{ asset.title }}</a></li>
+{% for upload in loops.uploads %}
+  <p style="margin: 16px 0 4px; font-weight: 600;">{{ upload.label }}</p>
+  <ul style="margin: 0 0 12px; padding-left: 20px;">
+    {% for file in upload.files %}
+      <li>
+        {% if file.downloadUrl %}
+          <a href="{{ file.downloadUrl }}" style="color: #2458a6;">{{ file.filename }}</a>
+        {% else %}
+          {{ file.filename }}
+        {% endif %}
+      </li>
     {% endfor %}
-    </ul>
-  {% endif %}
-{% endif %}
+  </ul>
+{% endfor %}
 ```
 
-For an uploaded image, render `<img src="{{ asset.url }}" alt="{{ asset.alt ?? asset.title }}" />` inside the asset loop. Email clients must be able to access that URL. To send the files as attachments instead, enable [Include Attachments](./templates.mdx#uploaded-files).
+### Show files from one field
+
+Use the field handle to list only its files. This example uses `documents`:
+
+```twig
+{% for file in loops.uploads.documents.files ?? [] %}
+  {% if file.downloadUrl %}
+    <p><a href="{{ file.downloadUrl }}">{{ file.filename }}</a></p>
+  {% else %}
+    <p>{{ file.filename }}</p>
+  {% endif %}
+{% endfor %}
+```
+
+For an uploaded image, use `<img src="{{ file.url }}" alt="{{ file.filename }}" />` when `file.url` is available. For private files, a download link requires a saved submission and a Craft control panel account with access to the submission, site, and asset. The email lists the filename by itself when no link is available. To send copies of the files in the email, enable [Include Attachments](./templates.mdx#uploaded-files).
 
 ## Including Signatures
 
