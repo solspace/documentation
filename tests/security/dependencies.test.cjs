@@ -79,10 +79,19 @@ test('Joi validates multiple emails and rejects whitespace payloads without bloc
 
 test('minimatch handles amplification-shaped patterns within a bounded runtime', () => {
   const result = spawnSync(process.execPath, ['-e', `
+    const assert = require('node:assert/strict');
     const { minimatch } = require('minimatch');
     for (const repetitions of [20, 40]) {
       const pattern = ('a/**/../').repeat(repetitions) + 'target';
-      if (minimatch('unrelated-file', pattern, { optimizationLevel: 2 })) process.exit(1);
+      let matches;
+      try {
+        matches = minimatch('unrelated-file', pattern, { optimizationLevel: 2 });
+      } catch (error) {
+        assert.ok(error instanceof RangeError);
+        assert.match(error.message, /^optimizationLevel 2: too many patterns/);
+        continue;
+      }
+      assert.equal(matches, false);
     }
   `], { cwd: process.cwd(), encoding: 'utf8', timeout: 5000 });
   assert.ifError(result.error);
