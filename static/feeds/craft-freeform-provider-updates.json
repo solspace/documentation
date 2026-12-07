@@ -1,7 +1,20 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-04",
+  "updatedAt": "2026-12-06",
   "updates": [
+    {
+      "id": "gemini-4-durable-caching-2026-12",
+      "date": "2026-12-04",
+      "provider": "Gemini",
+      "title": "Gemini 4 can retain cached prompt prefixes on disk",
+      "impact": "conditional",
+      "summary": "Google can now store evicted Gemini 4 prompt prefixes in encrypted storage for up to 12 hours. The change applies to eligible requests and adds no storage fee. Google keeps in-memory caching for projects with an approved zero data retention exception.",
+      "source": "https://aistudio.google.com/docs/changelog#12-04-2026",
+      "guidance": {
+        "appliesTo": "Freeform workflows that use Gemini 4 through the Gemini API and send prompts or reference content eligible for implicit caching.",
+        "action": "If your site has data retention requirements, review Google’s implicit caching and zero data retention documentation for the Gemini project Freeform uses. This change does not require new Freeform settings."
+      }
+    },
     {
       "id": "hubspot-pipelines-v1-2026-12",
       "date": "2026-12-04",
@@ -27,6 +40,20 @@
       "guidance": {
         "appliesTo": "Freeform forms that map a field to one of the retired HubSpot CRM properties in the provider announcement.",
         "action": "Check your HubSpot field mappings in the Freeform form builder. Replace any retired property with a supported one, then test a submission before March 30, 2027. If your forms use none of the listed properties, no change is needed."
+      }
+    },
+    {
+      "id": "gemini-4-argon-routing-2026-12",
+      "date": "2026-12-01",
+      "effectiveDate": "2026-12-15",
+      "provider": "Gemini",
+      "title": "Google will route Gemini 4 Argon requests to Gemini 4 Carbon",
+      "impact": "conditional",
+      "summary": "On December 15, Google starts routing Gemini 4 Argon API requests to Gemini 4 Carbon. Existing requests can continue at the same per-token rates. Carbon can use more thinking tokens on complex tasks, which may increase latency and total cost.",
+      "source": "https://aistudio.google.com/docs/changelog#12-01-2026",
+      "guidance": {
+        "appliesTo": "Freeform Gemini connections or workflows that select gemini-4-argon.",
+        "action": "Select Gemini 4 Carbon explicitly if it is available to your account, or leave the current selection and let Google route it. Test representative submissions and check response times and token usage."
       }
     },
     {
@@ -214,55 +241,36 @@
       "source": "https://developers.hubspot.com/changelog/legacy-apis-and-legacy-apps-whats-going-unsupported-and-when",
       "guidance": {
         "appliesTo": "Freeform sites using the legacy HubSpot connection. HubSpot (Service Key) uses date-based APIs.",
-        "action": "If your forms still use the legacy Freeform connection, upgrade to Freeform 5.19.1 or later, authorize HubSpot (Service Key), and copy and test each form’s mappings before switching. If your forms use CRM associations, switch before the earlier March 30, 2027 deadline. Review any other HubSpot apps separately.",
-        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#hubspot-service-key",
+        "action": "Upgrade to Freeform 5.19.1 or later and switch affected forms to HubSpot (Service Key) before September 2027. If your forms use CRM associations, switch before March 30, 2027.",
+        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#switch-to-hubspot-service-key",
         "solution": {
           "status": "available",
           "label": "Migration available in Freeform 5.19.1+",
           "response": "We released HubSpot (Service Key) in Freeform 5.19.1. It uses HubSpot’s date-based APIs, so forms already using it are covered by this change to the legacy APIs."
-        }
+        },
+        "setupGuideLabel": "HubSpot (Service Key) migration guide"
       }
     },
     {
       "id": "pipedrive-v1-endpoints-out-of-support-2026-08",
-      "date": "2026-08-01",
+      "date": "2026-07-29",
       "provider": "Pipedrive",
       "title": "Pipedrive ended support for selected v1 endpoints",
       "impact": "affected",
-      "summary": "Pipedrive no longer supports certain v1 endpoints used by Freeform’s Pipedrive v1 integration, including creating people, organizations, and deals. Those endpoints may still respond, but Pipedrive no longer guarantees their availability.",
+      "summary": "Pipedrive ended support for selected v1 endpoints used by Freeform’s original connection to create people, organizations, and deals and search for duplicates. Freeform 5.19.4 adds Pipedrive v2. Switch affected forms after testing their mappings on the new connection.",
       "source": "https://developers.pipedrive.com/changelog/post/deprecated-apiv1-endpoints-become-out-of-support",
       "guidance": {
         "appliesTo": "Freeform forms that use Pipedrive v1 for people, organizations, deals, or duplicate searches.",
-        "action": "Record your current setup now. Once a Freeform release includes Pipedrive v2, use the remaining steps to test and switch each form.",
-        "steps": [
-          {
-            "title": "Record your current setup.",
-            "body": "List the forms using v1. For each one, note its enabled record types, field mappings, and deal stage. Note the connection’s User ID and duplicate detection setting, too."
-          },
-          {
-            "title": "Authorize a separate v2 connection.",
-            "body": "Go to Freeform → Integrations and set up Pipedrive v2. Use its OAuth 2.0 Return URI when configuring the Pipedrive app. Save and authorize the connection, then check that it points to the intended Pipedrive account."
-          },
-          {
-            "title": "Rebuild the mappings on a test form.",
-            "body": "Use a staging copy or a test form with only v2 enabled. Map the same record types and verify required fields, custom fields, owner, and deal stage. Turn on duplicate detection if you use it on the live connection."
-          },
-          {
-            "title": "Verify the records in Pipedrive.",
-            "body": "Submit test data and confirm that the records, field values, and links between people, organizations, and deals are correct. If duplicate detection is enabled, submit the same person email again and confirm it updates the existing record. Check Freeform’s Activity Log for integration errors."
-          },
-          {
-            "title": "Switch production one form at a time.",
-            "body": "Enable and map v2, then disable v1 in the same form save to avoid both connections processing a submission. Submit a controlled test and verify the result in Pipedrive before switching the next form."
-          }
-        ],
-        "setupGuide": "/craft/freeform/v5/integrations/pipedrive/#setup-instructions",
+        "action": "Upgrade to Freeform 5.19.4 or later and test a separate Pipedrive v2 connection before switching your live forms. When you switch each form, enable v2 and disable v1 in the same save.",
+        "setupGuide": "/craft/freeform/v5/integrations/pipedrive/#switch-from-pipedrive-v1-to-v2",
         "solution": {
-          "status": "in-development",
-          "label": "Solution in development",
-          "response": "We’re building a separate Pipedrive v2 connection in Freeform to move the affected operations to supported API endpoints."
-        }
-      }
+          "status": "available",
+          "label": "Migration available in Freeform 5.19.4+",
+          "response": "Freeform 5.19.4 adds a separate Pipedrive v2 connection for the affected operations. Existing v1 connections keep their credentials and mappings until you switch each form."
+        },
+        "setupGuideLabel": "Pipedrive v2 migration guide"
+      },
+      "effectiveDate": "2026-08-01"
     },
     {
       "id": "openai-gpt5-o3-retirement-2026-06",
@@ -289,27 +297,14 @@
       "source": "https://developers.hubspot.com/changelog/deprecating-support-for-hubspot-v4-apis",
       "guidance": {
         "appliesTo": "Freeform sites that use the legacy HubSpot integration to associate contacts, companies, or deals.",
-        "action": "If any forms still use the legacy connection, switch them before March 30, 2027.",
-        "steps": [
-          {
-            "title": "Upgrade and authorize the new connection.",
-            "body": "Use Freeform 5.19.1 or later. In Freeform → Integrations → CRM, add HubSpot (Service Key) as a separate connection. Grant its key access to the HubSpot objects you map, then save and authorize."
-          },
-          {
-            "title": "Copy your mappings and test the associations.",
-            "body": "On a staging copy or test form, map the same fields to the new connection. Submit test data and verify that Freeform creates or updates the expected contacts, companies, and deals and links them correctly in HubSpot."
-          },
-          {
-            "title": "Switch each live form.",
-            "body": "Enable and map HubSpot (Service Key) and disable the legacy connection in the same form save. Verify a test submission in HubSpot before switching the next form."
-          }
-        ],
-        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#hubspot-service-key",
+        "action": "Upgrade to Freeform 5.19.1 or later, then test and switch affected forms to HubSpot (Service Key) before March 30, 2027.",
+        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#switch-to-hubspot-service-key",
         "solution": {
           "status": "available",
           "label": "Migration available in Freeform 5.19.1+",
           "response": "We released HubSpot (Service Key) in Freeform 5.19.1. It uses HubSpot’s date-based API to link CRM records, so forms already using it are covered by this change."
-        }
+        },
+        "setupGuideLabel": "HubSpot (Service Key) migration guide"
       }
     },
     {

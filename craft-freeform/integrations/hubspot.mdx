@@ -16,7 +16,7 @@ Please note this is a complete integration between Freeform and HubSpot and shou
 
 ## HubSpot (Service Key)<Badge type="feature" text="New in 5.19.1+" /> {#hubspot-service-key}
 
-Use **HubSpot (Service Key)** from the CRM provider list for new connections. If you're switching an existing form, copy its mappings to the new connection and test it before disabling the original.
+Use **HubSpot (Service Key)** from the CRM provider list for new connections. If you already use the original HubSpot connection, follow the [migration steps](#switch-to-hubspot-service-key).
 
 <VerticalStepWrapper>
 <StepMarkdown stepTitle="Create and authorize a service key">
@@ -43,6 +43,28 @@ Enable the new connection in the form builder's **Integrations** tab and choose 
 - **Deals** are created per submission by default. Map **Deal Name** and **Deal Stage**. If you use multiple pipelines, also map **Pipeline**. Use HubSpot’s internal pipeline and stage IDs. To update the same deal each time, enter its record ID in **Existing Deal Record ID**.
 
 Save the form, send a test submission, and check the mapped records and associations in HubSpot. Freeform creates default associations between the records it creates or updates for that submission.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Switch to HubSpot (Service Key) {#switch-to-hubspot-service-key}
+
+Follow these steps in **Freeform 5.19.1 or later**. Leave the original HubSpot connection active on each live form until the replacement is ready.
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Authorize a separate Service Key connection">
+
+Follow the [Service Key setup](#hubspot-service-key) to create and authorize a separate **HubSpot (Service Key)** connection. Grant the scopes for the HubSpot objects mapped on your forms.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Copy the mappings and test the associations">
+
+On a test copy of each form, enable only the new connection and recreate the original field mappings. Submit test data and verify the expected contacts, companies, and deals in HubSpot. If the form links records, check those associations as well.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Switch each live form">
+
+Apply the verified mappings to the live form. Enable **HubSpot (Service Key)** and disable the original connection in the same save so only one connection sends the submission. Verify a test submission in HubSpot before switching the next form.
 
 </StepMarkdown>
 </VerticalStepWrapper>

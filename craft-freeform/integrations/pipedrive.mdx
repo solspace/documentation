@@ -1,162 +1,103 @@
 ---
 title: 'Pipedrive'
-description: Pipedrive integration for Freeform 5.x in Craft CMS.
+description: Connect Freeform to Pipedrive, map form submissions, and switch existing forms from Pipedrive v1 to v2.
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
-import { Badge, PrimaryButtonWithLink } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
-# Pipedrive<Badge type="pro" text="Pro" /><Badge type="feature" text="Revised in 5.0+" />
+# Pipedrive<Badge type="pro" text="Pro" /><Badge type="feature" text="v2 in 5.19.4+" />
 
-This guide assumes you have a [Pipedrive](http://pipedrive.com) account already.
+Use **Pipedrive v2** to send Freeform submissions to [Pipedrive](https://www.pipedrive.com/). Freeform can create people, organizations, deals, and leads, and attach notes to deals or leads. If your forms already use Pipedrive, follow the [migration steps](#switch-from-pipedrive-v1-to-v2).
 
-## Compatibility
-
-Uses OAuth flow on `v1` of the REST API.
-
-### Endpoints
-
-Maps data to the following endpoints:
-
-<div class="horizontal-list">
-  - **Leads**
-  - **Deals**
-  - **Persons**
-  - **Organizations**
-  - **Notes**
-</div>
-
-<br />
-Does your project require something else? &nbsp; <PrimaryButtonWithLink href="/support/" text="Contact Us" />
-
-### Fields
-
-Maps data to the following field types:
-
-<div class="horizontal-list">
-  - **Standard**
-  - **Custom**
-</div>
-
-## Duplicate Check & Update
-
-- Duplicate detection on **Persons** email address (and updating contact info if matches).
+:::warning
+Pipedrive ended support for selected API v1 endpoints on August 1, 2026. Freeform’s original connection uses some of those endpoints to create records and search for duplicates. Use **Pipedrive v2**, available in **Freeform 5.19.4 and later**, for new connections and migrate existing forms. [Pipedrive’s support notice](https://developers.pipedrive.com/changelog/post/deprecated-apiv1-endpoints-become-out-of-support)
+:::
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
-  <StepMarkdown>
-    ### Prepare your site's end for Integration
+<StepMarkdown stepTitle="Copy the callback URL in Craft">
 
-    - Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-    - Find _Pipedrive_ in the list of **service providers**.
-    - Copy the URL in the **OAuth 2.0 Return URI** field to your clipboard.
-    - Leave this page open.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Create & get API Key from Pipedrive
+Go to **Freeform → Integrations → CRM**, select **Pipedrive v2**, and copy the **OAuth 2.0 Return URI**. Use the URL from the Craft environment you want to connect.
 
-    - Open a new tab and visit the [Pipedrive Developer Hub](https://developers.pipedrive.com/) site.
-      - If you don't already have a developer account, create one here. Otherwise, login.
-    - Click on the **Create an App** button at the top right and choose _Create Private App_.
-    - In the _Basic Info_ page, enter a unique app name and paste the Freeform OAuth URL in the **Callback URL** field.
-    - In the _OAuth & Access Scopes_ page, enable the following:
-      - **Deals**
-        - **Full Access**
-      - **Contacts**
-        - **Full Access**
-      - **Leads**
-        - **Full Access**
-      - **Search for all data**
-      - The **Installation URL** field can be left blank.
-    - Copy the value in the **Client ID** setting.
-    - Copy the value in the **Client Secret** setting.
-    - Save the new app.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Install the App on Production Pipedrive Account
+</StepMarkdown>
+<StepMarkdown stepTitle="Create a private app in Pipedrive">
 
-    :::info
-    If you wish to work with your app in Sandbox/Dev mode, you can skip this step for now.
-    :::
+Open **Developer Hub** from your [Pipedrive developer sandbox](https://developers.pipedrive.com/). Choose **Create an app → Create private app**, give it a name, and paste the Freeform return URI into **Callback URL**. Use the exact URL, including its scheme, host, and path.
 
-    - Inside of the [Pipedrive Developer Hub](https://developers.pipedrive.com/) site, click on your newly created app and click the **Change to Live** button at the top right corner.
-      :::warning
-      In order for this to work, the site (and its callback URL) you are connecting the integration to will need to be publicly accessible.
-      :::
-    - Visit your [regular Pipedrive account](https://pipedrive.com).
-    - In the **Marketplace** area, install your new app.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Prepare the Connection
+In **OAuth & access scopes**, configure the app as follows. [Pipedrive’s scope reference](https://pipedrive.readme.io/docs/marketplace-scopes-and-permissions-explanations)
 
-    - Flip back to the Freeform CP browser tab.
-    - Enter Pipedrive credentials in the next 2 fields:
-      - Paste the Pipedrive **Client ID** value into the **Client ID** field in Freeform.
-      - Paste the Pipedrive **Client Secret** value into the **Client Secret** field in Freeform.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Additional Configuration
-    Additional configuration instructions (if applicable) are provided below:
+| Scope | Access |
+| --- | --- |
+| Deals | Full access |
+| Contacts | Full access |
+| Leads | Full access |
+| Search for all data | Read-only, required if you enable **Detect Duplicates** |
 
-    <Tabs>
-      <TabItem value="additional-config-leads" label="Leads" default>
-        If you plan to use the _Leads_ endpoint, the following settings are available:
+Leave **Installation URL** blank. Save your app and copy its **Client ID** and **Client Secret**.
 
-        - **User ID** (optional)
-          - Specify which user ID the leads go into.
+**Sandbox.** A draft private app can be authorized from the sandbox company where it was created.
 
-        :::info
-        Pipedrive doesn't provide a clear visual way to view IDs in the UI, so you'll need to retrieve them from URLs. For example, you can right-click a user's name and copy the link to find the ID within the URL.
-        :::
-      </TabItem>
-      <TabItem value="additional-config-deals" label="Deals">
-        If you plan to use the _Deals_ endpoint, the following settings are available:
+**Production.** Use a separate private app with your production Craft callback URL. Select **Change to live** before authorizing it with the production Pipedrive company. Pipedrive validates the callback URL, so the production URL must be reachable. [Pipedrive’s private app guide](https://pipedrive.readme.io/docs/marketplace-registering-a-private-app)
 
-        - **User ID** (optional)
-          - Specify which user ID the leads go into.
-        - **Stage ID** (optional)
-          - Specify which stage ID the leads go into.
+</StepMarkdown>
+<StepMarkdown stepTitle="Save and authorize in Freeform">
 
-        :::info
-        Pipedrive doesn't provide a clear visual way to see IDs in the UI, so you'll need to retrieve them from URLs. For example, to find a Stage ID, go to **Settings** → **Pipelines**, then right-click a stage name and copy the link. You'll see a URL like:
-        
-        `https://yourcompany.pipedrive.com/stages/edit/3.json`
+Enter the app’s **Client ID** and **Client Secret** in the Pipedrive v2 settings. Optionally set **User ID** to assign records to a specific Pipedrive user, or turn on **Detect Duplicates** to match people by email and organizations by name.
 
-        In this example, `3` is the Stage ID. Since stage IDs are unique, Pipedrive will automatically determine the correct pipeline when you use it.
-        :::
-      </TabItem>
-    </Tabs>
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Finish the Integration
+Save, click **Authorize**, choose the intended Pipedrive company, and approve the app. Confirm the connection shows **Authorized** when you return to Craft.
 
-    - Click the **Save** button.
-    - After the integration is saved, you will see an **Authorize** button appear.
-    - Click the **Authorize** button.
-      - A popup will load the Pipedrive OAuth page to allow permissions.
-        - If not currently logged in, fill in your credentials.
-        - Click **Allow & Install** when asked for permissions.
-      - The popup will then close and you're be back at the **Integration** page.
-    - If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Configure the Form
+</StepMarkdown>
+<StepMarkdown stepTitle="Map your form and verify a submission">
 
-    To use this integration on your form(s), you'll need to configure each form individually.
+In the form builder, open **Integrations** and enable your **Pipedrive v2** connection. Select which record types to create and map the relevant standard and custom fields.
 
-    - Visit the form inside the form builder.
-    - Click on the **Integrations** tab.
-    - Click on **Pipedrive** in the list of available integrations.
-    - On the right side of the page:
-      - Enable the integration.
-      - Select the API endpoints you wish to map to.
-      - Map Freeform fields to the Pipedrive fields as needed.
-  </StepMarkdown>
+| Record | What to check |
+| --- | --- |
+| Person | Map a name and email. **Detect Duplicates** uses the mapped email to find an existing person. |
+| Organization | Map the organization name. Duplicate detection reuses an organization with an exact name match. |
+| Deal | Map the deal title. Set **Stage ID** to route the deal to a specific stage. Map **Note** if you want to attach a note. |
+| Lead | Map the lead title and include a person or organization for Freeform to link. Map **Note** if needed. |
+
+Save the form and send a test submission. In Pipedrive, check the created or updated records, field values, and associations. If you set **User ID** or **Stage ID**, confirm the owner and stage as well.
+
+:::tip
+If your Pipedrive plan does not expose required-field metadata, Freeform can still show the fields for mapping. Check the required fields in Pipedrive and include them in your test.
+:::
+
+</StepMarkdown>
 </VerticalStepWrapper>
 
-:::warning
-Please note that if you set this up initially on a development environment, you will need to update your callback URL and reauthorize the connection on your production environment. However, your settings and field mappings will remain intact.
-:::
+## Switch from Pipedrive v1 to v2
+
+Existing v1 connections keep their credentials and form mappings after the upgrade. Switch one form at a time.
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Record the current setup">
+
+List the forms using v1. Note each form’s enabled record types, mappings, custom field options, deal stage, and integration rules. Check **User ID** and **Detect Duplicates** in the connection settings.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Authorize a separate v2 connection">
+
+Follow the [setup instructions](#setup-instructions) with the callback URL from **Pipedrive v2** and the Pipedrive company you intend to use.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Recreate and test the mappings">
+
+Enable only v2 on a test copy of the form. Submit representative test data and check the records and links in Pipedrive. If you use duplicate detection, submit the same person email again and confirm Freeform updates the existing person. A repeat submission can still create a new deal or lead.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Switch the live form">
+
+Apply the verified mappings and save with v2 enabled and v1 disabled. Submit a controlled test and verify the results in Pipedrive before switching the next form.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Compatibility
+
+**Pipedrive v2** uses OAuth 2.0. It uses API v2 for people, organizations, deals, their field definitions, and duplicate searches. Pipedrive still serves lead creation, lead field definitions, notes, and Freeform’s connection check through API v1.
+
+You can review the original connection under **Pipedrive v1** in Craft. Its **Show Instructions** panel includes the original setup details.
