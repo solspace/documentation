@@ -137,7 +137,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              Have you checked the Freeform <a href="../../configuration/settings/#error-log">Error Log</a> page (<i>Freeform</i> → <i>Settings</i> → <i>Error Log</i>)? The Freeform error log is physically located in the same place as the Craft logs (<code>/storage/logs/freeform.log</code>). If there are no logged errors, the Error Log page will not show any errors, and you will likely not see the Freeform error log file.
+              Check <a href="../guide/troubleshooting-form-issues/#start-with-activity-log">Activity Log</a> for validation, spam, or system events around the submission. If your site uses Classic Logging, check the <a href="../../configuration/settings/logs/#error-log">Error Log</a> under <b>Freeform → Settings → Logging</b>.
             </span>
           ),
         },
@@ -377,7 +377,7 @@ Check out this documentation resource to troubleshoot common problems or find an
   How come email notifications are not sending out when a form is submitted?
 
   <AnswerCard>
-    The most common issue users run into is email notifications not sending out properly. Most commonly, this is due to a syntax error in their notification template, or an email server configuration issue. Here's a checklist to go through and see if any of them might be at play:
+    Start with [Activity Log](./guide/troubleshooting-form-issues.mdx#start-with-activity-log) to see whether Freeform processed the submission and handed the notification to the mailer. Follow the [missing emails walkthrough](./guide/troubleshooting-form-issues.mdx#missing-emails) to check notification rules, the queue, and mail delivery.
     <AnswerChecklist
       items={[
         {
@@ -396,7 +396,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              Have you checked the Freeform <a href="../../configuration/settings#error-log">Error Log</a> page (<i>Freeform</i> → <i>Settings</i> → <i>Error Log</i>)? The Freeform error log is physically located in the same place as the Craft logs (<code>/storage/logs/freeform.log</code>). If there are no logged errors, the Error Log page will not show any errors, and you will likely not see the Freeform error log file.
+              If your site uses Classic Logging, check the <a href="../../configuration/settings/logs/#email-log">Email Log</a> for notification errors.
             </span>
           ),
         },
@@ -455,7 +455,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              If using HTML files for your email notification templates, <a href="../../configuration/settings/#email-templates">verify that your Directory Path setting is correct</a>. This can be a common issue if you're switching between dev/staging/production environments.
+              If using HTML files for your email notification templates, <a href="../../configuration/settings/template-manager/#email-templates">verify that your Directory Path setting is correct</a>. This can be a common issue if you're switching between dev/staging/production environments.
             </span>
           ),
         },
@@ -543,12 +543,12 @@ Check out this documentation resource to troubleshoot common problems or find an
   My submission data is not being sent to the API integration I have selected and mapped out.
 
   <AnswerCard>
-    The most common reason why data doesn't get sent to an API integration is because of a field mapping error, whether it's a required field on the API integration side that isn't being fulfilled on the Freeform submission, or the data formatting not matching expectations, etc. Try going through the following checklist:
+    Start with [Activity Log](./guide/troubleshooting-form-issues.mdx#start-with-activity-log) to see whether Freeform attempted delivery. Follow the [missing integration deliveries walkthrough](./guide/troubleshooting-form-issues.mdx#missing-integration-deliveries) to check the connection, rules, queue, and field mappings.
 
     <AnswerChecklist items={[  {
       text: (
         <span>
-          Have you checked the Freeform <a href="../../configuration/settings/#error-log">Error Log</a> page (<i>Freeform</i> → <i>Settings</i> → <i>Error Log</i>)? The Freeform error log is physically located in the same place as the Craft logs (<code>/storage/logs/freeform.log</code>). If there are no logged errors, the Error Log page will not show any errors, and you will likely not see the Freeform error log file.
+          If your site uses Classic Logging, check the <a href="../../configuration/settings/logs/#integrations-log">Integrations Log</a> for delivery errors.
         </span>
       )
     },
@@ -664,12 +664,12 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 <details>
-  <summary>Error when deleting submissions</summary>
+  <summary>Error when deleting submissions migrated from Craft 2</summary>
 
   I am getting an error like `Class 'Freeform_Submission' not found` while trying to delete submissions in the control panel.
 
   <AnswerCard>
-    This is very likely due to a migration from Freeform for _Craft 2_ missing this part on old submissions. This will need to be resolved manually by updating all instances of `Freeform_Submission` (Craft 2 style) in the **type** column of your Craft **elements** database to `Solspace\Freeform\Elements\Submission` (Craft 3+ style). Be sure to back up your database first.
+    This legacy migration issue occurs when old submissions still reference the Craft 2 `Freeform_Submission` element type. Back up the database and contact [Solspace Support](/support/) for help repairing the affected records.
   </AnswerCard>
 </details>
 <details>

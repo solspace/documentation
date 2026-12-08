@@ -3,55 +3,121 @@ sidebar_position: 1
 description: Display or use submission data on the success page after form submission in Freeform 5.x for Craft CMS.
 ---
 
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
+
 # Show Submission Data on Success Page
 
-You cannot display POST data on the success return page because that data is cleared upon submission, which is done because for security reasons and preventing forms from being submitted more than once, etc. You can however, consider another approach.
+For most forms, show a generic confirmation on the success page, such as “Thanks, we’ve received your message.” Set the form’s **Return URL** to a regular confirmation page, or use the form’s built-in success message if you want visitors to stay on the same page. See [Success Return on Forms](./success-return-on-forms.mdx).
+
+<CompactJumpCards
+  label="Success page examples"
+  themeIcons
+  items={[
+    { label: 'Generic confirmation', to: '#show-a-public-confirmation', icon: '/icons/cards/valid-check.svg', highlighted: true },
+    { label: 'Guest token example', to: '#show-a-non-sensitive-detail-to-a-guest', icon: '/icons/cards/keys.svg' },
+    { label: 'Signed-in example', to: '#show-answers-to-the-signed-in-submitter', icon: '/icons/cards/user-check.svg' },
+  ]}
+/>
 
 ## Instructions
 
-Freeform allows you to [display submissions on the front end](../../templates/objects/submission.mdx). It also allows you to set the return URL to include the future submission ID. You can set this either in the **Return URL** field for the form in the form builder, or at template level like:
+### Show a public confirmation
 
-```twig showLineNumbers
-returnUrl: "{{ siteUrl }}your-page/success/{{ submission.id }}"
+In the form builder, choose **Redirect to another URL** as the success behavior. Configure the **Return URL** there, or set it when you render the form in Twig.
+
+```twig
+{{ freeform.form('contact', {
+  returnUrl: siteUrl('contact/success'),
+}).render() }}
 ```
+
+Create `templates/contact/success.twig` or route the URL to your confirmation template.
+
+```twig
+<h1>Thanks for contacting us</h1>
+<p>We’ve received your message and will get back to you soon.</p>
+```
+
+### Show a non-sensitive detail to a guest
+
+For a form that accepts guest submissions, you can include `{{ submission.token }}` in the return URL and use it to retrieve a saved submission. Enable [Store Submitted Data](../../forms/builder/settings.mdx#data-storage) and select **Redirect to another URL** as the success behavior. This example uses a `workshop` form with a Radios field called `sessionTime` and two option values, `morning` and `afternoon`.
+
+```twig title="templates/workshop/index.twig"
+{{ freeform.form('workshop', {
+  returnUrl: siteUrl('workshop/success') ~ '?submission={{ submission.token }}',
+}).render() }}
+```
+
+Freeform fills in the token when it builds the redirect. On the success page, check the token format and look up the submission by both token and form handle. Display a predefined label for the saved choice. If there’s no matching saved submission or the choice is missing, show only the thank-you message.
+
+```twig title="templates/workshop/success.twig"
+{% header 'Cache-Control: private, no-store' %}
+{% header 'Referrer-Policy: no-referrer' %}
+
+{% set token = craft.app.request.getQueryParam('submission', '') %}
+{% set sessionLabel = null %}
+
+{% if token is not iterable and token matches '/^[A-Za-z0-9]{100}$/D' %}
+  {% set submission = freeform.submissions({
+    form: 'workshop',
+    token: token,
+  }).one() %}
+
+  {% if submission %}
+    {% set sessionLabels = { morning: 'Morning', afternoon: 'Afternoon' } %}
+    {% set sessionLabel = sessionLabels[submission.sessionTime.value] ?? null %}
+  {% endif %}
+{% endif %}
+
+<h1>Thanks for signing up</h1>
+<p>We’ve received your workshop registration.</p>
+
+{% if sessionLabel %}
+  <p>Your session preference: {{ sessionLabel }}</p>
+{% endif %}
+```
+
+Anyone with the URL can see the session preference. Keep guest confirmations limited to details that are safe to share, and exclude the page from shared caches.
+
+### Show answers to the signed-in submitter
+
+Enable [Store Submitted Data](../../forms/builder/settings.mdx#data-storage) and require sign-in on the form page. Freeform records the signed-in Craft user as the submission author when it creates the submission. Pass the saved submission’s ID to the confirmation page so it can find the exact record.
+
+```twig title="templates/contact/index.twig"
+{% requireLogin %}
+
+{{ freeform.form('contact', {
+  returnUrl: siteUrl('contact/success') ~ '?submission={{ submission.id }}',
+}).render() }}
+```
+
+Freeform fills in `{{ submission.id }}` when it builds the redirect. On the confirmation page, filter by the submitted ID, the form handle, and the current user’s ID. Show the generic message to everyone and display the `message` field only when the query finds a submission belonging to the signed-in visitor.
+
+```twig title="templates/contact/success.twig"
+{% header 'Cache-Control: private, no-store' %}
+
+{% set submission = null %}
+{% set submissionId = craft.app.request.getQueryParam('submission', '') %}
+
+{% if currentUser and submissionId is not iterable and submissionId matches '/^[1-9][0-9]*$/' %}
+  {% set submission = freeform.submissions({
+    id: submissionId,
+    form: 'contact',
+    userId: currentUser.id,
+  }).one() %}
+{% endif %}
+
+<h1>Thanks for contacting us</h1>
+<p>We’ve received your message and will get back to you soon.</p>
+
+{% if submission %}
+  <h2>Your message</h2>
+  <p>{{ submission.message.value|e }}</p>
+{% endif %}
+```
+
+Replace `contact` and `message` with your form and field handles. See the [Submissions query](../../templates/queries/submissions.mdx) and [Submission object](../../templates/objects/submission.mdx) for more options.
 
 :::warning
-Using this approach can be a security risk as site visitors could try out other ID's in the URL and view submission data for those submissions. It's strongly recommended that you refrain from displaying any sensitive data, but instead use this for anonymous polls or something simple like:
+Keep names, email addresses, and private answers off guest confirmation pages. Check the signed-in visitor’s access on the server before displaying private details, even if the URL includes a token.
 :::
-
-```twig showLineNumbers
-Thanks {{ submission.firstName }}, we've received your message and will get back to you shortly!
-```
-
-However, if you do wish to include sensitive information, you can consider pairing the submission ID with the Freeform token in the URI. See the [token](../../templates/objects/submission.mdx#token) property in the Submission object and the [token](../../templates/queries/submissions.mdx#token) parameter in the [Submissions query](../../templates/queries/submissions.mdx) for more information. The resulting code would look like:
-
-```twig showLineNumbers
-returnUrl: "{{ siteUrl }}your-page/success/{{ submission.id }}/{{ submission.token }}"
-```
-
-Or even just:
-
-```twig showLineNumbers
-returnUrl: "{{ siteUrl }}your-page/success/{{ submission.token }}"
-```
-
-While the Success return page would contain the following:
-
-```twig {2-3} showLineNumbers
-{% set submission = freeform.submissions({
-    id: craft.app.request.getSegment(3),
-    token: craft.app.request.getSegment(4),
-    form: 'myFormHandle',
-}).one %}
-```
-
-Or with token only:
-
-```twig {2} showLineNumbers
-{% set submission = freeform.submissions({
-    token: craft.app.request.getSegment(3),
-    form: 'myFormHandle',
-}).one %}
-```
-
-You will also likely need to set up a new template route to handle the extra segment(s) in the URI.

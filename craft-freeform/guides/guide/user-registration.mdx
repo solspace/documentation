@@ -25,8 +25,7 @@ This feature requires the **Freeform Pro** and **Craft Pro** edition in order to
 
 - Go to the [Integrations](../../integrations/index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
 - Find _User_ in the list of **service providers**.
-- Configure the default setting (this can be overrided for each form inside the form builder):
-  - **Activate Users** - toggle whether the new user account should be active or not.
+- Set the default for **Activate Users**. You can override it for each form in the form builder.
 - Click the **Save** button.
 
 </StepMarkdown>
@@ -63,17 +62,16 @@ This feature requires the **Freeform Pro** and **Craft Pro** edition in order to
     :::warning
     All user groups (including ones with access to CP) will show here. Use extreme caution if allowing users to self-register for accounts that can access the Craft control panel!
     :::
-  - **Activate Users** - toggle whether the new user account should be active or not.
-  - **Send Activation Email** - whether to send an activation email to the user (if _Activate Users_ is toggled off).
-    - If you'd like new users created from Freeform submissions to not yet be activated (and receive the Craft User Activation email) when submitted, toggle on the **Activate Users** setting. If you'd like to manually approve registrations _**(please see warning below)**_ and suppress the email notification to users, toggle off the **Send Activation Email** setting.
+  - **Activate Users** makes new accounts active immediately.
+  - To let new users activate their own accounts by email, turn **Activate Users** off and **Send Activation Email** on. For manual approval, turn both switches off and review the warning below.
       :::danger
       When using a manual Admin approving approach, it's still possible for a **Pending** user to circumvent this process if a [Forgot Password](https://craftcms.com/knowledge-base/front-end-user-accounts#reset-password-forms) form is available to them, as Craft currently does not have a concept of Admin approval only, and allows users to verify their account either through an email notification or using a _Forgot Password_ form.
       :::
-    - If you wish to have users automatically logged in upon success, please be sure to use the `'autoLoginAfterAccountActivation' => true,` config item in your Craft config file, and toggle on the **Activate Users** setting.
+  - To log users in immediately after registration, enable **Activate Users** and set `autoLoginAfterAccountActivation` to `true` in Craft's general config.
 - In the **Attribute Mapping** table, map your Freeform fields to the core Craft User fields.
 - In the **Field Mapping** table, map your Freeform fields to your custom Craft User fields.
   :::info
-  There are some obvious limitations with field mapping, as Freeform does not have anything like a Matrix or Table field, etc. Most traditional fields that are similar to each other should be able to correctly map to each other however.
+  Map fields with compatible values, such as a Freeform Text field to a Craft Plain Text field. Test mappings for structured fields like Table or Repeater before publishing.
   :::
 
 <Photo img={require('@site/static/img/craft/freeform/v5/guides/user-registration-form-builder-integration.png')} alt="Integration configuration for User Registration form inside the form builder" />
@@ -85,7 +83,6 @@ Once that's all finished, you'll have something that looks like the screenshots 
 
 ## Important Notes
 
-- Freeform submissions can map to sections with auto-generated titles. Just make sure to set the fields you're using to map to Craft fields that populate the title field to be required on Freeform's end, otherwise the submission likely won't generate the Craft Entry if data for the title is missing.
 - Freeform attempts to route User-based errors to the mapped fields. In some cases you might see more than 1 error for a Freeform field because of this. The fields that are mapped to essential fields like **username**, **email** and **password** will mention that "Email cannot be blank", etc.
 - While multipage forms do appear to map correctly to **users**, you may see some slightly unusual behavior. For example, if you have your **Password** field placed in the second page, when submitting from the first page to the second page, the second page will highlight the field mapped to the **Password** field highlighted with an error. The whole process still works, but there's that visual issue.
 - If the submission is blocked or flagged as spam, there's currently no way to retroactively map submission data to Users. The best option for avoiding this would be using [Captchas](../../integrations/index.mdx#captchas--spam-protection).
