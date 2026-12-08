@@ -17,7 +17,7 @@ Open **Freeform → Settings → General Settings** to configure these options.
   items={[
     {
       title: 'Plugin Interface',
-      description: 'Plugin name, default view, form creation, and badge',
+      description: 'Plugin name and icon, default view, form creation, and badge',
       icon: Icons.ConfigPageIcon,
       fullCardLink: '#plugin-interface',
     },
@@ -32,6 +32,13 @@ Open **Freeform → Settings → General Settings** to configure these options.
       description: 'Queue priority and logging level',
       icon: Icons.QueueIcon,
       fullCardLink: '#processing--logging',
+    },
+    {
+      title: 'Headless Forms',
+      description: 'Enable the Headless API',
+      icon: Icons.HeadlessIcon,
+      titleBadge: 'New in 5.19.5+',
+      fullCardLink: '#headless-forms',
     },
     {
       title: 'MCP',
@@ -81,6 +88,12 @@ Replace the Freeform name shown in the control panel. Leave this empty to use th
 
 <SettingMeta configKey="pluginName" defaultValue={"Not set"} example={"pluginName: 'Forms'"} />
 
+### Control Panel Icon<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.5+" />
+
+Choose which icon represents Freeform in the Craft sidebar, dashboard widgets, and Freeform field types.
+
+<SettingMeta configKey="controlPanelIcon" defaultValue={"Not set (Freeform logo)"} example={"controlPanelIcon: 'clipboard-list'"} />
+
 ### Default view {#default-view}
 
 Choose whether clicking Freeform in the control panel navigation opens **Forms** (`forms`) or **Submissions** (`submissions`).
@@ -101,9 +114,9 @@ This setting applies to form generation. Spam protection and other AI features r
 
 <SettingMeta configKey="defaultAiIntegration" defaultValue={"Not set"} example={"defaultAiIntegration: 'your-integration-uid'"} />
 
-### Plugin Badge {#badge-type}
+### Plugin Badge<Badge type="feature" text="Improved in 5.19.5+" /> {#badge-type}
 
-Choose what contributes to Freeform's navigation badge: updates and logged errors, updates only, errors only, submissions, or spam submissions. You can also hide the badge.
+Choose what Freeform counts in its navigation badge. Options include **Updates & Errors**, **Update Notices**, **Logged Errors**, **Submissions**, **Spam Folder**, and **None**. **Integration Notices** counts each [integration](../../integrations/index.mdx#integration-status) that needs attention or has an upcoming change. **Errors & Integrations** combines that count with logged errors.
 
 <SettingMeta configKey="badgeType" defaultValue={"all"} />
 
@@ -131,11 +144,19 @@ Set the priority of Freeform background jobs. Lower numbers run first. Leave thi
 
 <SettingMeta configKey="queuePriority" defaultValue={"Not set"} example={"queuePriority: 20"} />
 
-### Logging Level<Badge type="feature" text="New in 5.9+" /> {#logging-level}
+### Logging Level<Badge type="feature" text="New in 5.9+, improved in 5.18+" /> {#logging-level}
 
-In 5.18+, open **Freeform → Settings → Logging** and choose **Classic Logging** to use **Errors** (`error`), **Info** (`info`), or **Debug** (`debug`). Activity Logging has its own recording modes and retention settings. See [Logging & Activity Log](./logs.mdx).
+Open **Freeform → Settings → Logging** and choose **Classic Logging** to use **Errors** (`error`), **Info** (`info`), or **Debug** (`debug`). Activity Logging has its own recording modes and retention settings. See [Logging & Activity Log](./logs.mdx).
 
 <SettingMeta configKey="loggingLevel" defaultValue={"error"} />
+
+## Headless Forms<Badge type="feature" text="New in 5.19.5+" /> {#headless-forms}
+
+### Enable Headless API {#enable-headless-api}
+
+Craft admins can turn on the Headless API here. To publish a form, also enable [Public Headless Access](../../forms/builder/settings.mdx#public-headless-access) for that form. Turning the global switch back on restores access to forms that were already enabled. When `headless.enabled` is set in `config/freeform.php`, the switch shows the configured value and is read-only.
+
+<SettingMeta configKey="headlessEnabled" defaultValue={"false"} example={"headlessEnabled: true"} />
 
 ## MCP<Badge type="feature" text="New in 5.19+" /> {#mcp}
 

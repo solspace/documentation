@@ -649,25 +649,26 @@ html {
 }
 
 .primary-btn > span {
-  @apply relative transition-all duration-500;
+  @apply relative inline-flex items-center transition-all duration-500;
   padding: 0 15px;
 }
-.primary-btn:hover > span {
+
+.primary-btn:is(:hover, :focus-visible) > span {
   padding: 0 25px 0 5px;
 }
 
-.primary-btn > span::after {
-  @apply transition-all duration-500 absolute opacity-0 -top-0.5 -right-2;
-  content: '';
-  margin-top: -2px;
-}
-.primary-btn:hover > span::after {
-  @apply opacity-100 right-0;
-  content: '→';
+.primary-btn__arrow {
+  @apply absolute opacity-0 transition-all duration-500;
+  top: 50%;
+  right: -0.5rem;
+  width: 1em;
+  height: 1em;
+  transform: translateY(-50%);
+  pointer-events: none;
 }
 
-.primary-btn:hover > span.arrow-down::after {
-  content: '↓';
+.primary-btn:is(:hover, :focus-visible) .primary-btn__arrow {
+  @apply opacity-100 right-0;
 }
 
 .primary-btn.outline-btn {

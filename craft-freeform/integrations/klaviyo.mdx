@@ -8,91 +8,71 @@ import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Klaviyo<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.16+" />
 
-This guide assumes you have a [Klaviyo](https://www.klaviyo.com) account already.
+Connect Freeform to [Klaviyo](https://www.klaviyo.com) to create or update profiles and subscribe visitors to an email list.
 
 ## Compatibility
 
-Uses revision `2026-07-15` of the REST API.
+Freeform uses Klaviyo REST API revision `2026-07-15`.
 
 ## Supported Features
 
-- Subscribe email addresses to a selected Klaviyo list.
-- Create profiles or update existing profiles using the submitted email address.
-- Map profile fields, including names, phone numbers, company details, and location.
-- Map custom profile properties by name. Custom values are sent as text; multiple selected options are joined with commas.
-- Use an optional opt-in checkbox and Freeform integration rules.
+- Create or update profiles using the submitted email address.
+- Map standard profile fields and custom properties. Freeform sends custom values as text and joins multiple selections with commas.
+- Subscribe visitors to a selected email list. Control which submissions are sent with an optional opt-in field and Freeform integration rules.
 
 Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />
-
-## Behavior
-
-- **Profiles are created or updated first.** This does not change the profile's subscription status by itself.
-- **List opt-in settings still apply.** Double opt-in subscribers must confirm before they are subscribed.
-- **Previously unsubscribed profiles may be resubscribed.** Only enable subscriptions on forms where the user has provided consent. Use an opt-in checkbox when signup is optional.
-- **Blank or unmapped fields are ignored.** Existing Klaviyo values are left unchanged.
-- **Subscription requests are processed asynchronously.** If subscribing fails after the profile is updated, the profile changes remain in Klaviyo. Check Freeform's integration logs for details.
-- **Email subscriptions only.** SMS subscriptions, events, and ecommerce data are not supported.
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
 <StepMarkdown>
 
-### Create a Private API Key
+### Create a private API key
 
-- Create a private API key in your [Klaviyo API key settings](https://www.klaviyo.com/settings/account/api-keys) with these scopes:
-  - **List**: Full Access
-  - **Profiles**: Full Access
-  - **Subscriptions**: Full Access
+In [Klaviyo’s API key settings](https://www.klaviyo.com/settings/account/api-keys), create a private API key with these scopes.
+
+- **Lists** — Full Access (`lists:read` and `lists:write`)
+- **Profiles** — Full Access (for `profiles:write`)
+- **Subscriptions** — Full Access (for `subscriptions:write`)
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Connect Freeform to Klaviyo
+
+1. In **Freeform → Settings → Integrations**, add **Klaviyo** under **Email Marketing**.
+2. Enter the **Private API Key** or reference an environment variable that contains it.
+3. To map custom properties, enter their exact, case-sensitive names in **Custom Profile Properties**, one per line. For example, enter `Membership Level` as it appears in Klaviyo. Freeform can create the property when it sends a profile.
+4. Save, then click **Verify credentials**. This checks that the key can read lists. A test submission verifies write access.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Configure the form
+
+1. In the form builder, open **Integrations → Klaviyo** and enable the integration.
+2. Set the **Target Email Field** and choose a mailing list.
+3. For an optional signup, select an **Opt-in Field**. If the checkbox is unchecked or the selected field is missing from the submission, Freeform skips both the profile update and subscription. Without an opt-in field, eligible submissions request a subscription.
+4. Map the **Profile Fields** and **Custom Profile Properties** you want to send, then save the form.
 
 :::info
-A public API key (site ID) cannot be used for this integration.
+After changing custom property names in the integration settings, refresh the available fields in the form builder. Enter property names without a `properties.` prefix. For phone numbers, use E.164 format (such as `+12045550123`). For timezones, use an IANA name (such as `America/Winnipeg`).
 :::
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Configure the Integration
+### Test the signup
 
-- In Freeform, create a new **Klaviyo** email marketing integration.
-- Enter the key in **Private API Key**, or reference an environment variable containing the key.
-- If you want to map custom properties, enter their exact names in **Custom Profile Properties**, one per line. For example:
-  ```text
-  Favorite Color
-  Membership Level
-  Referral Source
-  ```
-  :::warning
-  Names are case-sensitive. These properties are account-wide and can be created when a profile is sent to Klaviyo. They do not need to exist on a profile beforehand.
-  :::
-- Click the **Save** button.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Authorize the Integration
-
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Form
-
-To use this integration on your form(s), you'll need to configure each form individually.
-
-- Open the form builder and select **Integrations → Klaviyo**.
-- Enable the integration, choose the **Target Email Field**, and select a mailing list.
-- If subscribing is optional, select the **Opt-in Field**. An unchecked or missing opt-in field skips both the profile update and subscription. Without an opt-in field, every submission that passes the integration rules is sent to Klaviyo.
-- Map **Profile Fields** and **Custom Profile Properties** as needed.
-- Save the form.
-
-:::info
-- After changing custom property names in the integration settings, refresh the fields in the form builder to update the available mappings. Use Klaviyo's exact property names; do not prefix custom names with `properties.`.
-- Phone numbers must use E.164 format, such as `+12045550123`. Timezones should use IANA identifiers, such as `America/Winnipeg`. Map these values only when they are available in the required format.
-:::
+Submit the form using a test list and an email address you control. Check the mapped values on the Klaviyo profile and verify the email subscription. For a double opt-in list, complete the confirmation email first. If you configured an optional checkbox, submit with the box unchecked and confirm that Klaviyo receives neither update.
 
 </StepMarkdown>
 </VerticalStepWrapper>
+
+## Behavior
+
+Freeform creates or updates the profile first and leaves blank or unmapped values alone. It then requests an email subscription. Klaviyo processes that request asynchronously and applies the list’s opt-in settings. If Klaviyo rejects the subscription request after the profile is saved, check Freeform’s integration logs. The profile changes stay in Klaviyo.
+
+:::warning
+A subscription request can resubscribe contacts who previously unsubscribed or were suppressed. Only send submissions where visitors have agreed to receive marketing email. [Klaviyo’s subscription API reference](https://developers.klaviyo.com/en/v2026-07-15/reference/bulk_subscribe_profiles)
+:::

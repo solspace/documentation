@@ -1,73 +1,64 @@
 ---
 title: 'Click'
-description: Click integration for Freeform 5.x in Craft CMS.
+description: Send Freeform 5.x submissions to ClickDimensions Form Capture for Microsoft Dynamics.
 ---
 
-import { Photo, Badge } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Click<Badge type="pro" text="Pro" />
 
-Freeform's [POST Forwarding](../integrations/post-forwarding.mdx) feature allows you to integrate your forms with [Click](https://clickdimensions.com/) for Microsoft Dynamics.
-
-This guide assumes you are familiar with [Click](https://clickdimensions.com/). We cannot provide any assistance with setting this up, aside from the basics.
+Use Freeform’s [POST Forwarding](./post-forwarding.mdx) to send submissions to **Click (ClickDimensions)** for Microsoft Dynamics. Click’s Form Capture receives the submission and syncs it to Dynamics.
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
-  <StepMarkdown>
-    ### Configure Post Forwarding integration
+<StepMarkdown>
 
-    - Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-    - Find _Post Forwarding_ in the list of **service providers**.
-    - If you'd like POST Forwarding to be enabled for all forms by default, toggle on the **Enabled by default** setting.
-    - Enter the default URL where the POST request should be sent to in the **URL** field. This can be overwritten per form inside the form builder.
-    - Provide a default keyword or phrase Freeform should check for in the output of the external POST URL to know if and when there's an error to log, e.g. `error` or `an error occurred`, etc.
-    - Save the page. This can be overwritten per form inside the form builder.
+### Set up Form Capture in Click
 
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/integrations/post-forwarding-setup.jpg')}
-      alt="Post Forwarding settings in Freeform"
-    />
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Enable per Form inside the Builder
-    To use this integration on your form(s), you'll need to configure each form individually. If you toggled on the **Enabled by default** setting in the Freeform Settings, it will automatically be ON for all forms. You can disable them for each form as necessary.
+Create a Form Capture record in Dynamics and copy its generated **Form Action** URL. Set up the Click field mappings using the exact Freeform field handles you want to send. For example, if the Click mapping expects `txtEmail`, use `txtEmail` as the Freeform field handle.
 
-    - Visit the form inside the form builder.
-    - Click on the **Integrations** tab.
-    - Click on **POST Forwarding** in the list of available integrations.
-    - On the right side of the page:
-        - Enable (or disable) the integration.
-        - Adjust any of the settings as needed.
-    - Save the form.
+- [Set up a Form Capture record](https://support.clickdimensions.com/hc/en-us/articles/360032879871-Setting-up-a-Form-Capture-record)
+- [Map Form Capture fields](https://support.clickdimensions.com/hc/en-us/articles/360032879911-Mapping-Form-Capture-fields)
 
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/integrations/post-forwarding-builder.jpg')}
-      alt="Post Forwarding settings in the form builder"
-    />
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Add & Adjust Fields
-    Include any additional fields as hidden fields inside Freeform, such as:
+</StepMarkdown>
+<StepMarkdown>
 
-    - A field with handle `cd_visitorkey` and the key as the value.
-    - A field with handle `form_friendly_id` and an applicable value, e.g. `ContactUs`.
+### Enable POST Forwarding for the form
 
-    :::info
-    Be sure to name/rename all Freeform field handles to match the _Click_ field names, e.g. `txtFirstName`, etc.
-    :::
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Add Click Scripts
-    In your template, add the _Click_ script, and then add this AFTER it:
+Open the form builder, go to **Integrations → POST Forwarding**, and enable it. Paste the Form Action URL into **URL** and save the form. If several forms share the same endpoint, you can set a default URL under **Freeform → Integrations → POST Forwarding** and override it on individual forms.
 
-    ```javascript
-    var match = document.cookie.match(new RegExp('(^| )cuvid=([^;]+)'));
-    if (match) {
-      var cuvid = match[2];
-      document.querySelector('input[name=cd_visitorkey]').value = cuvid;
-    }
-    ```
-  </StepMarkdown>
+Click uses the HTTP `Referer` header to validate the submitting site. Freeform sends this request from the server and does not set that header by default. Use the [Post Forwarding event](../developer/events/post-forwarding.mdx#modify-the-post-payload) to set it to your site’s URL on requests to the Click endpoint.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Pass the Click visitor key
+
+Add a Hidden field with the handle `cd_visitorkey` to the Freeform form. Install the Click tracking script on the page, then add the following snippet after it. The snippet copies the `cuvid` cookie into the hidden field when the form is submitted, if the cookie is available.
+
+```javascript
+document.addEventListener('submit', (event) => {
+  const field = event.target.querySelector('input[type="hidden"][name="cd_visitorkey"]');
+  if (!field) return;
+
+  const visitorCookie = document.cookie
+    .split('; ')
+    .find((cookie) => cookie.startsWith('cuvid='));
+
+  field.value = visitorCookie ? visitorCookie.slice('cuvid='.length) : '';
+}, true);
+```
+
+[Click’s Programmatic Form Capture guide](https://support.clickdimensions.com/hc/en-us/articles/115001157953-Programmatic-Form-Capture)
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Verify a test submission
+
+Submit the form and check that a **Posted Form** appears in Dynamics with the expected field values. If it’s missing, check the Freeform error log for POST Forwarding errors, then verify the Form Action URL and the `Referer` header. If the record appears with missing values, check the Click mappings against the Freeform field handles.
+
+</StepMarkdown>
 </VerticalStepWrapper>

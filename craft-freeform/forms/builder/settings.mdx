@@ -5,6 +5,7 @@ description: "Per-form settings reference for storage, processing, success behav
 ---
 
 import DocsVideo from '@site/src/components/docs/DocsVideo';
+import { SettingMeta } from '@site/src/components/docs';
 import { Badge, BadgeGroup, Photo } from '@site/src/components/utils';
 
 # Form Settings
@@ -49,6 +50,14 @@ Use `form.icon` for the configured Craft icon name and `form.iconSvg` to render 
 ```
 
 `form.iconSvg` returns safe SVG markup without needing `|raw`, or `null` when no icon can be resolved, including on Craft 4. SVGs are resolved only when requested and cached by icon name. Add your own dimensions and color styles to suit your layout. See the [Form object reference](../../templates/objects/form.mdx#iconsvg) for details.
+
+### Public Headless Access<Badge type="feature" text="New in 5.19.5+" /> {#public-headless-access}
+
+Allow visitors to load this form's manifest and send submissions through the public headless API. An admin must [enable the Headless API](../../configuration/settings/general.mdx#enable-headless-api), and the editor needs [Manage Headless Access](../../configuration/permissions.mdx#access-forms) to change and save the switch.
+
+To manage access in code, set `exposeManifest` and `allowSubmit` under `headless.forms.{handle}` in `config/freeform.php`. That form entry overrides the switch. See [Headless API configuration](../../headless/rest-api.mdx#enable-the-api).
+
+<SettingMeta keyLabel="Per-form key" configKey="general.allowHeadlessAccess" defaultValue="false" />
 
 ## Data Storage
 

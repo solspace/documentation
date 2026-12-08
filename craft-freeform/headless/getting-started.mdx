@@ -6,7 +6,7 @@ description: Install and enable Freeform's official headless React and Vue packa
 
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import { Badge, BadgeGroup } from '@site/src/components/utils';
+import { Badge, BadgeGroup, Photo } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Getting Started (Headless)<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup><Badge type="feature" text="Improved in 5.16+" />
@@ -21,7 +21,7 @@ Use a Freeform plugin build that includes the **headless REST API**
 </StepMarkdown>
 <StepMarkdown>
 
-Enable headless in Freeform config
+Enable the API and choose which forms to make public in the Craft control panel
 
 </StepMarkdown>
 <StepMarkdown>
@@ -46,7 +46,7 @@ Clone the [Freeform Headless React Demo](https://github.com/solspace/freeform-he
 
 | Piece | Version / notes |
 | --- | --- |
-| Craft CMS | 4.17+ or 5.9+ |
+| Craft CMS | For Freeform 5.19.5, use Craft 5.12 or later in the Craft 5 series. See [Craft compatibility](../setup/installing-updating.mdx#requirements) for older Freeform versions. |
 | Freeform plugin | 5.16+; 5.17+ for the new field features |
 | npm packages | Official `@solspace/freeform-*` packages, version 1.0.0 or newer ([npm org](https://www.npmjs.com/org/solspace)) |
 | React | 18 or 19 (for `@solspace/freeform-react`) |
@@ -56,47 +56,26 @@ Clone the [Freeform Headless React Demo](https://github.com/solspace/freeform-he
 ## Quick setup
 
 <VerticalStepWrapper>
-  <StepMarkdown stepTitle="Enable headless in Freeform (Craft project)">
-    Headless is **off by default**. Configure it in your **Craft CMS project** (the site where Freeform is installed) — not in your React / Vue / Next.js app repo.
+  <StepMarkdown stepTitle={<>Enable headless in the Craft control panel<Badge type="recommended" text="Recommended" /><Badge type="feature" text="New in 5.19.5+" /></>}>
+    Both switches default to off.
 
-    Edit or create:
+    1. As a Craft admin, go to **Freeform → Settings → General Settings → Headless Forms**, turn on **Enable Headless API**, and save.
 
-    ```text
-    your-craft-project/config/freeform.php
-    ```
+       <Photo
+         img={require('@site/static/img/craft/freeform/v5/headless/enable-headless-api.png')}
+         alt="Orbit Studio’s Freeform General Settings with Enable Headless API turned on under Headless Forms"
+       />
 
-    That file lives next to Craft's other config files (`general.php`, `routes.php`, etc.), for example:
+    2. Open the form in the builder and go to **Settings → General**. Turn on **Public Headless Access** and save. This makes the form's manifest and submission endpoint publicly accessible. Editors need [Manage Headless Access](../configuration/permissions.mdx#access-forms) and permission to manage the form.
 
-    ```text
-    ~/Sites/my-craft-site/config/freeform.php
-    ```
+       <Photo
+         img={require('@site/static/img/craft/freeform/v5/headless/public-headless-access.png')}
+         alt="Workshop Registration in the Orbit Studio form builder with Public Headless Access turned on under Settings → General"
+       />
 
-    Merge a `headless` section into that file (keep any existing Freeform settings):
+    3. If the browser calls Craft from a different origin, configure [CORS](./rest-api.mdx#cors-and-credentials) for that origin.
 
-    ```php title="config/freeform.php" showLineNumbers
-    <?php
-
-    return [
-        'headless' => [
-            // Master switch — endpoints return 404 when false
-            'enabled' => true,
-
-            // CORS origins for browser apps that call Craft directly
-            'allowedOrigins' => [
-                'http://localhost:3000',
-                'https://app.example.com',
-            ],
-
-            // Per-form exposure (keyed by form handle from the Freeform CP)
-            'forms' => [
-                'contact' => [
-                    'exposeManifest' => true,
-                    'allowSubmit' => true,
-                ],
-            ],
-        ],
-    ];
-    ```
+    Use the [config file setup](./rest-api.mdx#configure-access-in-code) on Freeform 5.16–5.19.4 or to manage access in code. On 5.19.5+, an explicit `headless.enabled` value or a matching `headless.forms` entry takes precedence over its control panel setting.
 
     :::info Same-origin proxy
     If your frontend proxies `/freeform/*` to Craft (recommended for Next.js and SPAs), CSRF cookies stay same-origin and you can keep `allowedOrigins` tight.
@@ -182,11 +161,21 @@ Clone the [Freeform Headless React Demo](https://github.com/solspace/freeform-he
       </TabItem>
     </Tabs>
 
-    - **`handle`** — Freeform form handle (must be enabled under `headless.forms`)
+    - **`handle`** — Freeform form handle with manifest and submission access enabled
     - **`baseUrl`** — Craft site origin, **or** `""` / same origin when you proxy `/freeform`
     - **`extensions`** — register captchas and advanced fields when the form needs them
   </StepMarkdown>
 </VerticalStepWrapper>
+
+## Troubleshooting
+
+In your browser’s **Network** tab, open the failing request and check its URL, status, and response.
+
+| Symptom | What to check first |
+| --- | --- |
+| The manifest returns `404` or `403` | For `404`, check the Craft site and form handle in `/freeform/api/forms/{handle}/manifest`, then confirm **Enable Headless API** is on and saved. For `403` with “Manifest access is not enabled,” check the form’s **Public Headless Access** toggle. If access is [managed in code](./rest-api.mdx#configure-access-in-code), check `headless.enabled` and the form’s `exposeManifest` setting. |
+| The browser reports a CORS error | For requests to a different origin, add the frontend’s exact origin, including its scheme and port if applicable, to the applicable [CORS allowlist](./rest-api.mdx#cors-and-credentials). Keep `credentials: "include"` so the browser sends cookies. If you use a same-origin proxy, check that it forwards `/freeform/*` to Craft and that the client uses the frontend’s origin. |
+| The form loads but won’t submit | Inspect the submit response. For a [CSRF error](./rest-api.mdx#csrf-token), confirm `/freeform/tokens` loads and the submit request sends the token and the corresponding cookie. If submit returns `403` with “Submit access is not enabled,” check Public Headless Access or `allowSubmit` if access is managed in code. If the response contains validation errors, check the indicated fields and any required CAPTCHA. |
 
 ## Choose your guide
 
@@ -223,8 +212,20 @@ Clone the [Freeform Headless React Demo](https://github.com/solspace/freeform-he
 
 ## Security checklist
 
-1. Keep headless **disabled** until you intentionally enable forms.
-2. Set explicit `headless.allowedOrigins` for cross-origin apps.
-3. Enable a **captcha** on public forms (do not rely on honeypot alone for API callers).
-4. Leave **`allowRawHtml` off** unless HTML / rich-text fields and checkbox WYSIWYG labels are trusted CMS content.
-5. Do not treat client-side conditional hiding as a server access-control boundary yet.
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Choose which forms to publish">
+    Leave **Enable Headless API** off until you’re ready to publish. Turn on **Public Headless Access** only for forms intended for public use.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Allow only known frontend origins">
+    Set explicit `headless.allowedOrigins` for cross-origin apps.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Enable CAPTCHA on public forms">
+    Use a CAPTCHA to protect public forms, including when visitors submit through the API. A honeypot alone provides limited protection for API submissions.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Keep raw HTML off by default">
+    Enable `allowRawHtml` only for trusted CMS content in HTML fields, Rich Text fields, and WYSIWYG checkbox labels.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Enforce access on the server">
+    Apply access rules server-side. Client-side conditional hiding controls field visibility in the browser.
+  </StepMarkdown>
+</VerticalStepWrapper>

@@ -18,7 +18,20 @@ Most customers should use [`@solspace/freeform-react`](./reactjs.mdx) or [`@sols
 
 ## Enable the API
 
-Configure this in your **Craft CMS project** (where Freeform is installed), not in your frontend repo.
+### Set up access in the control panel<Badge type="feature" text="New in 5.19.5+" />
+
+Use the control panel to enable the Headless API and choose which forms to make public. Both switches default to off.
+
+1. In **Freeform → Settings → General Settings → Headless Forms**, turn on **Enable Headless API** and save.
+2. In the form builder, go to **Settings → General**, turn on **Public Headless Access**, and save. Repeat this for each form you want to publish.
+
+See [Getting Started](./getting-started.mdx#quick-setup) for permissions and client setup. Use `config/freeform.php` for [CORS origins](#cors-and-credentials) or [named profiles](#named-profiles-advanced) as needed.
+
+### Configure access in code {#configure-access-in-code}
+
+Use this option on Freeform 5.16–5.19.4 or when you manage access in code.
+
+An explicit `headless.enabled` value overrides **Enable Headless API**. An entry under `headless.forms` for a form's handle overrides **Public Headless Access** for that form. Each omitted access flag in a configured form entry defaults to `false`. To let the control panel manage both settings, omit `headless.enabled` and leave out the `headless.forms` entry for the form.
 
 Edit or create `config/freeform.php` alongside Craft’s other config files (e.g. `your-craft-project/config/freeform.php`). Merge a `headless` section (keep any existing Freeform settings):
 
@@ -48,8 +61,8 @@ return [
 | --- | --- |
 | `headless.enabled` | Master switch. When `false`, headless routes return 404. |
 | `headless.allowedOrigins` | Global CORS allow-list (supports `*` wildcards like `https://*.example.com`). |
-| `forms.{handle}.exposeManifest` | Allow `GET` manifest for that form. |
-| `forms.{handle}.allowSubmit` | Allow `POST` submit for that form. |
+| `headless.forms.{handle}.exposeManifest` | Allow `GET` manifest for that form. |
+| `headless.forms.{handle}.allowSubmit` | Allow `POST` submit for that form. |
 
 A config example ships with Freeform at `packages/plugin/config/headless.example.php`.
 
@@ -103,6 +116,21 @@ JSON body shape (simplified):
 | `next` / `back` | Multi-page navigation |
 | `validate` | Validate without completing |
 | `saveDraft` | Save progress (token + key returned in `draft`) |
+
+### Repeater values<Badge type="feature" text="New in 5.19.5+" /> {#repeater-values}
+
+The [Repeater](/craft/freeform/v5/forms/fields/repeater/) manifest entry lists its child fields by UID in `layout.fields` and gives the item counts and labels in `frontend.config`. To submit items, send an array under the Repeater's handle in `values`. Key the values in each item by child field UID. Replace the example UIDs with those in your manifest.
+
+```json
+{
+  "values": {
+    "attendees": [
+      { "name-field-uid": "Ada", "email-field-uid": "ada@example.com" },
+      { "name-field-uid": "Grace", "email-field-uid": "grace@example.com" }
+    ]
+  }
+}
+```
 
 ### Scoped Duplicate Checking<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.17+" />
 

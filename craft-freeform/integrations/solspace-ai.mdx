@@ -8,13 +8,49 @@ import { Badge, Photo } from '@site/src/components/utils';
 
 # SolspaceAI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.15+" />
 
-The **SolspaceAI** integration makes it easy to bring powerful AI capabilities directly into your forms with no extra setup required. [Generate entire forms from a prompt, PDF, or image](../forms/builder/create-with-ai.mdx), [analyze and categorize submission data](../forms/fields/ai.mdx#ai), and [reduce spam with intelligent detection](../integrations/ai-spam-analysis.mdx), all from within Freeform.
+Use **SolspaceAI** to [create forms from a prompt, PDF, or image](../forms/builder/create-with-ai.mdx), [process submissions with AI fields](../forms/fields/ai.mdx#ai), or [screen submissions for spam](./ai-spam-analysis.mdx). Freeform Pro includes **1,000 starter credits**.
 
-Built and maintained by [Solspace](https://solspace.com), the team behind _Freeform_, SolspaceAI is a fully turnkey solution that doesn't use any third-party accounts, API keys, or complex configuration needed. You'll get started instantly with **1,000 free credits**, so you can explore its features risk-free. When you're ready to scale, simply purchase additional credit bundles as needed. Credit bundles are a one-time purchase with no subscription, and your credits never expire.
+SolspaceAI uses your Freeform license and chooses the model for you.
 
 ## Requirements
 
-- Freeform Pro 5.15+ (can be trial, licensed, expired)
+- Freeform Pro 5.15+ (trial, licensed, or expired)
+
+## Setup Instructions
+
+<VerticalStepWrapper>
+<StepMarkdown>
+
+### Enable SolspaceAI {#enable--configure-the-integration}
+
+Go to **Freeform → Integrations → AI → SolspaceAI**. Confirm **Contact Email** and **Site URL**, enable the integration, and save.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Authorize and check your credits {#authorize-the-integration}
+
+Click **Authorize**. Freeform uses your Freeform Pro license to connect to SolspaceAI and shows **Authorized** when it succeeds. SolspaceAI selects the model and handles API credentials for you. Open **Freeform → Settings → SolspaceAI** to confirm your credit balance.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Test your workflow {#configure-the-form}
+
+<span id="add-an-ai-field" /><span id="creating-forms" />
+
+- **Process a submission.** Add an AI field, select **SolspaceAI** under **AI Integration**, and set the **System Prompt** and **Fields to Process**. Save, submit a test entry, and check the result. [AI field setup](../forms/fields/ai.mdx#ai)
+- **Create a form.** Open **Forms → Add new form → Create with AI**, select **SolspaceAI**, and generate a small form with Craft’s queue running. In Freeform 5.17+, you can also test a PDF, PNG, or JPEG reference. Reference size and page count affect credit usage. [Create Forms with AI](../forms/builder/create-with-ai.mdx)
+- **Check for spam.** Enable **AI Spam Analysis** on the form and choose **SolspaceAI** as its AI integration. Test the prompt on a sample submission. [AI Spam Analysis setup](./ai-spam-analysis.mdx)
+
+:::info[Queue processing]
+For AI fields on forms that store submissions, turn on **Use Queue for AI Processing** under **Freeform → Settings → Queue Processing**. Visitors can finish submitting while the AI job runs. **Create with AI** also needs a working Craft queue runner. [Queue Processing](../configuration/settings/queue-processing.mdx#use-queue-for-ai-fields)
+
+If your site relies on Craft’s web queue runner and gets little control-panel traffic, activate [Form Monitor](../monitoring/index.mdx) and enable **Use Queue Pinging Service** under **Queue Processing**. Form Monitor triggers the queue at regular intervals. [Queue Pinging Service](../configuration/settings/queue-processing.mdx#managed-pinger-enabled)
+:::
+
+</StepMarkdown>
+</VerticalStepWrapper>
 
 ## Credit Bundles
 
@@ -47,60 +83,11 @@ Here are some examples of how credits are used for AI requests within Freeform u
 
 <small>_*Estimated credit usage. Results may vary._</small>
 
-## Creating Forms
-
-Select SolspaceAI in **Create with AI** to generate a form from a text description. In **Freeform 5.17+**, you can also attach PDF, PNG, or JPEG references to recreate their structure with editable native fields.
-
-Use the existing authorized SolspaceAI integration and credit balance; no separate provider key or model selection is needed. Reference requests use normal SolspaceAI credits, with usage affected by document size and page count. The text-prompt estimate above may not apply to reference-file requests.
-
-Generation runs through Craft's queue and uses resumable progress checks. See [Create Forms with AI](../forms/builder/create-with-ai.mdx) for upload limits, queue setup, embedded PDF dropdown handling, and the review workflow.
-
-## Setup Instructions
-
-<VerticalStepWrapper>
-<StepMarkdown>
-
-### Enable & Configure the Integration
-
-- Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-- Find _SolspaceAI_ in the list of **service providers**.
-- Confirm your email address and site URL or update as necessary.
-- Click the **Save** button.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Authorize the Integration
-
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Form
-
-To use this integration within your form(s), you'll need to configure each form individually.
-
-- Visit the form inside the form builder.
-- Click on the **Integrations** tab.
-- Click on **SolspaceAI** in the list of available integrations.
-- On the right side of the page:
-  - Enable the integration.
-
-</StepMarkdown>
-</VerticalStepWrapper>
-
-
 ## SolspaceAI Dashboard
+
 To view your current credit balance and usage stats, or purchase additional one-time credit bundles, visit the **SolspaceAI** page in the Freeform Settings area. Purchased credits do not expire, so you only need to top up your balance when necessary.
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/configuration/solspace-ai.jpg')}
   alt="SolspaceAI Dashboard"
 />
-
-## Add an AI Field
-
-If you'd like to use the AI field in your forms, check out the [AI field](../forms/fields/ai.mdx#ai) documentation for further instruction.

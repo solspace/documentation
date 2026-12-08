@@ -19,6 +19,16 @@ const features = [
     link: './forms/builder/', linkLabel: 'Explore the builder',
   },
   {
+    id: 'powerful-fields-demo', headingId: 'powerful-fields-heading', tone: 'fields', title: 'Powerful fields', navLabel: 'Fields',
+    video: '/videos/craft/freeform/v5/repeater-builder-demo.mp4',
+    poster: '/img/craft/freeform/v5/feature/repeater-builder-layout.png',
+    width: 1600, height: 1000,
+    alt: 'Freeform Repeater demo. Phone is added beside Dietary preference in the Attendees group, the maximum is set to six, and Preview shows a second attendee being added.',
+    description: 'Build forms with text inputs, dropdowns, file uploads, ratings, signatures, and more. Use Repeater to collect the same details for multiple attendees in one submission.',
+    link: './forms/fields/', linkLabel: 'Explore field types',
+    secondaryLink: { to: './forms/fields/repeater/', label: 'See the Repeater field' },
+  },
+  {
     id: 'notifications', headingId: 'notifications-heading', tone: 'warm', title: 'Send the right email', navLabel: 'Notifications',
     video: '/videos/craft/freeform/v5/admin-notification-demo.mp4',
     poster: '/img/craft/freeform/v5/feature/admin-notification-demo-poster.webp',
@@ -82,12 +92,33 @@ const illustrationViewBoxes = {
   warm: '16 0 200 80',
   purple: '16 0 272 80',
   translation: '10 0 200 80',
+  fields: '21 0 185 80',
 };
 
 function BuilderIllustration({ tone }: { tone: typeof features[number]['tone'] }) {
   return (
     <svg className={styles.builderArt} viewBox={illustrationViewBoxes[tone]} fill="none" stroke="currentColor"
       strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {tone === 'fields' && <>
+        <rect x="22" y="10" width="163" height="60" rx="9" className={styles.builderArtSurface} opacity=".65" />
+        <path d="M35 22h32" strokeWidth="3" opacity=".65" />
+        <g className={styles.fieldShape}>
+          <rect x="35" y="32" width="60" height="12" rx="3" />
+          <path d="M42 38h22" />
+        </g>
+        <g className={styles.fieldShape}>
+          <rect x="103" y="32" width="68" height="12" rx="3" />
+          <path d="M111 38h16m34-2 3 3 3-3" />
+        </g>
+        <g className={styles.fieldShape}>
+          <path d="M35 56h16m10 0h34" />
+          <circle cx="56" cy="56" r="5" className={styles.builderArtSurface} />
+        </g>
+        <g className={styles.fieldShape}>
+          <rect x="103" y="50" width="68" height="13" rx="3" strokeDasharray="3 3" />
+          <path d="M111 55h27m-27 3h18m26-2h10m-5-2.5v5" />
+        </g>
+      </>}
       {tone === 'teal' && <>
         <g opacity=".25" strokeWidth="1.35">
           <rect x="16" y="23" width="55" height="10" rx="3" />
@@ -315,6 +346,7 @@ export default function OverviewTour() {
         {features.map((feature, index) => (
           <section key={feature.id} id={feature.id} aria-labelledby={feature.headingId}
             className={styles.featureStory} data-tone={feature.tone}
+            data-active={index === activeIndex && inView && pageVisible || undefined}
             onPointerMoveCapture={event => {
               // Start a hover pause only when the mouse moves onto or within the card.
               if (event.pointerType === 'mouse' && (event.movementX !== 0 || event.movementY !== 0)) {
@@ -336,6 +368,9 @@ export default function OverviewTour() {
                 <p>{feature.description}</p>
                 <div className={styles.storyActions}>
                   <Link to={feature.link} className={styles.textAction}><span>{feature.linkLabel}</span><span aria-hidden="true">→</span></Link>
+                  {'secondaryLink' in feature && (
+                    <Link to={feature.secondaryLink.to} className={styles.textAction}><span>{feature.secondaryLink.label}</span><span aria-hidden="true">→</span></Link>
+                  )}
                   {feature.id === 'build-and-publish' && (
                     <Link to="#available-field-types" className={styles.textAction} id="powerful-fields"><span>Explore field types</span><span aria-hidden="true">→</span></Link>
                   )}

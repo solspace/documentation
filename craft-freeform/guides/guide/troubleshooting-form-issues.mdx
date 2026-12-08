@@ -1,19 +1,75 @@
 ---
 sidebar_position: 1
-description: Guide for troubleshooting common Freeform 5.x form display, behavior, and submission issues in Craft CMS, including diagnostics, logging, and isolated testing.
+description: Troubleshoot Freeform submissions, missing emails, and integration deliveries in Craft CMS with the Activity Log, connection checks, and isolated form testing.
 ---
 
 import DocsVideo from '@site/src/components/docs/DocsVideo';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import { Photo, PrimaryButtonWithLink } from '@site/src/components/utils';
+import { Badge, Photo, PrimaryButtonWithLink } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Troubleshooting Form Issues
 
-This guide walks you through troubleshooting and diagnosing some of the most commonly reported issues with your form's appearance, behavior, or submission of the form on the front end.
+Start with **Freeform → Activity Log** to see what happened to a submission.
 
-## Instructions
+<CompactJumpCards
+  label="Troubleshooting sections"
+  themeIcons
+  items={[
+    { label: 'Activity Log', to: '#start-with-activity-log', icon: '/icons/cards/clipboard.svg', highlighted: true },
+    { label: 'Missing emails', to: '#missing-emails', icon: '/icons/cards/email.svg' },
+    { label: 'Integration delivery', to: '#missing-integration-deliveries', icon: '/icons/cards/cloud-api.svg' },
+    { label: 'Front-end issues', to: '#instructions', icon: '/icons/cards/computer.svg' },
+  ]}
+/>
+
+## Start with Activity Log<Badge type="feature" text="New in 5.18+" />
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Reproduce the issue">
+    Use test data on the page that embeds the form and note the form, site, and time. If Freeform saved the entry, get its ID from **Freeform → Submissions**.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Find the submission or event">
+    In [Activity Log](../../configuration/settings/logs.mdx#reviewing-activity), select **By submission** and search for that ID. If there’s no saved entry, switch to **Individual events**, filter by form, and look for validation, spam, or system events around the test time.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Review the event details">
+    Open the relevant event and read its details and related activity. Follow the [email checks](#missing-emails) or [integration checks](#missing-integration-deliveries) below. For a form that fails before delivery can run, continue with [front-end troubleshooting](#instructions).
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+If the event you need is missing, check **Freeform → Settings → Logging**. **Minimal** records errors and integration recoveries. **Standard** also records saved submissions, spam, email handoffs, and key integration outcomes. Use **Detailed** for a fresh test when you need validation failures or individual integration attempts and responses. Recording changes apply to future events. If the Activity Log is unavailable, review its [permissions and recording settings](../../configuration/settings/logs.mdx) or use [Classic Logging](#adjust-the-logging-level).
+
+## Missing emails
+
+| What you see | What to check |
+| --- | --- |
+| **Email failed** | Open the event details to see where processing failed. Check the notification template, attachment setup, or Craft’s mail transport according to the reported error. Use Craft’s test email to verify the transport. |
+| **Notification cancelled** | Read the event details. If a before-send handler cancelled the notification, check any custom module or plugin that handles Freeform mail events. |
+| **Email accepted by mail transport** | The mail transport accepted the message. Check your email provider’s delivery log for a bounce or suppression, then check spam, quarantine, and recipient-side filters. |
+| No email event after a fresh test with **Standard** or **Detailed** recording | In the form builder’s **Notifications** tab, check the recipient or mapped Email field and confirm the test answers satisfy any rules. If [email queue processing](../../configuration/settings/queue-processing.mdx#use-queue-for-email-notifications) is enabled, check Craft’s queue for waiting or failed jobs and confirm a runner is processing them. |
+
+After fixing the issue, submit a fresh test and confirm the message reaches the inbox. In Pro, you can [resend notifications](../../forms/email-notifications/index.mdx#resending-email-notifications) for affected submissions. Check the mail history first if some recipients may already have received the message.
+
+## Missing integration deliveries
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Check the connection">
+    In Freeform 5.19.5+, open [Integration Status](../../integrations/index.mdx#integration-status), review any issue for the connection, and use **Check connection**, **Retry check**, **Reconnect**, or **Verify credentials** as offered. Follow any provider notice that applies to your connection.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Check the form’s configuration">
+    Open its [Integrations tab](../../forms/builder/integrations.mdx#enable-an-integration-for-a-form) and confirm the connection is enabled for this form. Check the selected account, list, project, or other destination. Compare required provider fields and the mapped values with your test submission, and check whether its answers satisfy the integration’s rules.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Check the queue and related events">
+    If [integration queue processing](../../configuration/settings/queue-processing.mdx#use-queue-for-integrations) is enabled, check Craft’s queue for waiting or failed jobs. In Activity Log, open **Integration failed** or **Integration step skipped** for details. If you see **Integration responded** or **Integration processing finished**, review related events for the reported action.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Verify the result at the destination">
+    Submit a fresh test and look for the expected record or update in the provider’s account. Check whether the original test created any records before retrying to avoid duplicates.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+## Troubleshoot the form on the front end {#instructions}
 
 <VerticalStepWrapper>
   <StepMarkdown>
@@ -22,10 +78,10 @@ This guide walks you through troubleshooting and diagnosing some of the most com
 
     - A newer version of Freeform resolves the issue. Please make sure you're using the latest version of Freeform, or at least check the [Changelog](../../setup/changelog.mdx) to see if any relevant items have been fixed in newer versions.
     - The [Freeform Script Insert Location](../../configuration/settings/form-behavior.mdx#script-insert-location) setting is set to `Manual`. Most sites should use `Page Footer`, but in some cases it may be necessary to load these manually. If you must use `Manual`, please make sure you're loading Freeform's scripts in your forms with `freeform.loadScripts()`. Please see the guide in the [JS Plugin documentation](../../developer/js-plugin.mdx#loading-freeform-js-manually) for more info.
-    - There's an issue that Freeform has logged in the [Error Logs](../../configuration/settings/logs.mdx#error-log). Freeform will sometimes log issues it discovers in its own error log file. Check out this area and see if there are any clues as to what might be causing the issue.
+    - Freeform may report a server-side error in [Activity Log](../../configuration/settings/logs.mdx#reviewing-activity) or the [Classic Error Log](../../configuration/settings/logs.mdx#error-log), depending on the logging style.
     - A custom module for Freeform is not working correctly or an unrelated module is interfering with Freeform.
 
-    If no relevant issues are found on the [Diagnostics](../../configuration/diagnostics.mdx) page, please proceed to step 2 below...
+    If [Diagnostics](../../configuration/diagnostics.mdx) doesn’t identify the issue, try an isolated template in the next step.
 
     In **5.17.3+**, also check the affected form's [Settings → Usage & Stats](../../forms/builder/settings.mdx#usage-and-stats). Review its activity, notification and integration statuses, storage setting, and AJAX setting, then use **Copy diagnostics** to include a form-specific report with a support request. The configuration summary includes unsaved builder changes; the activity chart counts stored records and cannot show daily history for discarded spam.
 
@@ -70,25 +126,41 @@ This guide walks you through troubleshooting and diagnosing some of the most com
     2. Does the form submit correctly, without issue?
 
     <details>
-      <summary className="green">✅ Everything Works?</summary>
+      <summary>
+        <span className="inline-flex items-center gap-2 align-middle">
+          <svg className="docs-diagnostic-status shrink-0" data-status="passed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" />
+            <path d="m8 12 2.5 2.5L16 9" />
+          </svg>
+          {<span>The form works in the test</span>}
+        </span>
+      </summary>
 
       If the form displays and behaves correctly in this isolated test, it could be an issue with your custom formatting template or conflicts from other scripts with Freeform's scripts.
 
-      - To troubleshoot this further, **work in small steps**. Stay inside the isolated test template and follow the steps below:
-        1. Remove the `formattingTemplate: 'basic-light/index.twig'` parameter (thus pulling in your chosen and potentially problematic formatting template) from the [Form query](../../templates/queries/form.mdx) and see how the form displays and behaves.
-        2. The isolated template may continue to display and behave incorrectly due to missing styles and assets. Try slowly pulling in some of those into the isolated test template and see if it breaks.
-        3. If issues continue, compare your custom formatting template to existing [formatting template examples](../../templates/formatting/index.mdx) included with Freeform.
-        4. If you're still not getting anywhere, try creating a brand new custom formatting template based on one of the [formatting template examples](../../templates/formatting/index.mdx) included with Freeform.
-          - Load it in the isolated test template and confirm it works correctly.
-          - Slowly modify it to become closer to your original custom formatting template, checking the isolated test template often along the way to see when/where it breaks.
-          - This process will help you narrow down where the issue might be.
+      To troubleshoot further, **work in small steps** inside the isolated test template.
+
+      1. Remove the `formattingTemplate: 'basic-light/index.twig'` parameter (thus pulling in your chosen and potentially problematic formatting template) from the [Form query](../../templates/queries/form.mdx) and see how the form displays and behaves.
+      2. The isolated template may continue to display and behave incorrectly due to missing styles and assets. Try slowly pulling in some of those into the isolated test template and see if it breaks.
+      3. If issues continue, compare your custom formatting template to existing [formatting template examples](../../templates/formatting/index.mdx) included with Freeform.
+      4. If you're still not getting anywhere, try creating a brand new custom formatting template based on one of the [formatting template examples](../../templates/formatting/index.mdx) included with Freeform.
+         - Load it in the isolated test template and confirm it works correctly.
+         - Slowly modify it to become closer to your original custom formatting template, checking the isolated test template often along the way to see when/where it breaks.
+         - This process will help you narrow down where the issue might be.
     </details>
     <details>
-      <summary className="red">❌ Still Have Issues?</summary>
+      <summary>
+        <span className="inline-flex items-center gap-2 align-middle">
+          <svg className="docs-diagnostic-status shrink-0" data-status="warning" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 4.5a1.15 1.15 0 0 1 2 0l8 14a1.1 1.1 0 0 1-1 1.65H4a1.1 1.1 0 0 1-1-1.65zM12 9v4.5m0 3v.1" />
+          </svg>
+          {<span>The issue still occurs</span>}
+        </span>
+      </summary>
 
       If issues are still occurring in this isolated test, there could be an issue with your Freeform settings, site or server configuration, or server rewrite rules.
 
-      - Proceed to step 4 for diagnosing common issues...
+      [Check the browser console and network response](#check-the-browser-console-and-network-response).
     </details>
   </StepMarkdown>
   <StepMarkdown>
@@ -122,20 +194,7 @@ This guide walks you through troubleshooting and diagnosing some of the most com
   </StepMarkdown>
   <StepMarkdown>
     ### Adjust the Logging Level
-    By default, the logging level will be set to **Errors** only. If you're experiencing issues with email notifications and/or integrations, you can try setting the **Logging Level** setting to `Debug` (_Freeform_ → _Settings_ → _General Settings_). This will log all processes occurring.
-
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/guides/logging-level.png')}
-      alt="Adjust Logging Level setting"
-      scale="80"
-    />
-
-    Once enabled, try loading and submitting the form again to see what is logged. You can check out the **Integrations** and **Emails** pages inside the Freeform control panel, or you can review the files at `/storage/logs/freeform-integrations.log` and `/storage/logs/freeform-email.log`.
-
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/configuration/integrations-log.jpg')}
-      alt="Review the Integrations and Emails logs"
-    />
+    If Activity Log and the browser response leave you without enough detail, open **Freeform → Settings → Logging** and choose [Classic Logging](../../configuration/settings/logs.mdx#classic-logging). Set **Logging Level** to **Debug**, reproduce the issue with test data, and review the [Error Log](../../configuration/settings/logs.mdx#error-log), [Email Log](../../configuration/settings/logs.mdx#email-log), or [Integrations Log](../../configuration/settings/logs.mdx#integrations-log). Restore the previous logging style and level after testing. Review technical logs for sensitive data before sharing excerpts.
   </StepMarkdown>
   <StepMarkdown>
     ### Contact Solspace Support
@@ -145,3 +204,5 @@ This guide walks you through troubleshooting and diagnosing some of the most com
     <PrimaryButtonWithLink label="See Support Options" to="/support" />
   </StepMarkdown>
 </VerticalStepWrapper>
+
+After fixing the issue, use the [form launch checklist](../../forms/builder/preview.mdx#what-to-test-on-your-site) to verify the form on the actual page before publishing.

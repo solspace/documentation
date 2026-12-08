@@ -8,73 +8,41 @@ import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Insightly<Badge type="pro" text="Pro" />
 
-This guide assumes you have an [Insightly](https://www.insightly.com/) account already.
+Connect Freeform to [Insightly CRM](https://www.insightly.com/) to create leads from form submissions. You can map standard lead fields and supported editable custom fields.
 
 ## Compatibility
 
-Uses `v3.1` of the REST API.
-
-### Endpoints
-
-Maps data to the following endpoints:
-
-- **Leads**
+Freeform uses Insightly’s REST API v3.1 for lead creation.
 
 Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />
-
-### Fields
-
-Maps data to the following field types:
-
-<div class="horizontal-list">
-  - **Standard**
-  - **Custom**
-</div>
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
 <StepMarkdown>
 
-### Create & get API Key from Insightly
+### Find your API key and URL
 
-- Go to [Insightly](https://www.insightly.com/) and log into your account.
-- At the top right corner, click on the profile icon and select **User Settings**.
-- On the next page, towards the bottom under the **API Key** section, copy the token that is there.
+In Insightly CRM, open your profile menu and select **User Settings**. Find your key and account URL in the **API** section. If access is disabled, ask an Insightly administrator to enable it for the account used by Freeform. [Insightly’s API key and URL guide](https://support.insight.ly/en-us/Knowledge/article/9549/Find_your_API_key_and_url/)
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Set up Integration on your site
+### Connect Freeform to Insightly
 
-- Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-- Find _Insightly_ in the list of **service providers**.
-- Paste the Insightly API token into the **API Key** field in Freeform.
-- Click the **Save** button.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Authorize the Integration
-
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
+1. Go to **Freeform → Settings → Integrations** and add **Insightly** under **CRM**.
+2. Enter the Insightly key in **API Token**. You can also reference a Craft environment variable.
+3. In **API URL**, enter your account’s API host, such as `https://api.na1.insightly.com`. If Insightly shows a URL ending in `/v3.1/`, copy only the host. Freeform adds the API version.
+4. Save and click **Verify credentials**. An **Authorized** status confirms Freeform can reach the Insightly instance.
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Configure the Form
+### Map and test the form
 
-To use this integration on your form(s), you'll need to configure each form individually.
-
-- Visit the form inside the form builder.
-- Click on the **Integrations** tab.
-- Click on **Insightly** in the list of available integrations.
-- On the right side of the page:
-  - Enable the integration.
-  - Select the API endpoints you wish to map to.
-  - Map Freeform fields to the Insightly fields as needed.
+1. In the form builder, open **Integrations → Insightly**, enable the integration, and turn on **Map to Leads**.
+2. Map **Last Name** and any other lead fields your form needs. For fields such as **Lead Source** and **Lead Status**, supply the numeric Insightly IDs.
+3. Save and submit a test entry. In Insightly, verify that the new lead has the expected standard and custom field values.
 
 </StepMarkdown>
 </VerticalStepWrapper>

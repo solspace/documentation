@@ -49,7 +49,7 @@ export const integrationGroups: Record<string, Integration[]> = {
     { title: 'Salesforce Account Engagement (Pardot)', description: 'Sync prospect records', icon: 'pardot', link: './salesforce-account-engagement-pardot/', proOnly: true },
     { title: 'Pipedrive', description: 'Sync leads, deals, and contacts', icon: 'pipedrive', link: './pipedrive/', proOnly: true },
     { title: 'Salesforce CRM', description: 'Create leads, contacts, opportunities, and cases', icon: 'salesforce', link: './salesforce/', proOnly: true },
-    { title: 'SugarAI', description: 'Sync contact records', icon: 'sugarcrm', link: './sugarcrm/', proOnly: true },
+    { title: 'SugarAI', description: 'Create leads, contacts, accounts, and opportunities', icon: 'sugarcrm', link: './sugarcrm/', proOnly: true },
     { title: 'Zoho', description: 'Sync CRM records', icon: 'zoho', link: './zoho/', proOnly: true },
   ],
   emailMarketing: [

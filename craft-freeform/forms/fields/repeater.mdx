@@ -1,0 +1,173 @@
+---
+title: "Repeater"
+sidebar_position: 34.5
+toc_max_heading_level: 3
+description: "Collect repeatable groups of fields with the Repeater field in Freeform Pro for Craft CMS."
+---
+
+import { Badge, Photo } from '@site/src/components/utils';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+
+# Repeater<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.5+" />
+
+Use a Repeater when visitors need to enter the same set of details more than once, such as a name and email address for each attendee. Add a **Repeater** to the form layout, then add the fields for one item inside it. Visitors can add or remove items within the limits you set. Freeform validates the fields separately for each item.
+
+<DocsVideo
+  url={require('@site/static/videos/craft/freeform/v5/repeater-builder-demo.mp4').default}
+  config={{ file: { attributes: {
+    'aria-label': 'Add a Phone field beside Dietary preference in the Attendees Repeater, set the maximum to six, and add a second attendee in Preview.',
+    poster: useBaseUrl('/img/craft/freeform/v5/feature/repeater-builder-layout.png'),
+  } } }}
+  width="100%"
+  height="100%"
+/>
+
+## Settings
+
+| Setting | What it controls |
+| --- | --- |
+| **Minimum items** | How many items visitors must submit. The default is 0. Marking the Repeater **Required** raises the minimum to at least 1. |
+| **Maximum items** | How many items visitors can add. The default is 10, and the highest supported maximum is 100. |
+| **Initial items** | How many items appear when the form first loads. The default is 1, and Freeform keeps this number within the minimum and maximum. |
+| **Item label** | The heading for each item. The default is `Item {n}`. |
+| **Add button label** | The text for the button that adds an item. The default is `Add item`. |
+| **Remove button label** | The text for each item's remove button. The default is `Remove item {n}`. |
+
+Use `{n}` in the item or remove button label to insert the item number. All three labels can be translated on translatable forms.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/feature/repeater-field-settings.png')}
+  alt="Repeater settings for Attendees, with a minimum of one, a maximum of six, and custom item and button labels"
+/>
+
+### Supported child fields
+
+- **Text and contact:** Text, Textarea, Email, Website, Regex, Phone, and Location.
+- **Choice and numeric:** Checkbox, Checkboxes, Dropdown, Multiple Select, Radios, Cards, Number, Range Slider, Rating, and Opinion Scale.
+- **Other:** Date & Time, File Upload, File Drag & Drop, Confirm, Password, Signature, Image, Hidden, Invisible, HTML, and Rich Text.
+
+Child fields must have encryption disabled. Use a [Group](./group.mdx) when the fields should appear together just once.
+
+### Preview multiple items
+
+Save the form, open **Preview**, and use the Repeater's add button to check that each item shows the same fields.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/feature/repeater-preview-attendees.png')}
+  alt="Workshop Registration in Preview with two sample attendees, each with name, email, dietary preference, and phone fields"
+/>
+
+## Rendering and submission data
+
+### Template overrides
+
+Use [Template Overrides](../../templates/formatting/overrides.mdx) to style Repeaters in a formatting template. This example uses `@repeater` to add classes to the outer wrapper and legend of every Repeater in the form. To target a single Repeater, replace `'@repeater'` with its handle, such as `attendees`.
+
+```twig showLineNumbers
+{% set form = freeform.form('workshopRegistration') %}
+{% if form %}
+  {{ form.render({
+    fields: {
+      '@repeater': {
+        attributes: {
+          container: { class: 'workshop-attendees' },
+          label: { class: 'workshop-attendees-label' }
+        }
+      },
+      '@text': {
+        attributes: {
+          input: { class: 'workshop-text-input' }
+        }
+      }
+    }
+  }) }}
+{% endif %}
+```
+
+The `@text` selector matches every Text field in the form, including Text fields inside each Repeater item. To style Text inputs only within Repeater wrappers, use `.workshop-attendees .workshop-text-input`.
+
+Freeform generates a unique input name for each repeated child, so a selector using the child's builder handle, such as `attendeeName`, won't match. To add an attribute to a single child field across all items, open that field's [Field Attributes editor](../../templates/formatting/overrides.mdx#field-attributes-editor) in the form builder.
+
+For example, select **Email address** (`attendeeEmail`) inside the **Attendees** Repeater. In the **Input** tab of the Field Attributes editor, add an attribute named `class` with the value `attendee-email`, then save the form. Use `.attendee-email` in your CSS to style that email input in every item, including items added by visitors.
+
+### Manual Twig rendering
+
+This single-page example places the **Attendees** Repeater in a custom wrapper. Use `renderInput()` for the Repeater itself. It includes the fieldset legend, child inputs, add and remove controls, and the template Freeform clones for new items. Render the instructions and errors separately when you control the wrapper. Use `attendees.render()` to render all three together.
+
+```twig showLineNumbers
+{% set form = freeform.form('workshopRegistration') %}
+{% if form %}
+  {% if form.isAvailable() %}
+    {{ form.renderTag() }}
+    {{ form.get('organizerName').render() }}
+    {{ form.get('organizerEmail').render() }}
+    {{ form.get('workshop').render() }}
+
+    {% set attendees = form.get('attendees') %}
+    <div class="workshop-attendees">
+      {{ attendees.renderInstructions() }}
+      {{ attendees.renderInput() }}
+      {{ attendees.renderErrors() }}
+    </div>
+
+    {{ form.get('registrationConsent').render() }}
+    {{ form.renderClosingTag() }}
+  {% else %}
+    {{ form.render() }}
+  {% endif %}
+{% endif %}
+```
+
+### Display saved items
+
+In a site template that already has a [Submission object](../../templates/objects/submission.mdx), read the Repeater's `value` to customize the output. Each item uses child field UIDs as keys. Look up a child's UID from its handle to keep the template portable between environments.
+
+```twig showLineNumbers
+{% set attendees = submission['attendees'] %}
+{% if attendees and attendees.value is not empty %}
+  {% set displayFields = [] %}
+  {% for row in attendees.layout.allRows %}
+    {% for child in row.allFields %}
+      {% if child.handle in ['attendeeName', 'attendeeEmail'] %}
+        {% set displayFields = displayFields|merge([child]) %}
+      {% endif %}
+    {% endfor %}
+  {% endfor %}
+
+  <ol>
+    {% for item in attendees.value %}
+      <li>
+        <strong>{{ attendees.itemLabel|replace({'{n}': loop.index}) }}</strong>
+        {% for child in displayFields %}
+          {% set value = item[child.uid] ?? '' %}
+          {% if value is not empty %}
+            <div>{{ child.label }}: {{ value }}</div>
+          {% endif %}
+        {% endfor %}
+      </li>
+    {% endfor %}
+  </ol>
+{% endif %}
+```
+
+### Email notifications
+
+The Repeater handle is available in the [notification template context](../email-notifications/twig-reference.mdx#templating-guide). Use `valueAsString` to include each item with its child field labels and values. The HTML example preserves line breaks between items.
+
+```twig showLineNumbers
+{% if attendees is defined and attendees.value is not empty %}
+  <p>
+    <strong>{{ attendees.label }}</strong><br>
+    {{ attendees.valueAsString|e|nl2br }}
+  </p>
+{% endif %}
+```
+
+In a plain-text message body, use `{{ attendees.valueAsString }}`.
+
+### Exports and APIs
+
+Open a saved submission to review or edit its items. In string-based exports, Freeform formats the Repeater as one line per item with the child field labels and values.
+
+The field type is `repeater`. Its value is a list of items keyed by child field UID. For the [Headless REST API](../../headless/rest-api.mdx#repeater-values), use the parent field handle in `values` and the child UIDs from the manifest inside each item. Legacy GraphQL exposes the value as a list of JSON items with the same child UID keys.

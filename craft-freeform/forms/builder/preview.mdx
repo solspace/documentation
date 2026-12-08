@@ -6,11 +6,25 @@ description: Preview saved Freeform forms, try sample formatting templates and v
 
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 import { Badge, Photo } from '@site/src/components/utils';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import DocsVideo from '@site/src/components/docs/DocsVideo';
 
 # Preview<Badge type="feature" text="New in 5.17+" />
 
 The **Preview** tab, at the end of the form builder's tabs, shows your saved form inside an isolated frame. Check its styling, layout, and conditional flow, or try bundled [formatting templates](../../templates/formatting/index.mdx) at different viewport sizes without leaving the builder.
+
+<CompactJumpCards
+  label="Preview guide sections"
+  themeIcons
+  items={[
+    { label: 'Preview a form', to: '#preview-a-form', icon: '/icons/cards/play-button.svg', highlighted: true },
+    { label: 'Formatting templates', to: '#trying-formatting-templates', icon: '/icons/cards/starter-templates.svg' },
+    { label: 'Viewport sizes', to: '#viewport-sizes', icon: '/icons/cards/computer.svg' },
+    { label: 'Conditional flow', to: '#pages--conditional-flow', icon: '/icons/cards/logic.svg' },
+    { label: 'Preview assets', to: '#additional-preview-assets', icon: '/icons/cards/attached.svg' },
+    { label: 'Launch checklist', to: '#what-to-test-on-your-site', icon: '/icons/cards/check-list.svg' },
+  ]}
+/>
 
 <DocsVideo
   url={require('@site/static/videos/craft/freeform/v5/builder-preview-demo.mp4').default}
@@ -109,10 +123,25 @@ The frame also blocks external data requests and restricts other resources. Scri
 
 If the preview itself fails to load, confirm that the selected formatting template exists and that the asset URLs are valid, then save and refresh.
 
-## What to Test on Your Site
+## Form launch checklist {#what-to-test-on-your-site}
 
 Preview checks presentation and conditional flow. Submissions, uploads, payments, notifications, and integrations are disabled. Notification and integration rules are not executed.
 
-Test the actual embedded form on your site to verify full validation, real submission state, uploads, CAPTCHA and payment widgets, notifications, integrations, and success behavior. Confirm conditional flow there too: Preview does not reproduce your site's surrounding layout, external services, or every browser interaction.
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Submit a test entry on the actual form page">
+    Use test data and exercise any validation, conditional steps, uploads, CAPTCHA, or payments the form uses. If the form stores submissions, confirm the entry appears in **Freeform → Submissions**.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Check the emails">
+    Confirm each expected notification reaches the right inbox with the correct content and attachments, if any.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Check the integrations">
+    If the form sends data to another service, confirm the expected record or update appears at the destination with the correct mapped values.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Check what visitors see after submitting">
+    Confirm the success message appears or the redirect opens the intended page.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+If a check fails, follow the [troubleshooting guide](../../guides/guide/troubleshooting-form-issues.mdx).
 
 Use trusted assets and sample values in Preview. Scripts allowed into the frame can read values entered there. Custom Twig templates also execute on the server as they do on the frontend, so keep secrets and real submission data out of their rendered markup.

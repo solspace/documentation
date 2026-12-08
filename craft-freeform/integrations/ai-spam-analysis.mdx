@@ -1,53 +1,82 @@
 ---
 title: 'AI Spam Analysis'
-description: AI Spam Analysis integration for Freeform 5.x in Craft CMS to improve spam detection.
+description: Check Freeform 5.x submissions for spam with a configured AI integration.
 ---
 
 import { Badge, Photo } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
 
 # AI Spam Analysis<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.12+" />
 
-**AI Spam Analysis** uses your configured [AI integration](../#ai) to evaluate each submission and decide whether it's spam. CAPTCHAs often miss human-entered spam. This feature lets you provide a customizable prompt with clear rules (what to flag, what to allow), and Freeform applies it to the submitted data.
-
-If a submission is flagged, the **Spam Reason** appears on the Submission detail page in the control panel, explaining why it was classified as spam.
-
-:::info
-This feature requires you to have your own **AI** service and API key that is configured and connected through a Freeform [AI integration](../#ai).
-:::
+AI Spam Analysis sends selected submission fields to an AI provider for a spam check. Choose what to send and give the model rules for your form. When the analysis flags a stored submission, you can review the reason in Freeform.
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
-  <StepMarkdown>
-    ### Configure AI Spam Analysis integration
-    You just need to save the integration once here.
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/integrations/ai-spam-settings.jpg')}
-      alt="AI Spam Analysis settings in Freeform"
-    />
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Enable per Form inside the Builder
-    
-    1. Choose an [AI integration](../#ai) to use.
-    2. Choose the fields to be analyzed.
-    3. Create your own customized instructions (System Prompt).
+<StepMarkdown>
 
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/integrations/ai-spam-builder-settings.jpg')}
-      alt="AI Spam Analysis settings in the form builder"
-    />
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Results inside CP Submission details
-    Any submissions flagged as spam by **AI Spam Analysis** will show how it came to that conclusion.
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/integrations/ai-spam-submission.jpg')}
-      alt="AI Spam Analysis in CP Submission details"
-    />
-  </StepMarkdown>
+### Connect an AI provider {#configure-ai-spam-analysis-integration}
+
+Authorize [SolspaceAI](./solspace-ai.mdx) or configure a [third-party AI integration](./index.mdx#ai). Then go to **Freeform → Integrations**, open **AI Spam Analysis**, and save it once to make it available in the form builder.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/integrations/ai-spam-settings.jpg')}
+  alt="AI Spam Analysis on the Freeform Integrations page"
+/>
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Enable analysis on the form {#enable-per-form-inside-the-builder}
+
+Open **Integrations → AI Spam Analysis** in the form builder and enable it. Select the provider under **AI Integration** and choose which values to send under **Fields to Analyze**. For a contact form, start with the message and add other fields only if they help distinguish spam. **Include Field Labels** gives the model context for each value.
+
+Leave **System Prompt** blank to use Freeform’s default, or describe what to flag and what to allow. For example:
+
+<ExamplePrompt>
+
+Flag unsolicited sales pitches and unrelated links. Allow requests for a quote, including messages that mention a product or include a relevant reference link.
+
+</ExamplePrompt>
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/integrations/ai-spam-builder-settings.jpg')}
+  alt="AI Spam Analysis field selection and prompt settings in the form builder"
+/>
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Choose when submission actions run
+
+**Wait for Analysis Before Processing Submission Actions** is on by default for new setups. Keep it on if Freeform should hold its notifications, webhooks, and other built-in actions until a submission passes the check. Turn it off if those actions should run immediately and you’re comfortable with a submission being flagged afterward. With submission storage off, keep **Wait for Analysis Before Processing Submission Actions** enabled so analysis can run during the submission request.
+
+:::info[Queue processing]
+For forms that store submissions, turn on **Use Queue for AI Processing** under **Freeform → Settings → Queue Processing** to run the analysis in Craft’s queue. With the wait setting on, Freeform releases held actions for submissions that pass the check. If the queue stops or backs up, those actions stay pending until analysis runs. [Queue Processing](../configuration/settings/queue-processing.mdx#use-queue-for-ai-fields)
+
+If your site relies on Craft’s web queue runner and gets little control-panel traffic, activate Form Monitor and enable **Use Queue Pinging Service** to trigger the queue at regular intervals. [Queue Pinging Service](../configuration/settings/queue-processing.mdx#managed-pinger-enabled)
+:::
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Test a legitimate and a spam submission {#results-inside-cp-submission-details}
+
+Save the form, then submit a legitimate message and a clearly promotional message. Test while signed out if [logged-in users bypass spam checks](../configuration/settings/spam-protection.mdx#bypass-spam-check-on-logged-in-users). If you enabled queue processing, let the queue run before checking results.
+
+Check the flagged submission’s **Spam Reason**. Confirm the legitimate entry reached its configured actions. With **Wait for Analysis Before Processing Submission Actions** on, confirm the flagged entry skipped them.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/integrations/ai-spam-submission.jpg')}
+  alt="AI Spam Analysis reason on the Freeform submission detail page"
+/>
+
+</StepMarkdown>
 </VerticalStepWrapper>
 
+## Submission timing notes
 
-
+- **Custom submission listeners.** The wait setting holds Freeform’s built-in actions, including notifications, webhooks, CRM and element integrations, and POST forwarding. Custom code listening to `Form::EVENT_AFTER_SUBMIT` can still run before analysis finishes.
+- **Payment forms.** Test payment completion and confirm that the expected actions run once. This matters for flows such as Mollie checkout, where a payment webhook can also trigger submission processing.
+- **Queue retries.** A retry can repeat actions that succeeded before the job failed. Check Freeform’s logs and the receiving app before retrying a partially completed job.

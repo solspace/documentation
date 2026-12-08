@@ -8,112 +8,64 @@ import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Keap<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.5.6+" />
 
-This guide assumes you have an [Keap](https://keap.com) account already.
+Connect Freeform to [Keap](https://keap.com) to create CRM contacts from form submissions and optionally assign tags.
 
 ## Compatibility
 
-Uses OAuth flow on `v2` of the REST API.
+Freeform connects over OAuth 2.0 and uses Keap’s REST API v2.
 
-### Endpoints
+- Map standard and custom contact fields.
+- If you map a company name, Freeform looks up the company by name and creates it if needed.
+- If you map tag names, Freeform looks up or creates the tags and applies them to the contact returned by the same submission.
 
-Maps data to the following endpoints:
-
-- **Contacts**
+:::info
+Freeform sends a create-contact request for each eligible submission. Test how repeat submissions behave with your Keap account before relying on email matching to update an existing contact.
+:::
 
 Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />
-
-### Fields
-
-Maps data to the following field types:
-
-<div class="horizontal-list">
-  - **Standard**
-  - **Custom**
-</div>
-
-## Duplicate Check & Update
-
-- Duplicate detection is based on the email address.
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
 <StepMarkdown>
 
-### Prepare your site's end for Integration
+### Copy the return URL from Freeform
 
-- Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-- Find _Keap_ in the list of **service providers**.
-- Copy the URL in the **OAuth 2.0 Return URI** field to your clipboard.
-- Leave this page open.
+In **Freeform → Settings → Integrations**, add **Keap** under **CRM** and copy the **OAuth 2.0 Return URI**. Use the URL for the Craft site you want to authorize, including `https://`.
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Sign up for a Mashery API Management account
+### Set up a Keap developer app
 
-- Keap runs its API through Mashery, so you will need to sign up or log into a Mashery account inside the Keap Developers site.
-- [Visit the Keap Developers site to sign up for or log into a Mashery account](https://keys.developer.infusionsoft.com/apps/myapps)
-- Fill out the form and then click **Register** button.
-- You'll receive a confirmation email with a link to click to verify your account.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Create Mashery API Application
-
-- After verifying your account, click the [create a new application](https://keys.developer.infusionsoft.com/apps/register) button to begin creating your API app.
-- Fill out the form, and paste the **OAuth 2.0 Return URI** value from Freeform into the **Register Callback URL** field in Mashery.
-- Then click the **Register Application** button.
-- You'll be returned to a page that shows you your `client_id` and `client_secret`. Please take note of these and/or leave the browser tab open.
+1. Sign in to the [Keap Developer Portal](https://keys.developer.keap.com/) and create or open an app.
+2. Enable **Keap REST APIs** for the app. Set its callback URL to the exact **OAuth 2.0 Return URI** you copied from Freeform.
+3. Copy the app’s **Key** and **Secret**.
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Prepare the Connection
+### Connect Freeform to Keap
 
-- Go back to your Craft/Freeform browser tab.
-- Copy the `client_id` value from Keap and paste it into the **Client ID** field in Freeform.
-- Copy the `client_secret` value from Keap and paste it into the **Client Secret** field in Freeform.
+Enter the key in **Client ID** and the secret in **Client Secret**. Save the integration, click **Authorize**, then sign in to Keap and grant access. Freeform shows **Authorized** after the connection succeeds.
 
-</StepMarkdown>
-<StepMarkdown>
-
-### Finish the Connection
-
-- Click the **Save** button.
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-  - A popup will load the Keap OAuth page to allow permissions.
-    - If not currently logged in, fill in your credentials.
-    - Click **Allow** when asked for permissions.
-  - The popup will then close and you're be back at the **Integration** page.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
+:::info
+When moving the setup from development to production, register the production return URL in the Keap app and authorize the connection from the production site.
+:::
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Configure the Form
+### Map and test the form
 
-To use this integration on your form(s), you'll need to configure each form individually.
+1. In the form builder, open **Integrations → Keap** and enable the integration.
+2. Turn on **Map to Contacts** and map **First Name**, **Last Name**, and the other contact fields you want to send.
+3. For tags, also turn on **Map to Tags** and map the field that supplies the tag names.
+4. Save the form and submit a test entry. Confirm that the contact, any mapped company, and the expected tags appear in Keap.
 
-- Visit the form inside the form builder.
-- Click on the **Integrations** tab.
-- Click on **Keap** in the list of available integrations.
-- On the right side of the page:
-  - Enable the integration.
-  - Select the API endpoints you wish to map to.
-  - Map Freeform fields to the Keap fields as needed.
+:::info
+When mapping a **Billing Address: Region Code** such as `US-CA` or `CA-MB`, also map the **Billing Address: Country Code** using a three-letter code such as `USA`, `CAN`, or `GBR`.
+:::
 
 </StepMarkdown>
 </VerticalStepWrapper>
-
-:::info
-For mapping to Provinces or States, you'll map to the **Region** field. The **Region** field expects values like `US-CA` for California state in USA, or `CA-MB` for Manitoba province in Canada. When mapping to Regions, it's required you map the Country code as well.
-
-Country code mapping uses 3-digit codes like `USA` for United States of America, `CAN` for Canada, `GBR` for United Kingdom, etc.
-:::
-
-:::warning
-Please note that if you set this up initially on a development environment, you will need to update your callback URL and reauthorize the connection on your production environment. However, your settings and field mappings will remain intact.
-:::

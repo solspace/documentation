@@ -8,9 +8,7 @@ import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Google Tag Manager
 
-Freeform's [Google Tag Manager](https://tagmanager.google.com/) (GTM) integration pushes an event to the website's data layer after a completed, successful **AJAX submission**. You can map selected form fields to event parameters without writing JavaScript.
-
-Freeform pushes the data-layer event; a tag and trigger configured in GTM send it to Google Analytics or another destination.
+Track completed **AJAX submissions** with [Google Tag Manager](https://tagmanager.google.com/) (GTM). Freeform pushes an event and any mapped field values to the site’s data layer. A tag and trigger in GTM send the event to Google Analytics or another destination.
 
 ## Setup Instructions
 
@@ -20,16 +18,14 @@ Freeform pushes the data-layer event; a tag and trigger configured in GTM send i
 
 - Visit **Freeform → Integrations** and select **Google Tag Manager**.
 - Turn on **Enabled by default** if you want the integration enabled on forms by default. You can also enable it only on individual forms.
-- Leave **Container ID** blank if GTM is already installed on your website. Otherwise, enter your container ID, such as `GTM-XXXXXX`, to have Freeform load it. Freeform avoids loading the same container again when it is already present.
+- To use an existing GTM container, leave **Container ID** blank. To have Freeform load the container, enter its ID, such as `GTM-XXXXXX`.
 - Set a default **Event Name**, if desired, and save the integration.
-
-Use your website's existing tracking installation; you do not need to install another Google tag.
 
 </StepMarkdown>
 <StepMarkdown>
 ### Configure the Form
 
-- Open your form in the builder and enable AJAX submissions.
+- Open your form in the builder and turn on **Use AJAX** under [**Settings → Processing**](../forms/builder/settings.mdx#processing).
 - Visit **Integrations → Google Tag Manager** and turn on **Enabled**.
 - Set **Event Name** to the event you want GTM to receive, such as `generate_lead`. If left empty, Freeform uses `form-submission`.
 
@@ -70,7 +66,7 @@ For a GA4 event such as `generate_lead`:
 - Create a **Google Analytics: GA4 Event** tag using your existing Google tag's GA4 destination. Set its event name and attach the Custom Event trigger.
 - In the tag's event parameters, connect each parameter name to its matching Data Layer Variable.
 
-See Google's guides to [data-layer events and triggers](https://developers.google.com/tag-platform/tag-manager/datalayer) and [GA4 Event tags](https://support.google.com/tagmanager/answer/13034206?hl=en) for the GTM configuration steps. Test the workspace before publishing its changes.
+See Google’s guides to [Custom Event triggers](https://support.google.com/tagmanager/answer/7679219) and [GA4 Event tags](https://support.google.com/tagmanager/answer/13034206).
 
 :::info Sites using gtag.js directly
 This integration pushes to GTM's `dataLayer`; it does not call `gtag('event', ...)` directly. A site with only a direct Google tag installation needs its own event listener or a GTM setup to send these events to GA4.
@@ -80,7 +76,7 @@ This integration pushes to GTM's `dataLayer`; it does not call `gtag('event', ..
 <StepMarkdown>
 ### Test Successful and Failed Submissions
 
-Open GTM **Preview** and connect to your form using **Tag Assistant**.
+Open **Preview** in your GTM workspace and connect to the page with your form. Test the draft in Tag Assistant before publishing. [Preview and debug a GTM container](https://support.google.com/tagmanager/answer/6107056)
 
 - Submit a valid form. Confirm exactly one matching data-layer event and one firing of your GA4 Event tag, with the expected parameter values.
 - Submit with a validation error. Confirm that no completion event or GA4 tag fires.

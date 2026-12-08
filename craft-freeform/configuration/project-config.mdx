@@ -10,7 +10,7 @@ import { Badge } from '@site/src/components/utils';
 
 Freeform settings can all be controlled via Craft's [Project Config](https://craftcms.com/docs/5.x/system/project-config.html) file.
 
-## Available Config Settings<Badge type="feature" text="Improved in 5.13+, 5.14+, 5.18+" />
+## Available Config Settings<Badge type="feature" text="Improved in 5.13+, 5.14+, 5.18+, 5.19+" />
 
 The following example shows how Freeform settings are structured in Craft's Project Config. These values illustrate a configured site; they are not the installation defaults. See the [Settings reference](./settings/index.mdx) for configuration keys and defaults.
 
@@ -31,6 +31,7 @@ freeform:
     # GENERAL SETTINGS
 // highlight-end
     pluginName: ''
+    controlPanelIcon: clipboard-list
     defaultView: forms
     badgeType: all
     sitesEnabled: true
@@ -44,6 +45,27 @@ freeform:
     activityMaxRows: 100000
     externalIntegrationIcon: ''
     externalIntegrations: {}
+
+// highlight-start
+    # HEADLESS FORMS
+// highlight-end
+    headlessEnabled: false
+
+// highlight-start
+    # MCP
+// highlight-end
+    requireMcpDestructiveConfirmation: true
+    allowMcpSubmissionValues: false
+
+// highlight-start
+    # SUBMISSION REPLIES
+// highlight-end
+    allowEmailResponses: true
+    emailResponseWorkflow: optional
+    emailResponseSubject: 'Re: @subject'
+    emailResponseGreeting: 'Hi @firstName,'
+    emailResponseSignature: 'The support team'
+    emailReplyRetentionDays: 30
 
 // highlight-start
     # ELEMENT FIELD TYPE
@@ -440,8 +462,9 @@ GENERAL INFO
 GENERAL SETTINGS
 // highlight-end
 ← Custom Plugin Name (Pro).
+← Control Panel Icon (Pro). Use a Craft icon name such as 'clipboard-list', or leave empty for the Freeform logo (NEW IN 5.19.5+).
 ← Default CP View. Options are 'forms' or 'submissions'.
-← Plugin Badge. Options are: '', 'all', 'notices', 'errors', 'submissions', or 'spam'.
+← Plugin Badge. Options are: '', 'all', 'notices', 'errors', 'submissions', 'spam', 'integrations', or 'errors-with-integrations'. The last two require 5.19.5+.
 ← Site-Aware Forms
 ← Queue Job Priority. Leave empty to use the Craft default of '1024' (NEW IN 5.5.6+)
 ← Allowed Upload Volumes for all File Upload fields (NEW IN 5.18+)
@@ -453,6 +476,27 @@ GENERAL SETTINGS
 ← Maximum rows of logging activity to keep (NEW IN 5.18+)
 ← Icon to be used for External Integrations. Defaults to Freeform icon when empty (NEW IN 5.18+)
 ← Which external integrations are enabled. Defaults to ALL enabled when empty (NEW IN 5.18+)
+
+// highlight-start
+HEADLESS FORMS
+// highlight-end
+← Enable the Headless API globally. Set Public Headless Access separately for each form (NEW IN 5.19.5+).
+
+// highlight-start
+MCP
+// highlight-end
+← Require Craft approval before MCP clients apply destructive form changes (NEW IN 5.19.0+).
+← Allow authorized MCP clients to read individual submission answers (NEW IN 5.19.0+).
+
+// highlight-start
+SUBMISSION REPLIES (PRO)
+// highlight-end
+← Allow staff with permission to send email replies from submissions (NEW IN 5.19.1+).
+← Reply workflow. Options are 'optional', 'expected', or 'trackUntilReplied' (NEW IN 5.19.1+).
+← Default subject. Use @subject for the submission title (NEW IN 5.19.1+).
+← Default opening greeting. Use @name or @firstName to personalize it (NEW IN 5.19.1+).
+← Default plain-text signature for replies (NEW IN 5.19.1+).
+← Days to retain sent replies. Use null to disable automatic cleanup (NEW IN 5.19.4+).
 
 // highlight-start
 ELEMENT FIELD TYPE

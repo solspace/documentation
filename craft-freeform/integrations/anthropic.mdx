@@ -4,88 +4,58 @@ description: Anthropic (Claude) AI integration for Freeform 5.x in Craft CMS.
 ---
 
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
-import { Badge, Photo } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 
 # Anthropic AI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.13+" />
 
-This integration allows you to use [Anthropic](https://anthropic.com/)'s AI models for processing in form submissions.
+Use Anthropic’s **Claude** models in Freeform to [process form submissions with AI fields](../forms/fields/ai.mdx#ai). You can also use a compatible model to [create forms from a prompt, PDF, or image](../forms/builder/create-with-ai.mdx).
 
-Once you enable and configure an AI integration, various AI functionality becomes available in Freeform, including the [AI field type](../forms/fields/ai.mdx#ai). Use it to provide a system prompt with instructions for how the model should process submission data (e.g., categorization, summarization, sentiment analysis, content generation). Specify the exact output format you need.
-
-## Create Forms from PDFs and Images<Badge type="feature" text="New in 5.17+" />
-
-Use this enabled integration with **Create with AI** to generate editable Freeform fields from a text prompt or compatible reference files. File support depends on the model configured here. See [Create Forms with AI](../forms/builder/create-with-ai.mdx) for supported files, model compatibility, and the review workflow.
+:::warning[Claude Sonnet 4.5 retired on November 30, 2026]
+Anthropic’s Claude API retired `claude-sonnet-4-5` and `claude-sonnet-4-5-20250929`. If you use either model, open **Freeform → Integrations → Anthropic**, choose Claude Sonnet 5.5 or another supported model, and save. Retest the workflows that use the connection, including form generation from a PDF or image if applicable. [Anthropic’s retirement notice](https://platform.claude.com/docs/en/about-claude/model-deprecations)
+:::
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
 <StepMarkdown>
 
-### Create & get API Key from Anthropic
+### Create an API key
 
-Visit the [console area](https://console.anthropic.com/) on the Anthropic site to get your API key.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Integration
-
-- Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-- Find _Anthropic_ in the list of **service providers**.
-- Copy and paste your API key into the integration in Freeform.
+In the [Claude Console](https://platform.claude.com/keys/api-keys), choose **Create key** and create a **Developer API key** scoped to one workspace. Copy the key when it appears. [Anthropic’s API key guide](https://platform.claude.com/docs/en/get-api-key)
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Choosing a Model
+### Choose a model {#choosing-a-model}
 
-After entering your **API Key**, Freeform loads model choices from the provider. Use the searchable **Model** dropdown to select a model, or click **Refresh models** to reload the list.
+Go to **Freeform → Integrations → AI** and select **Anthropic**. Enter the key in **API Key**, or reference a Craft environment variable such as `$ANTHROPIC_API_KEY`. Search the **Model** dropdown for a model available to your key. Use **Refresh models** to reload the list, or choose **Other / Custom model ID** to enter the exact ID if it is missing.
 
-To enter a model manually, select **Other / Custom model ID** and enter its exact ID. This is also available if the model list cannot be loaded or your model is not listed. The model must be accessible to your API key and compatible with Freeform's integration.
+Try `claude-haiku-5-5` for simple classification or `claude-sonnet-5-5` for more complex prompts, if the models are available to your key. [Anthropic’s model catalog](https://platform.claude.com/docs/en/models/overview)
 
-:::info
-When choosing a model, consider that AI processing can potentially hold up form submission processing for the user submitting the form, so try to choose a more light-weight model.
+Adjust **Max Tokens** if the output is cut short. An AI field can set its own **Max Tokens Override**.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Save and verify the connection {#authorize-the-integration}
+
+Make sure the connection is enabled, then save and click **Verify credentials**. **Authorized** confirms Freeform can reach the provider with the key. Run the workflow below to verify that the selected model can do the work you need.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Test your workflow {#configure-the-form}
+
+<span id="add-an-ai-field" />
+
+- **Process a submission.** Add an AI field, choose the Anthropic connection under **AI Integration**, and enter a **System Prompt** and **Fields to Process**. Save the form, submit a test entry, and check the result. [AI field setup](../forms/fields/ai.mdx#ai)
+- **Create a form.** Open **Forms → Add new form → Create with AI** and select the connection. Generate a small form with Craft’s queue running. If you plan to use a PDF or image, test with a representative file and a compatible model. [Create with AI](../forms/builder/create-with-ai.mdx)
+
+:::info[Queue processing]
+For AI fields on forms that store submissions, enable **Use Queue for AI Processing** in **Freeform → Settings → Queue Processing** so visitors can finish submitting while the AI job runs. [Queue Processing](../configuration/settings/queue-processing.mdx#use-queue-for-ai-fields)
+
+If your site relies on Craft’s web queue runner and gets little control panel traffic, activate Form Monitor and turn on **Use Queue Pinging Service** to trigger the queue at regular intervals. [Freeform’s Queue Pinging Service](../configuration/settings/queue-processing.mdx#managed-pinger-enabled)
 :::
-
-#### Recommended Models
-
-- ⚡ `claude-haiku` — fast + cheap
-  - Lightweight tasks
-- ⚖️ `claude-sonnet` — best
-  - Most use cases
-- 🧠 `claude-opus` — smartest
-  - Deep reasoning / critical tasks
-
----
-
-- Configure the Max Tokens setting. This can be overrided per form.
-- Click the **Save** button.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Authorize the Integration
-
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Form
-
-To use this integration on your form(s), you'll need to configure each form individually.
-
-- Visit the form inside the form builder.
-- Click on the **Integrations** tab.
-- Click on **Anthropic** in the list of available integrations.
-- On the right side of the page:
-  - Enable the integration.
 
 </StepMarkdown>
 </VerticalStepWrapper>
-
-## Add an AI Field
-
-If you'd like to use the AI field in your forms, check out the [AI field](../forms/fields/ai.mdx#ai) documentation for further instruction.

@@ -7,7 +7,7 @@ import Link from '@docusaurus/Link';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import { Photo } from '@site/src/components/utils';
+import { Badge, Photo } from '@site/src/components/utils';
 import { IntegrationCatalogGroup, SearchableIntegrationCatalog } from '@site/src/components/docs';
 import { integrationGroups, alphabeticalIntegrations, customIntegrations } from './catalog';
 import styles from './integrations.module.css';
@@ -112,9 +112,20 @@ For CAPTCHA and spam blocking integrations with **Enabled by default**, that set
 
 Integration settings remain accessible when Craft's `allowAdminChanges` setting is `false`.
 
-<details>
-<summary>View the Integrations settings page</summary>
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/integrations.jpg')}
+  alt="Authorized Salesforce connection in Orbit Studio, with a fictional OAuth callback URL and environment variable placeholders for credentials"
+/>
 
-<Photo img={require('@site/static/img/craft/freeform/v5/configuration/integrations.jpg')} alt="Integrations settings" />
+## Integration Status<Badge type="feature" text="New in 5.19.5+" /> {#integration-status}
 
-</details>
+Open **Freeform → Settings → Integrations → Integration Status** to review configured connections, connection errors, provider changes, and the forms affected. Select **Review** to open a connection or **Notice** to see the provider update and any migration steps.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/integration-status-dashboard.png')}
+  alt="Orbit Studio’s Integration Status dashboard showing one connection that needs attention, two upcoming changes with affected forms, and the Recent Provider Updates feed"
+/>
+
+Freeform runs background checks for eligible connections through Craft's queue. To check a connection immediately, open it and select **Check connection** where available. If a check fails, review the error and use **Retry check**, **Reconnect**, or **Verify credentials** as offered. With Activity Logging enabled, you can review connection failures and recoveries in the [Activity Log](../configuration/settings/logs.mdx).
+
+In Pro, add the [Integration Status widget](../submissions/widgets.mdx#integration-status-widget) to the Forms dashboard. You can also show integration notices in the [Plugin Badge](../configuration/settings/general.mdx#badge-type).

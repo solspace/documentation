@@ -1,100 +1,58 @@
 ---
 title: 'Zoho'
-description: Zoho integration for Freeform 5.x in Craft CMS.
+description: Send Freeform 5.x submissions to leads, deals, contacts, and accounts in Zoho CRM.
 ---
 
-import { Badge, PrimaryButtonWithLink } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Zoho CRM<Badge type="pro" text="Pro" /><Badge type="feature" text="Revised in 5.0+" />
 
-This guide assumes you have a [Zoho CRM](https://www.zoho.com/crm/) account already.
-
-## Compatibility
-
-Uses OAuth flow on `v2` of the REST API.
-
-### Endpoints
-
-Maps data to the following modules:
-
-<div class="horizontal-list">
-  - **Leads**
-  - **Deals**
-  - **Contacts**
-  - **Accounts**
-</div>
-
-<br />
-Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />
-
-### Fields
-
-Maps data to the following field types:
-
-<div class="horizontal-list">
-  - **Standard**
-  - **Custom**
-</div>
+Connect [Zoho CRM](https://www.zoho.com/crm/) to send submissions to **Leads**, **Deals**, **Contacts**, and **Accounts**. Freeform uses OAuth 2.0 and the Zoho CRM REST API v2.
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
-  <StepMarkdown>
-    ### Prepare Freeform's end for Integration
+<StepMarkdown>
 
-    - Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-    - Find _Zoho_ in the list of **service providers**.
-    - Copy the URL in the **OAuth 2.0 Return URI** field to your clipboard.
-    - Leave this page open.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Prepare Zoho's end for Integration
+### Copy Freeform’s return URI
 
-    - Go to the Zoho _Developer Console_ website ([accounts.zoho.com/developerconsole](https://accounts.zoho.com/developerconsole)).
-    - Click the **Add Client** button to begin:
-      - Choose the **Server-based Applications** card
-      - For **Client Name**, enter whatever you like, e.g. `My Website`.
-      - For **Homepage URL**, enter the URL of the website you're using this integration on, e.g. `https://my-precio.us`.
-      - For **Authorized Redirect URIs**, paste the automatically generated **OAuth 2.0 Return URI** from Freeform.
-      - Then click **Create** to save the new Client ID.
-    - On the next page, take note and copy the _Client ID_ and _Client Secret_ tokens.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Prepare the Connection
+Go to **Freeform → Integrations → CRM** and select **Zoho**. Copy the **OAuth 2.0 Return URI** from the environment you want to authorize.
 
-    - Flip back to the Freeform CP browser tab.
-    - Enter Zoho credentials in the next 2 fields:
-      - Paste the Zoho **Client ID** value into the **Client ID** field in Freeform.
-      - Paste the Zoho **Client Secret** value into the **Client Secret** field in Freeform.
-    - Click the **Save** button.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Finish the Connection
+</StepMarkdown>
+<StepMarkdown>
 
-    - After the integration is saved, you will see an **Authorize** button appear.
-    - Click the **Authorize** button.
-      - A popup will load the Zoho OAuth page to allow permissions.
-        - If not currently logged in, fill in your credentials.
-        - Click **Allow** when asked for permissions.
-      - The popup will then close and you're be back at the **Integration** page.
-    - If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Configure the Form
+### Register a server-based application
 
-    To use this integration on your form(s), you'll need to configure each form individually.
+In the [Zoho API Console](https://api-console.zoho.com/), sign in with your Zoho account and create a **Server-based Applications** client. Enter a client name and your site’s **Homepage URL**. Paste the exact URI from Freeform into **Authorized Redirect URIs**, create the client, and copy its **Client ID** and **Client Secret**. [Zoho’s application registration guide](https://www.zoho.com/developer/oauth/register-app.html)
 
-    - Visit the form inside the form builder.
-    - Click on the **Integrations** tab.
-    - Click on **Zoho** in the list of available integrations.
-    - On the right side of the page:
-      - Enable the integration.
-      - Select the API endpoints you wish to map to.
-      - Map Freeform fields to the Zoho CRM fields as needed.
-  </StepMarkdown>
+</StepMarkdown>
+<StepMarkdown>
+
+### Save and authorize the connection {#finish-the-connection}
+
+Enter the **Client ID** and **Client Secret** in Freeform, save, and click **Authorize**. Sign in to the Zoho CRM organization you want to connect and grant access using a user who can read module and field settings and create or update records in the modules you plan to use.
+
+For a Zoho sandbox or developer organization, use the corresponding mode under **Advanced settings** and authorize against that organization. When moving from staging to production, add the production return URI to the Zoho client and authorize from the production control panel.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Map and test the form {#configure-the-form}
+
+In the form builder’s **Integrations** tab, enable Zoho. Turn on **Map Leads**, **Map Deals**, **Map Account**, or **Map Contact** for the modules you want to send to. Map the required fields for your Zoho layouts, including any required custom fields. Save the form and send a test submission. Confirm that the expected records, values, and links appear in Zoho.
+
+</StepMarkdown>
 </VerticalStepWrapper>
 
-:::warning
-Please note that if you set this up initially on a development environment, you will need to update your callback URL and reauthorize the connection on your production environment. However, your settings and field mappings will remain intact.
-:::
+## How records are matched
+
+- **Leads and deals:** Freeform sends a create request for each mapped record. For deals, set **Deal Stage** to a stage in your Zoho pipeline. When the setting is unset, Freeform uses `Qualification`.
+- **Accounts and contacts:** Zoho creates or updates accounts by **Account Name** and contacts by **Email**. Test again with the same name or email and a changed value to confirm the intended record is updated.
+- **Related records:** When the same submission maps an account, contact, and deal, Freeform uses the returned record IDs to link them. If the form maps both a contact and a deal, set **Default Contact Role ID** to the Zoho role you want on the deal.
+
+## Troubleshooting
+
+- **Authorization fails:** Compare the exact Freeform return URI with the one saved in Zoho. If you use a different Zoho data center, check the client’s regional settings. [Zoho’s data center guide](https://www.zoho.com/crm/developer/docs/api/v8/multi-dc.html)
+- **A lead or contact is missing:** Check the Freeform integration log for Zoho’s response. Check the required name field in the destination layout. Zoho’s announced API changes allow layouts to require **First Name** or **Last Name**. [Zoho’s mandatory field update](https://help.zoho.com/portal/en/community/topic/crm-developer-update-mandatory-field-behavior-changes-in-zoho-crm-apis)
+- **Requests fail with a TLS error:** Zoho is ending support for older cipher suites across all data centers by **December 31, 2026**. Test from the Craft server so the check uses the same runtime as Freeform. [Zoho’s TLS update and test](https://help.zoho.com/portal/en/community/topic/crm-security-update-deprecation-of-weak-tls-cipher-suites-action-required)

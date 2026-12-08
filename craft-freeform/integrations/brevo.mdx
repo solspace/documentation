@@ -3,79 +3,55 @@ title: 'Brevo'
 description: Brevo (formerly Sendinblue) integration for Freeform 5.x in Craft CMS.
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
-import { Badge, PrimaryButtonWithLink } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Brevo<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.15.17+" />
 
-This guide assumes you have an [Brevo](https://www.brevo.com) account already.
-
-## Compatibility
-
-Uses `v3` of the REST API.
-
-### Endpoints
-
-Maps data to the following endpoints:
-
-- **Contact**
-
-Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />
-
-### Fields
-
-Maps data to the following field types:
-
-- **Contact Attributes**
-
-## Duplicate Check & Update
-The following duplicate checks are available on:
-
-- **Contact**
-  - _Email Address_ - will update other details if it matches instead of creating a new contact.
+Connect [Brevo](https://www.brevo.com), formerly **Sendinblue**, to add or update contacts from Freeform submissions and add them to a list. Freeform connects to Brevo’s v3 API with a standard API key.
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
-  <StepMarkdown>
-    ### Create & get API Key from Brevo
+<StepMarkdown>
 
-    - Go to the [Brevo website](https://www.brevo.com) and log into your account.
-    - At the top right corner, click on the gear icon.
-    - On the next page, click the **SMTP & API** subnav option near the middle of the page.
-    - Click the **API Keys & MCP** tab and then **Generate API key** button.
-    - Fil in the **Key name** field, select an **Expiry** option and click **Generate**.
-    - Copy the value in the **API key** field.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Set up Integration on your site
+### Create a Brevo API key {#create--get-api-key-from-brevo}
 
-    - Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-    - Find _Brevo_ in the list of **service providers**.
-    - Paste the **API Key** value from Brevo into the **API Key** field in Freeform.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Authorize the Integration
+In Brevo, go to **Settings → SMTP & API → API Keys & MCP** and select **Generate API key**. Name the key, choose an expiry, and copy the key when Brevo displays it. Leave **Create MCP server API key** off.
 
-    - Click the **Save** button.
-    - After the integration is saved, you will see an **Authorize** button appear.
-    - Click the **Authorize** button.
-    - If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-  </StepMarkdown>
-  <StepMarkdown>
-    ### Configure the Form
-    To use this integration on your form(s), you'll need to configure each form individually.
+If you restrict the key’s permissions, allow **Account → Read** for credential verification and **Contacts → All** for reading lists and contact attributes and creating or updating contacts.
 
-    - Visit the form inside the form builder.
-    - Click on the **Integrations** tab.
-    - Click on **Brevo** in the list of available integrations.
-    - On the right side of the page:
-        - Enable the integration.
-        - Choose a Freeform field to be the target opt-in field.
-        - Select a mailing list that new users should be subscribed to.
-        - Select the API endpoints you wish to map to.
-        - Map Freeform fields to the Brevo fields as needed.
-  </StepMarkdown>
+- [Create and manage API keys](https://help.brevo.com/hc/en-us/articles/209467485-Create-and-manage-your-API-keys)
+- [About API key permissions](https://help.brevo.com/hc/en-us/articles/40158285046930-About-API-key-permissions)
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Save and verify the connection {#set-up-integration-on-your-site}
+
+Go to **Freeform → Integrations → Email Marketing** and select **Brevo**. Enter the **API Key**, click **Save**, then click **Verify credentials**. An **Authorized** status confirms Freeform can reach your Brevo account.
+
+If verification fails, check that the key is active and that Brevo allows API requests from your Craft server’s outbound IP address. If verification passes but lists or attributes are missing, check the key’s **Contacts** permissions. [Brevo’s IP authorization guide](https://help.brevo.com/hc/en-us/articles/5740111683858-Authorize-and-block-IP-addresses-for-API-security)
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Configure the form
+
+Enable the Brevo connection in the form builder’s **Integrations** tab. Choose the **Target Email Field** and destination **Mailing List**. If you only want opted-in submissions sent to Brevo, select an **Opt-in Field**. Freeform skips the integration when that field is unchecked.
+
+Under **Contact Attributes**, map the fields you want to send to Brevo, then save the form. The opt-in field controls whether Freeform sends the submission. The built-in connection sends contacts directly to Brevo’s Contacts API and does not initiate Brevo’s double opt-in confirmation flow.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Test the connection
+
+Submit to a test list and verify the contact’s list membership and mapped attributes. Submit again with the same email and a changed attribute to confirm the existing contact is updated. If you configured an **Opt-in Field**, also test an unchecked submission.
+
+</StepMarkdown>
 </VerticalStepWrapper>
+
+:::note[Matching contacts]
+Freeform asks Brevo to update existing contacts and merge identifier conflicts. If a mapped identifier such as an SMS or WhatsApp number belongs to a different contact, Brevo can merge the records. Map those identifiers only when they belong to the person submitting the form. [Brevo’s contact API](https://developers.brevo.com/reference/create-contact)
+:::

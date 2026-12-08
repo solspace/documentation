@@ -4,96 +4,63 @@ description: OpenAI integration for Freeform 5.x in Craft CMS.
 ---
 
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
-import { Badge, Photo } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 
 # OpenAI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.12+" />
 
-This integration allows you to use [OpenAI](https://openai.com)'s AI models for processing in form submissions.
+Use OpenAI’s **GPT** models in Freeform to [process form submissions with AI fields](../forms/fields/ai.mdx#ai). You can also use a compatible model to [create forms from a prompt, PDF, or image](../forms/builder/create-with-ai.mdx).
 
-Once you enable and configure an AI integration, various AI functionality becomes available in Freeform, including the [AI field type](../forms/fields/ai.mdx#ai). Use it to provide a system prompt with instructions for how the model should process submission data (e.g., categorization, summarization, sentiment analysis, content generation). Specify the exact output format you need.
+:::warning[OpenAI model shutdown on December 11, 2026]
+OpenAI is shutting down `gpt-5`, `gpt-5-mini`, `gpt-5-nano`, `gpt-5-pro`, `o3`, and `o3-pro`, including the dated snapshots listed in [OpenAI’s shutdown schedule](https://developers.openai.com/api/docs/deprecations#upcoming-deprecations).
 
-## Create Forms from PDFs and Images<Badge type="feature" text="New in 5.17+" />
-
-Use this enabled integration with **Create with AI** to generate editable Freeform fields from a text prompt or compatible reference files. File support depends on the model configured here. See [Create Forms with AI](../forms/builder/create-with-ai.mdx) for supported files, model compatibility, and the review workflow.
+If you use one of these models, open **Freeform → Integrations → OpenAI** and review the saved **Model**. Choose a supported replacement available to your API key, save, and test **Create with AI** and a representative form submission if you use those workflows.
+:::
 
 ## Setup Instructions
 
 <VerticalStepWrapper>
 <StepMarkdown>
 
-### Create & get API Key from OpenAI
+### Create an API key
 
-Visit your [account settings area](https://platform.openai.com/api-keys) on the OpenAI site to get your API key.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Integration
-
-- Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-- Find _OpenAI_ in the list of **service providers**.
-- Copy and paste your API key into the integration in Freeform.
+In the [OpenAI API platform](https://platform.openai.com/api-keys), select the project you want Freeform to use and choose **Create new secret key**. Copy the key when it appears. ChatGPT users also need a key from the API platform to connect Freeform. [OpenAI’s project and key guide](https://help.openai.com/en/articles/9186755-managing-projects-in-the-api-platform)
 
 </StepMarkdown>
 <StepMarkdown>
 
-### Choosing a Model
+### Choose a model {#choosing-a-model}
 
-After entering your **API Key**, Freeform loads model choices from the provider. Use the searchable **Model** dropdown to select a model, or click **Refresh models** to reload the list.
+Go to **Freeform → Integrations → AI** and select **OpenAI**. Enter the key in **API Key**, or reference a Craft environment variable such as `$OPENAI_API_KEY`. Search the **Model** dropdown for a model available to your key. Use **Refresh models** to reload the list, or choose **Other / Custom model ID** to enter the exact ID if it is missing.
 
-To enter a model manually, select **Other / Custom model ID** and enter its exact ID. This is also available if the model list cannot be loaded or your model is not listed. The model must be accessible to your API key and compatible with Freeform's integration.
+For simple tasks such as classifying submissions, try `gpt-6-luna` if your key can access it. Compare output quality and response time before moving to a larger model. [OpenAI’s model catalog](https://developers.openai.com/api/docs/models)
 
-:::info
-When choosing a model, consider that AI processing can potentially hold up form submission processing for the user submitting the form, so try to choose a more light-weight model.
+#### Reasoning Effort and Max Tokens<Badge type="feature" text="New in 5.17.2+" /> {#reasoning-effort}
+
+- **Reasoning Effort.** Start with **Model default** to use the model’s default. Freeform offers **Low**, **Medium**, **High**, **Extra high**, and **Maximum**. Choose an override supported by your model. Lower effort can speed up simple AI-field tasks. Higher effort can help with complex form generation and may take longer or use more tokens. [OpenAI’s reasoning guide](https://developers.openai.com/api/docs/guides/reasoning#reasoning-effort)
+- **Max Tokens.** This limit covers both reasoning and generated output. If form generation is cut short, increase the limit or try generating a smaller section. For a single AI field, use **Max Tokens Override** to change its limit.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Save and verify the connection {#authorize-the-integration}
+
+Make sure the connection is enabled, then save and click **Verify credentials**. **Authorized** confirms Freeform can reach the provider with the key. Run the workflow below to verify that the selected model can do the work you need.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Test your workflow {#configure-the-form}
+
+<span id="add-an-ai-field" />
+
+- **Process a submission.** Add an AI field, choose the OpenAI connection under **AI Integration**, and enter a **System Prompt** and **Fields to Process**. Save the form, submit a test entry, and check the result. [AI field setup](../forms/fields/ai.mdx#ai)
+- **Create a form.** Open **Forms → Add new form → Create with AI** and select the connection. Generate a small form. If you plan to use a PDF or image, test with a representative file and a compatible model. For compatible models, you can reopen **Create with AI** in the same browser tab to resume background generation. Other models use Craft’s queue. [Resumable OpenAI generation](../forms/builder/create-with-ai.mdx#resumable-openai-generation) [Create with AI](../forms/builder/create-with-ai.mdx)
+
+:::info[Queue processing]
+For AI fields on forms that store submissions, enable **Use Queue for AI Processing** in **Freeform → Settings → Queue Processing** so visitors can finish submitting while the AI job runs. [Queue Processing](../configuration/settings/queue-processing.mdx#use-queue-for-ai-fields)
+
+If your site relies on Craft’s web queue runner and gets little control panel traffic, activate Form Monitor and turn on **Use Queue Pinging Service** to trigger the queue at regular intervals. [Freeform’s Queue Pinging Service](../configuration/settings/queue-processing.mdx#managed-pinger-enabled)
 :::
-
-#### Recommended Models
-
-- ⚡ `gpt-nano` — fast + cheap
-  - High-volume, simple tasks
-- ⚖️ `gpt-mini` — balanced
-  - Balance of speed + intelligence
-- 🧠 `gpt-astra` — smartest
-  - Complex reasoning, coding, agents
-
----
-
-- Configure **Reasoning Effort** and **Max Tokens** as needed; see [Reasoning Effort](#reasoning-effort) below.
-- Click the **Save** button.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Authorize the Integration
-
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Form
-
-To use this integration on your form(s), you'll need to configure each form individually.
-
-- Visit the form inside the form builder.
-- Click on the **Integrations** tab.
-- Click on **OpenAI** in the list of available integrations.
-- On the right side of the page:
-  - Enable the integration.
 
 </StepMarkdown>
 </VerticalStepWrapper>
-
-## Reasoning Effort<Badge type="feature" text="New in 5.17.2+" /> {#reasoning-effort}
-
-The integration's **Reasoning Effort** setting offers **Model default**, **Low**, **Medium**, **High**, **Extra high**, and **Maximum**. **Model default** leaves the choice to OpenAI. An explicit level requires a model that supports it; a higher setting can take longer and use more tokens.
-
-**Max Tokens** sets the response allowance, including reasoning and generated content. Large generated forms or higher reasoning levels may need a larger allowance. If form generation reports that the response was cut short, increase this limit or generate a smaller section.
-
-Compatible OpenAI models use [resumable background generation](../forms/builder/create-with-ai.mdx#resumable-openai-generation) for **Create with AI**. Reopen the dialog in the same browser tab to check progress and retrieve the result. This form-creation workflow is separate from processing AI fields during a visitor's submission.
-
-## Add an AI Field
-
-If you'd like to use the AI field in your forms, check out the [AI field](../forms/fields/ai.mdx#ai) documentation for further instruction.

@@ -3,87 +3,50 @@ title: 'Supabase'
 description: Supabase integration for Freeform 5.x in Craft CMS.
 ---
 
-import { Badge, PrimaryButtonWithLink } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
 # Supabase<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.17+" />
 
 Send Freeform submissions to an existing Supabase database table. This Pro integration appears under **Other** and creates one row per submission using the Supabase Data API. It supports per-form table selection, column mappings, conditional integration rules, and Freeform's existing integration queue settings.
 
-## Supported Values
-
-- Text, UUIDs, and enums: scalar text values. Multiple selected values mapped to a text column become comma-separated text. Enum values must match the database choices.
-- Integers: signed whole numbers, including zero. Large integer strings are preserved for PostgreSQL to validate.
-- Numeric and decimal columns: numeric strings preserve their decimal precision. Use a dot as the decimal separator.
-- Booleans: preserve `false` and `0`; Checkbox fields use their checked state.
-- Date and timestamp columns: Date & Time fields are converted automatically. Custom values should use `YYYY-MM-DD` for dates and ISO 8601 for timestamps. Include a timezone offset when mapping to a timezone-aware column.
-- PostgreSQL arrays: selected options remain a JSON array. A custom JSON array such as `["news", "events"]` is also supported. PostgreSQL validates the array's element types.
-- JSON and JSONB: structured field values (including Table fields) stay structured. Custom text must contain valid JSON. Empty objects remain objects.
-
-Empty text and null values are omitted so database defaults can apply. Explicit zero, false, and empty arrays are retained. PostgreSQL still enforces column types, required values, foreign keys, and constraints. File Upload fields do not copy files into Supabase Storage; store a suitable reference through a custom mapping if needed.
-
-## Optional Duplicate Prevention
-
-To make repeated deliveries of a saved submission safe:
+## Setup Instructions
 
 <VerticalStepWrapper>
 <StepMarkdown>
-
-Add a `text` or `uuid` column with a **UNIQUE** constraint, such as `freeform_submission_uid` in the example table.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Enter that column name in **Submission UID Column**.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Keep Freeform submission storage enabled.
-
-</StepMarkdown>
-</VerticalStepWrapper>
-
-Freeform fills this column with the saved submission UID. Supabase ignores a repeated insert for the same UID without updating the existing row. This setting overrides any regular mapping for that column. Without it, each delivery inserts a new row. Separate submissions from the same visitor still create separate rows.
-
-This does not add automatic retries or a historical backfill. Delivery uses Freeform's existing integration processing, logging, spam/consent checks, and optional queue behavior. When an HTTP request fails, Freeform logs the status without retaining the authenticated request or secret key. An HTTP timeout may happen after an insert has committed; the unique UID column allows a deliberate repeat delivery without creating a duplicate.
-
-## Setup Instructions
-
 
 ### Prepare Supabase
 
-<VerticalStepWrapper>
-<StepMarkdown>
+Create a table with columns for the values you want to collect. In Supabase, enable the **Data API** and expose the table’s schema, usually `public`. Enable OpenAPI support so Freeform can discover tables and columns.
 
-Create a table in your Supabase project with columns for the values you want to collect.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Enable the **Data API** and expose the table's schema (usually `public`). OpenAPI support must also be enabled for table and column discovery.
+Grant the `service_role` database role access to the schema and permission to insert into the table. New tables in `public` require explicit grants before the Data API can access them. Database-generated values may require sequence privileges. Keep **Row Level Security** enabled for public clients. Freeform’s server-side secret key bypasses RLS. [Supabase’s Data API grants announcement](https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically)
 
 </StepMarkdown>
 <StepMarkdown>
 
-The `service_role` database role must have access to the schema and permission to insert into the table. Database-generated values may also require sequence privileges. Duplicate prevention needs access to the unique column used for conflict detection.
+### Save and verify the connection {#configure-freeform}
+
+In **Freeform → Integrations → Other**, add **Supabase**. Enter your project’s HTTPS base URL in **Project URL**, a server-side `sb_secret_...` key in **Secret API Key**, and the exposed schema in **Database Schema**. Save and click **Verify credentials**. The check verifies access to the schema’s API metadata. A form submission verifies insert permissions.
+
+All three settings accept environment variables. Store the secret on your server and reference it in Freeform as `$SUPABASE_SECRET_KEY`.
+
+For an existing connection using a legacy `service_role` key, switch to an `sb_secret_...` key before Supabase starts deprecating legacy keys in early 2027. Save, verify credentials, and confirm that a test submission creates a row. [Supabase’s API key migration guide](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys)
 
 </StepMarkdown>
 <StepMarkdown>
 
-Keep **Row Level Security** enabled for public clients. Freeform's server-side secret key bypasses RLS, so public insert policies are not needed.
+### Map and test the form {#configure-each-form}
 
-</StepMarkdown>
-<StepMarkdown>
+In the form builder’s **Integrations** tab, enable Supabase and select the **Supabase Table**. Map the columns you want to populate. You can map fields, constants, and Twig values such as `{{ submission.uid }}` or `{{ form.handle }}`. Leave generated columns and database defaults unmapped. Map a primary key if the table requires you to supply it.
 
-Copy your project's HTTPS URL and a **secret API key** (`sb_secret_...`) from the Supabase dashboard. A legacy `service_role` key is also supported. Publishable keys and legacy `anon` keys are not supported.
+Save the form and submit a test entry. Verify the new row in Supabase. Use the mapping refresh button after changing the table’s columns.
 
 </StepMarkdown>
 </VerticalStepWrapper>
 
-Use schema, table, and column names containing only letters, numbers, and underscores, beginning with a letter or underscore. HTTPS custom domains and self-hosted project URLs are supported. URLs must not contain credentials, an API path, query parameters, or fragments.
+## Example table
 
-For example, create a table in the Supabase SQL editor:
+Run this example in the Supabase SQL Editor to create a destination table. Use the project’s base URL without an API path, and use letters, numbers, or underscores for schema, table, and column names. Start identifiers with a letter or underscore.
 
 ```sql
 create table public.freeform_submissions (
@@ -103,72 +66,23 @@ grant select, insert on public.freeform_submissions to service_role;
 grant usage, select on sequence public.freeform_submissions_id_seq to service_role;
 ```
 
+## Supported Values
 
-### Configure Freeform
+- Text, UUIDs, and enums: scalar text values. Multiple selected values mapped to a text column become comma-separated text. Enum values must match the database choices.
+- Integers: signed whole numbers, including zero. Large integer strings are preserved for PostgreSQL to validate.
+- Numeric and decimal columns: numeric strings preserve their decimal precision. Use a dot as the decimal separator.
+- Booleans: preserve `false` and `0`; Checkbox fields use their checked state.
+- Date and timestamp columns: Date & Time fields are converted automatically. Custom values should use `YYYY-MM-DD` for dates and ISO 8601 for timestamps. Include a timezone offset when mapping to a timezone-aware column.
+- PostgreSQL arrays: selected options remain a JSON array. A custom JSON array such as `["news", "events"]` is also supported. PostgreSQL validates the array's element types.
+- JSON and JSONB: structured field values (including Table fields) stay structured. Custom text must contain valid JSON. Empty objects remain objects.
 
-<VerticalStepWrapper>
-<StepMarkdown>
+Empty text and null values are omitted so database defaults can apply. Explicit zero, false, and empty arrays are retained. PostgreSQL still enforces column types, required values, foreign keys, and constraints. File Upload fields do not copy files into Supabase Storage; store a suitable reference through a custom mapping if needed.
 
-Visit **Freeform → Integrations** and add **Supabase** under **Other**.
+## Optional Duplicate Prevention
 
-</StepMarkdown>
-<StepMarkdown>
+To avoid inserting a second row when deliberately resending a saved submission, add a `text` or `uuid` column with a **UNIQUE** constraint, such as `freeform_submission_uid` in the example. Set **Submission UID Column** to that column and keep Freeform submission storage enabled.
 
-Set **Project URL**, **Secret API Key**, and **Database Schema**.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Save the integration, click **Authorize** if shown, and check the connection status. Freeform uses the saved API key without a Supabase sign-in popup.
-
-</StepMarkdown>
-</VerticalStepWrapper>
-
-All three connection settings support environment variables. Store the secret in your site's `.env`, then reference it as `$SUPABASE_SECRET_KEY` in Freeform. The API key is encrypted when stored in Freeform's integration metadata, but an environment variable is recommended to keep the literal value out of project config. Credentials are not included in the form's frontend integration settings.
-
-```dotenv
-SUPABASE_PROJECT_URL=https://your-project.supabase.co
-SUPABASE_SECRET_KEY=sb_secret_your-key
-```
-
-
-### Configure Each Form
-
-<VerticalStepWrapper>
-<StepMarkdown>
-
-Open the form builder's **Integrations** tab and enable the Supabase integration.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Select the **Supabase Table**. The list includes API resources that support inserts in the configured schema.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Map Freeform fields to the columns you want to populate. You can also use the mapping's custom values for constants or Twig expressions such as `{{ submission.id }}`, `{{ submission.uid }}`, or `{{ form.handle }}`.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Leave generated IDs, generated columns, and columns with database defaults unmapped. OpenAPI metadata may not identify them all, so primary keys appear optional. Map a primary key if your table requires you to supply it.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Optionally enter a **Submission UID Column** as described below.
-
-</StepMarkdown>
-<StepMarkdown>
-
-Configure integration rules if needed, save the form, and submit it to verify the resulting row.
-
-</StepMarkdown>
-</VerticalStepWrapper>
-
-The mapping refresh button reloads the table's column definitions after schema changes. Table selection and cached fields are separate for each schema/table combination.
-
+Freeform fills this column with the saved submission UID, overriding any regular mapping for it. Supabase skips a repeated insert for the same UID and keeps the existing row. An HTTP timeout can happen after the insert commits, so the unique column helps when delivering the same submission again. Separate submissions each get their own UID. Delivery follows Freeform’s existing integration and queue settings. Duplicate prevention does not schedule retries or backfill earlier submissions.
 
 ## Troubleshooting
 
@@ -180,4 +94,8 @@ The mapping refresh button reloads the table's column definitions after schema c
 
 This integration sends new submissions to Supabase. Editing or deleting a Freeform submission does not synchronize changes back to Supabase. Supabase Auth, Storage uploads, Edge Function invocation, and two-way synchronization are separate workflows.
 
-[Supabase Data API](https://supabase.com/docs/guides/api) · [API keys](https://supabase.com/docs/guides/getting-started/api-keys) · [Custom schemas](https://supabase.com/docs/guides/api/using-custom-schemas)
+## Supabase references
+
+- [Data API](https://supabase.com/docs/guides/api)
+- [API keys](https://supabase.com/docs/guides/getting-started/api-keys)
+- [Custom schemas](https://supabase.com/docs/guides/api/using-custom-schemas)

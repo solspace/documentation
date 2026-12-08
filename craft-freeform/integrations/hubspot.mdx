@@ -6,191 +6,115 @@ description: HubSpot integration for Freeform 5.x in Craft CMS.
 import { Badge, PrimaryButtonWithLink } from '@site/src/components/utils';
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 
-# HubSpot<Badge type="pro" text="Pro" /><Badge type="feature" text="Improved in 5.0+" />
+# HubSpot<Badge type="pro" text="Pro" />
 
-Connect a [HubSpot](https://www.hubspot.com) account to map submissions to contacts, companies, and deals. For new connections, use [HubSpot (Service Key)](#hubspot-service-key). Existing connections can follow the [original HubSpot setup](#setup-instructions).
+Send Freeform submissions to [HubSpot](https://www.hubspot.com) to create or update contacts, companies, and deals.
+
+- **Setting up HubSpot?** Use [HubSpot (Service Key)](#hubspot-service-key), available in Freeform 5.19.1 and later.
+- **Already using HubSpot in Freeform?** Check the [March 2027 changes](#march-2027-changes) and follow the [migration steps](#switch-to-hubspot-service-key) if your connection uses the **Access Token** field.
 
 :::warning
-Please note this is a complete integration between Freeform and HubSpot and should NOT be used along with [HubSpot's "Collected Forms" javascript-based feature](https://knowledge.hubspot.com/forms/use-non-hubspot-forms). Otherwise, you may observe unintended behavior.
+Turn off HubSpot’s [Collected Forms](https://knowledge.hubspot.com/forms/use-non-hubspot-forms) feature for forms handled by Freeform. It can capture the same forms separately, including incomplete submissions.
 :::
 
-## HubSpot (Service Key)<Badge type="feature" text="New in 5.19.1+" /> {#hubspot-service-key}
+## Set up HubSpot (Service Key) {#hubspot-service-key}
 
-Use **HubSpot (Service Key)** from the CRM provider list for new connections. If you already use the original HubSpot connection, follow the [migration steps](#switch-to-hubspot-service-key).
+The Service Key connection uses HubSpot’s `2026-09` APIs for CRM records, properties, and associations.
 
 <VerticalStepWrapper>
-<StepMarkdown stepTitle="Create and authorize a service key">
+<StepMarkdown>
 
-Create a key in HubSpot under **Development → Keys → Service keys**. Grant read and write access for each object you plan to map. Freeform always needs `crm.objects.contacts.read` to authorize the key. [HubSpot’s service key guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys)
+### Create a service key
+
+In HubSpot, go to **Development → Keys → Service keys** and select **Create service key**. A super admin or a user with Developer tools access can create the key. Grant read and write access for each object you plan to map. Always include `crm.objects.contacts.read`, which Freeform uses to verify the connection. [HubSpot’s service key guide](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys)
 
 <span id="hubspot-scopes" />
 
-| CRM object | Read scope | Write scope |
-| --- | --- | --- |
-| Companies | `crm.objects.companies.read` | `crm.objects.companies.write` |
-| Contacts | `crm.objects.contacts.read` | `crm.objects.contacts.write` |
-| Deals | `crm.objects.deals.read` | `crm.objects.deals.write` |
+- **Contacts** need `crm.objects.contacts.read` and `crm.objects.contacts.write`.
+- **Companies** need `crm.objects.companies.read` and `crm.objects.companies.write`.
+- **Deals** need `crm.objects.deals.read` and `crm.objects.deals.write`.
 
-In Craft, add **HubSpot (Service Key)** under **Freeform → Integrations → CRM**. Enter the key or a Craft environment variable that contains it in **Service Key**, then save and click **Authorize**.
+Open the key, select **Show**, and copy it.
 
 </StepMarkdown>
-<StepMarkdown stepTitle="Map fields and test a submission">
+<StepMarkdown>
 
-Enable the new connection in the form builder's **Integrations** tab and choose which CRM objects to map.
+### Connect Freeform to HubSpot
 
-- **Contacts** match by the mapped email address. If there’s no match, Freeform creates a contact.
-- **Companies** match by the mapped domain, such as `example.com`. If there’s no match, Freeform creates a company.
-- **Deals** are created per submission by default. Map **Deal Name** and **Deal Stage**. If you use multiple pipelines, also map **Pipeline**. Use HubSpot’s internal pipeline and stage IDs. To update the same deal each time, enter its record ID in **Existing Deal Record ID**.
+In **Freeform → Integrations → CRM**, add **HubSpot (Service Key)**. Enter the key or reference a Craft environment variable in **Service Key**. Save and click **Verify credentials**. This checks read access to contacts.
 
-Save the form, send a test submission, and check the mapped records and associations in HubSpot. Freeform creates default associations between the records it creates or updates for that submission.
+</StepMarkdown>
+<StepMarkdown>
+
+### Map the form and test it
+
+In the form builder, open **Integrations**, enable the new connection, and turn on **Map to Contacts**, **Map to Companies**, or **Map to Deals** as needed. You can map writable standard and custom properties. Properties requiring sensitive or highly sensitive access are excluded from field discovery.
+
+| Record | How Freeform matches it | What to map |
+| --- | --- | --- |
+| Contact | Updates a contact with the mapped email or creates one if there’s no match. | Map **Email** to match an existing contact. |
+| Company | Updates a company with the mapped domain or creates one if there’s no match. | Map the domain itself, such as `example.com`. |
+| Deal | Creates a deal for each submission by default. | Map **Deal Name** and **Deal Stage** for new deals. If you use multiple pipelines, map **Pipeline** as well. Use the internal pipeline and stage IDs. To update the same deal each time, set **Existing Deal Record ID**. |
+
+Save and send a test submission. Verify the mapped records and their associations in HubSpot. Freeform creates default associations between the records it creates or updates for that submission.
 
 </StepMarkdown>
 </VerticalStepWrapper>
+
+<span id="retired-crm-properties" />
+
+## March 2027 changes {#march-2027-changes}
+
+| What changes on March 30, 2027 | What to do |
+| --- | --- |
+| HubSpot ends support for the v4 API used by the original **HubSpot** connector to link records. | If you use the original connector, switch to **HubSpot (Service Key)** and test the associations. [HubSpot’s v4 support notice](https://developers.hubspot.com/changelog/deprecating-support-for-hubspot-v4-apis) |
+| HubSpot starts removing retired CRM properties from the API. | With either connector, compare your saved mappings against the published list. Replace any affected property and submit a test. [HubSpot’s list of retired properties](https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api) |
 
 ## Switch to HubSpot (Service Key) {#switch-to-hubspot-service-key}
 
-Follow these steps in **Freeform 5.19.1 or later**. Leave the original HubSpot connection active on each live form until the replacement is ready.
+Use Freeform 5.19.1 or later. Keep the original connection enabled on live forms until the replacement is ready.
 
 <VerticalStepWrapper>
-<StepMarkdown stepTitle="Authorize a separate Service Key connection">
+<StepMarkdown>
 
-Follow the [Service Key setup](#hubspot-service-key) to create and authorize a separate **HubSpot (Service Key)** connection. Grant the scopes for the HubSpot objects mapped on your forms.
+### Connect with a separate service key
 
-</StepMarkdown>
-<StepMarkdown stepTitle="Copy the mappings and test the associations">
-
-On a test copy of each form, enable only the new connection and recreate the original field mappings. Submit test data and verify the expected contacts, companies, and deals in HubSpot. If the form links records, check those associations as well.
+Follow the [Service Key setup](#hubspot-service-key) to add and verify a separate connection.
 
 </StepMarkdown>
-<StepMarkdown stepTitle="Switch each live form">
+<StepMarkdown>
 
-Apply the verified mappings to the live form. Enable **HubSpot (Service Key)** and disable the original connection in the same save so only one connection sends the submission. Verify a test submission in HubSpot before switching the next form.
+### Recreate the mappings on a test copy
+
+Record the CRM objects and field mappings used by the live form. On a test copy, enable only **HubSpot (Service Key)** and recreate those mappings. Map contact email and company domain explicitly. The Service Key connector uses the submitted email for contact lookup. The original connector can also look up a contact using the HubSpot tracking cookie.
+
+Submit a test and verify the expected records and associations.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Switch each live form
+
+Apply the verified mappings to the live form. Save with **HubSpot (Service Key)** enabled and the original connection disabled for that form. Verify a submission in HubSpot before moving to the next form.
 
 </StepMarkdown>
 </VerticalStepWrapper>
 
-## Compatibility
+<span id="compatibility" />
+<span id="setup-instructions" />
 
-The remainder of this guide covers the original **HubSpot** integration, which connects through the **Access Token** field. A working legacy Private App token can still be used with that integration. [HubSpot’s legacy Private App announcement](https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset)
+## Maintain an original HubSpot connection {#original-hubspot}
 
-### Endpoints
+If you temporarily need the original **HubSpot** connection, keep using its existing Private App token or enter a service key in **Access Token**. Grant the [scopes for your CRM objects](#hubspot-scopes), save, and click **Verify credentials**. A service key entered here still uses the original connector’s APIs. [HubSpot’s legacy Private App notice](https://developers.hubspot.com/changelog/legacy-private-app-creation-sunset)
 
-Maps data to the following endpoints:
+Open **Integrations → HubSpot** in the form builder to check the active object mappings. After any change, send a test submission and verify the records and associations.
 
-<div class="horizontal-list">
-  - **Deals**
-  - **Contacts**
-  - **Companies**
-</div>
+<span id="duplicate-check--update" />
+<span id="tracking" />
 
-<br />
+- **Contacts** match by email first. If a HubSpot tracking cookie is available, Freeform can also use it to find a contact. [HubSpot tracking code](https://knowledge.hubspot.com/reports/install-the-hubspot-tracking-code)
+- **Companies** match by domain. The original connector can also use the mapped website or contact email domain.
+- **Deals** are created for each submission with mapped deal values and are linked to the available contact and company records.
+- **Optional settings** include sending the IP address to a custom contact property and appending checkbox choices on contact or company updates.
+
 Does your project require something else? &nbsp; <PrimaryButtonWithLink to='/support/' label='Contact Us' size='sm' />
-
-### Tracking<Badge type="feature" text="New in 5.6+" />
-
-Automatically supports the **[HubSpot tracking code](https://knowledge.hubspot.com/reports/install-the-hubspot-tracking-code)** if present.
-
-### Fields
-
-Maps data to the following field types (of text/number string type only):
-
-<div class="horizontal-list">
-  - **Standard**
-  - **Custom**
-</div>
-
-## Duplicate Check & Update
-
-A duplicate check on records is done in the following way:
-
-1. Check whether the _Contact_ already exists:
-   - Check against **Email address** as the identifier.
-   - If there's a match, update the _Contact_ with new values, where supplied.
-   - If no match, create a new HubSpot _Contact_.
-2. Check whether the _Company_ already exists:
-   - Check against **Company domain name**, which is automatically generated by HubSpot from the _Contact_ email address domain name.
-   - If there's a match, update the _Company_ with new values, where supplied.
-   - If no match, create a new HubSpot _Company_.
-   - If a new _Contact_ was created, link the contact to the _Company_.
-3. Create new _Deal_.
-   - Attach the _Deal_ to existing or newly created HubSpot _Company_ and _Contact_.
-
-## Setup Instructions
-
-<VerticalStepWrapper>
-<StepMarkdown>
-
-### Prepare Freeform's end for Integration
-
-- Go to the [Integrations](index.mdx#control-panel-settings) section in Freeform Settings (**Freeform** → **Integrations**).
-- Find _HubSpot_ in the list of **service providers**.
-- Leave this page open and open a new tab to go to the HubSpot site...
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Prepare HubSpot's end for Integration
-
-If you already have a working legacy Private App token for this account, skip this step and use that token.
-
-1. In your [HubSpot account](https://app.hubspot.com/), go to **Development** → **Keys** → **Service keys**. You can also find **Service keys** under **Settings** → **Integrations**.
-2. Click **Create service key**, enter a name, and select **Add new scope**. Select the [read and write scopes](#hubspot-scopes) for each CRM object you plan to map. Always include `crm.objects.contacts.read` so Freeform can authorize the connection.
-3. Click **Update** to save the scope selection, then **Create** and confirm.
-4. Open the new key. Click **Show**, then **Copy**.
-
-A HubSpot super admin or a user with Developer tools access can create service keys. See [HubSpot's service key documentation](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys) for details.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Finish the Integration on your site
-
-- Flip back to the Freeform CP browser tab.
-- Paste the service key or your existing legacy Private App token into Freeform’s **Access Token** field. Freeform adds the `Bearer` prefix when it sends the request.
-
-#### Additional Configuration
-
-- **IP Address Field** (optional)
-  - If you want to have the user's IP address sent over to the Contact in HubSpot, you can specify the custom HubSpot Contact field handle to receive it.
-- **Append checkboxes field values on Contact update?**
-  - If a Contact already exists in HubSpot, enabling this will append additional checkboxes field values to the Contact inside HubSpot, instead of overwriting the options.
-- **Append checkboxes field values on Company update?**
-  - If a Company already exists in HubSpot, enabling this will append additional checkboxes field values to the Company inside HubSpot, instead of overwriting the options.
-
-Click the **Save** button.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Authorize the Integration
-
-- After the integration is saved, you will see an **Authorize** button appear.
-- Click the **Authorize** button.
-- If authorized successfully, you'll see a green _Authorized_ status at the top beside the integration name.
-
-Authorization checks that Freeform can read contacts. Verify field loading and record writes after configuring the form.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Configure the Form
-
-To use this integration on your form(s), you'll need to configure each form individually.
-
-- Visit the form inside the form builder.
-- Click on the **Integrations** tab.
-- Click on **HubSpot** in the list of available integrations.
-- On the right side of the page:
-  - Enable the integration.
-  - Select the API endpoints you wish to map to.
-  - Map Freeform fields to the HubSpot fields as needed.
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Test the Integration
-
-In a test environment, confirm that the field lists load for each CRM object you enabled. Save the form, submit a test entry, and check that the expected records and associations appear in HubSpot.
-
-</StepMarkdown>
-</VerticalStepWrapper>

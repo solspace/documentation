@@ -850,11 +850,13 @@ const GuideCards: React.FC<GuideCollectionProps> = ({ items, tone = 'blue' }) =>
         <li key={item.link}>
           <Link to={item.link} className={navigationStyles.guideLink}>
             {item.icon && <GuideIllustration icon={item.icon} />}
-            <span className={navigationStyles.heading}>
-              <span><CatalogMatchText text={item.title} /></span>
-              {item.popular && <span className={navigationStyles.guideBadge}>Popular</span>}
+            <span className={navigationStyles.copy}>
+              <span className={navigationStyles.heading}>
+                <span><CatalogMatchText text={item.title} /></span>
+                {item.popular && <span className={navigationStyles.guideBadge}>Popular</span>}
+              </span>
+              <span className={navigationStyles.description}><CatalogMatchText text={item.description} /></span>
             </span>
-            <span className={navigationStyles.description}><CatalogMatchText text={item.description} /></span>
             <span className={navigationStyles.chevron} aria-hidden="true" />
           </Link>
         </li>

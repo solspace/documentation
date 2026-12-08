@@ -1,7 +1,38 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-06",
+  "updatedAt": "2026-12-08",
   "updates": [
+    {
+      "id": "openai-december-11-shutdown-reminder-2026-12",
+      "date": "2026-12-08",
+      "effectiveDate": "2026-12-11",
+      "provider": "OpenAI",
+      "title": "Check your saved AI models before December 11",
+      "impact": "conditional",
+      "summary": "OpenAI will shut down the original GPT-5 family, o3, and o3-pro on December 11. Anthropic has already retired Claude Sonnet 4.5. Freeform keeps your selected model until you change it.",
+      "source": "https://developers.openai.com/api/docs/deprecations#upcoming-deprecations",
+      "guidance": {
+        "appliesTo": "Freeform OpenAI connections using gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro, or their listed snapshots, and Anthropic connections using Claude Sonnet 4.5.",
+        "action": "In Freeform → Integrations, review the saved model for each affected connection. Select a supported replacement, save, and test form generation or a representative submission that uses the connection.",
+        "setupGuide": "/craft/freeform/v5/integrations/openai/#choosing-a-model",
+        "setupGuideLabel": "Choose and test an OpenAI model"
+      }
+    },
+    {
+      "id": "gemini-37-flash-routing-2026-12",
+      "date": "2026-12-06",
+      "provider": "Gemini",
+      "title": "Google routes Gemini 3.7 Flash requests to Gemini 3.8 Flash",
+      "impact": "conditional",
+      "summary": "As of December 6, Google documents automatic routing from Gemini 3.7 Flash to Gemini 3.8 Flash. Requests using the old model ID continue through the replacement model.",
+      "source": "https://aistudio.google.com/docs/deprecations#gemini-3-models",
+      "guidance": {
+        "appliesTo": "Freeform Gemini connections or workflows that select gemini-3.7-flash.",
+        "action": "Select Gemini 3.8 Flash where available and retest a representative workflow to confirm its output.",
+        "setupGuide": "/craft/freeform/v5/integrations/gemini/#choosing-a-model",
+        "setupGuideLabel": "Choose a Gemini model"
+      }
+    },
     {
       "id": "gemini-4-durable-caching-2026-12",
       "date": "2026-12-04",
@@ -38,8 +69,10 @@
       "summary": "HubSpot starts removing the listed CRM properties on March 30, 2027. If a Freeform form maps a field to any of them, replace that mapping with a supported property and test a submission before the rollout.",
       "source": "https://developers.hubspot.com/changelog/remove-sunset-crm-object-properties-from-the-api",
       "guidance": {
-        "appliesTo": "Freeform forms that map a field to one of the retired HubSpot CRM properties in the provider announcement.",
-        "action": "Check your HubSpot field mappings in the Freeform form builder. Replace any retired property with a supported one, then test a submission before March 30, 2027. If your forms use none of the listed properties, no change is needed."
+        "appliesTo": "Forms using HubSpot or HubSpot (Service Key) that map a field to one of the retired properties.",
+        "action": "Check your HubSpot field mappings in the Freeform form builder. Replace any retired property with a supported one, then test a submission before March 30, 2027. If your forms use none of the listed properties, no change is needed.",
+        "setupGuide": "/craft/freeform/v5/integrations/hubspot/#retired-crm-properties",
+        "setupGuideLabel": "Review HubSpot field mappings"
       }
     },
     {
@@ -123,6 +156,19 @@
       }
     },
     {
+      "id": "campaign-monitor-account-contact-incident-2026-11",
+      "date": "2026-11-29",
+      "provider": "Campaign Monitor",
+      "title": "Campaign Monitor reported exposure of account contact information",
+      "impact": "unaffected",
+      "summary": "Campaign Monitor reported that someone accessed primary customer contact information held in an internal marketing account. The vendor said its application and services were operating normally.",
+      "source": "https://status.campaignmonitor.com/incident/742474",
+      "guidance": {
+        "appliesTo": "Campaign Monitor account contacts. Review the vendor notice for the scope of the incident.",
+        "action": "No Freeform configuration changes are needed. Account contacts can follow Campaign Monitor’s guidance in the incident notice."
+      }
+    },
+    {
       "id": "hubspot-crm-record-merge-2026-11",
       "date": "2026-11-24",
       "effectiveDate": "2027-03-01",
@@ -191,6 +237,21 @@
       }
     },
     {
+      "id": "supabase-data-api-explicit-table-grants-2026-10",
+      "date": "2026-10-30",
+      "provider": "Supabase",
+      "title": "Supabase requires explicit Data API access for new tables",
+      "impact": "conditional",
+      "summary": "Since October 30, newly created public tables in existing hosted projects need an explicit grant before the Data API can access them. Existing tables keep their grants.",
+      "source": "https://supabase.com/changelog/45329-breaking-change-tables-not-exposed-to-data-and-graphql-api-automatically",
+      "guidance": {
+        "appliesTo": "Freeform Supabase connections that use a newly created table in the public schema on a hosted project.",
+        "action": "If a new table is missing from Freeform, grant the service role the access it needs on that table. Refresh the table list and test a submission.",
+        "setupGuide": "/craft/freeform/v5/integrations/supabase/#prepare-supabase",
+        "setupGuideLabel": "Set up Supabase table access"
+      }
+    },
+    {
       "id": "openai-legacy-models-2026-10",
       "date": "2026-10-23",
       "provider": "OpenAI",
@@ -252,21 +313,50 @@
       }
     },
     {
+      "id": "zoho-crm-weak-tls-ciphers-2026-12",
+      "date": "2026-08-28",
+      "effectiveDate": "2026-12-31",
+      "provider": "Zoho CRM",
+      "title": "Zoho CRM is retiring weak TLS cipher suites",
+      "impact": "conditional",
+      "summary": "Zoho CRM is phasing out weak TLS cipher suites and plans to complete the rollout across all data centers by December 31, 2026. Connections that can only use retired suites will fail.",
+      "source": "https://help.zoho.com/portal/en/community/topic/crm-security-update-deprecation-of-weak-tls-cipher-suites-action-required",
+      "guidance": {
+        "appliesTo": "Freeform sites that connect to Zoho CRM through a server or outbound proxy with an older or restricted TLS configuration.",
+        "action": "Run Zoho’s TLS compatibility check from the Craft server using the same runtime and network path as Freeform. If the check fails, ask your host to update the TLS configuration, then verify the connection."
+      }
+    },
+    {
+      "id": "zoho-crm-lead-contact-required-fields-2026-12",
+      "date": "2026-07-29",
+      "provider": "Zoho CRM",
+      "title": "Zoho CRM plans to change which name fields are required",
+      "impact": "reviewing",
+      "summary": "On July 29, Zoho announced a plan to change lead and contact name requirements by the end of October. The required name field will depend on the record layout. We haven’t confirmed the rollout is live.",
+      "source": "https://help.zoho.com/portal/en/community/topic/crm-developer-update-mandatory-field-behavior-changes-in-zoho-crm-apis",
+      "guidance": {
+        "appliesTo": "Freeform forms that send leads or contacts to Zoho CRM, especially those that map only one name field.",
+        "action": "Check which name field your Zoho layout requires. If you change a name mapping or layout, test a submission and verify the resulting record in Zoho.",
+        "setupGuide": "/craft/freeform/v5/integrations/zoho/#setup-instructions",
+        "setupGuideLabel": "Freeform Zoho CRM setup guide"
+      }
+    },
+    {
       "id": "pipedrive-v1-endpoints-out-of-support-2026-08",
       "date": "2026-07-29",
       "provider": "Pipedrive",
       "title": "Pipedrive ended support for selected v1 endpoints",
       "impact": "affected",
-      "summary": "Pipedrive ended support for selected v1 endpoints used by Freeform’s original connection to create people, organizations, and deals and search for duplicates. Freeform 5.19.5 adds Pipedrive v2. Switch affected forms after testing their mappings on the new connection.",
+      "summary": "Pipedrive ended support for selected v1 endpoints used by Freeform’s original connection. Freeform 5.19.5 adds Pipedrive v2 for people, organizations, deals, and duplicate searches.",
       "source": "https://developers.pipedrive.com/changelog/post/deprecated-apiv1-endpoints-become-out-of-support",
       "guidance": {
         "appliesTo": "Freeform forms that use Pipedrive v1 for people, organizations, deals, or duplicate searches.",
-        "action": "Upgrade to Freeform 5.19.5 or later and test a separate Pipedrive v2 connection before switching your live forms. When you switch each form, enable v2 and disable v1 in the same save.",
+        "action": "Upgrade to Freeform 5.19.5 or later and test a separate Pipedrive v2 connection before switching live forms. Enable v2 and disable v1 in the same save.",
         "setupGuide": "/craft/freeform/v5/integrations/pipedrive/#switch-from-pipedrive-v1-to-v2",
         "solution": {
           "status": "available",
           "label": "Migration available in Freeform 5.19.5+",
-          "response": "Freeform 5.19.5 adds a separate Pipedrive v2 connection for the affected operations. Existing v1 connections keep their credentials and mappings until you switch each form."
+          "response": "Freeform 5.19.5 adds a separate v2 connection. Existing connections keep their credentials and mappings until you switch each form."
         },
         "setupGuideLabel": "Pipedrive v2 migration guide"
       },
@@ -318,6 +408,21 @@
       "guidance": {
         "appliesTo": "Sites that already use reCAPTCHA web keys, including Freeform’s reCAPTCHA integrations.",
         "action": "Keep your current Freeform settings. Manage your existing keys in Google Cloud if you need to change their configuration."
+      }
+    },
+    {
+      "id": "dotdigital-v2-contact-endpoint-deprecation",
+      "date": "2025-07-02",
+      "provider": "Dotdigital",
+      "title": "Dotdigital has deprecated the contact endpoint used by Freeform v2",
+      "impact": "conditional",
+      "summary": "Dotdigital v3 became available in Freeform 5.11.4 on July 2, 2025. Dotdigital has deprecated the contact endpoint used by the legacy v2 connection. Its endpoint reference gives no retirement date.",
+      "source": "https://marketing.developer.dotdigital.com/reference/add-contact-to-address-book",
+      "guidance": {
+        "appliesTo": "Freeform forms that use a Dotdigital v2 connection to send contacts to a mailing list.",
+        "action": "Set up Dotdigital v3 alongside v2. Recreate and test your mappings and opt-in behavior, then switch each live form to v3.",
+        "setupGuide": "/craft/freeform/v5/integrations/dotdigital/#switch-from-dotdigital-v2-to-v3",
+        "setupGuideLabel": "Dotdigital v3 migration guide"
       }
     }
   ]

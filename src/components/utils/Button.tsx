@@ -32,11 +32,21 @@ const PrimaryButtonWithLink: React.FC<PrimaryButtonWithLink> = ({
         size === 'sm' ? 'text-sm py-2 px-2' : 'text-md py-2 px-4'
       } ${outline ? 'outline-btn' : ''} ${mobileHidden ? 'mobile-hidden' : ''} ${iconSrc ? 'primary-btn--with-icon' : ''}`}
     >
-      <span
-        className={`${arrowDown ? 'arrow-down' : ''} ${iconSrc ? 'inline-flex items-center gap-2' : ''}`}
-      >
+      <span className={iconSrc ? 'gap-2' : undefined}>
         {iconSrc && <img src={iconSrc} alt="" width={20} height={20} className="shrink-0" />}
         {label || 'Learn more'}
+        <svg
+          className="primary-btn__arrow"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d={arrowDown ? 'M8 3v10m-4-4 4 4 4-4' : 'M3 8h10m-4-4 4 4-4 4'} />
+        </svg>
       </span>
     </Link>
   );
