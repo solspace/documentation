@@ -13,6 +13,16 @@
 
 /* You can override the default Infima variables here. */
 :root {
+  --landing-backdrop:
+    radial-gradient(ellipse at 72% 15%, #c5eae5, transparent 51%) 32% 28% / 135% 135% no-repeat,
+    radial-gradient(ellipse at 15% 20%, #cfdffd, transparent 61%) 23% 18% / 125% 130% no-repeat,
+    radial-gradient(ellipse at 78% 72%, #d9e8fc, transparent 63%) 65% 42% / 135% 125% no-repeat,
+    #f2f7fc;
+  --landing-backdrop-dark:
+    radial-gradient(ellipse at 72% 15%, #133c43, transparent 51%) 32% 28% / 135% 135% no-repeat,
+    radial-gradient(ellipse at 15% 20%, #162b48, transparent 61%) 23% 18% / 125% 130% no-repeat,
+    radial-gradient(ellipse at 78% 72%, #192b4a, transparent 63%) 65% 42% / 135% 125% no-repeat,
+    #0c141f;
   --doc-sidebar-width: 300px;
   --doc-card-description-color: #52627a;
   --doc-card-icon-filter: saturate(0.75) brightness(0.83);
@@ -272,6 +282,7 @@ details ul:last-of-type {
  * `:root { --ifm-navbar-background-color: #fff }` and win. `html` + attribute beats `:root`.
  */
 html[data-theme='dark'] {
+  --landing-backdrop: var(--landing-backdrop-dark);
   --doc-card-description-color: #8c9aae;
   --doc-card-icon-filter: saturate(0.62) brightness(1.16);
   --doc-search-match-background: #755522;
@@ -2630,12 +2641,25 @@ details.hidden-heading .tabs-container:last-of-type {
   --code-control-gap: 0.2rem;
 }
 
-html[data-theme='dark'] :is(.theme-code-block, .docs-example-prompt) {
+html[data-theme='dark'] :is(.theme-code-block, .docs-example-prompt),
+.release-feature-band .theme-code-block {
   --code-control-ink: #ccd9ec;
   --code-control-border: #5f748f;
   --code-control-surface: #202b3a;
   --code-control-hover: #293e57;
   --code-control-accent: #a5ceff;
+}
+
+.theme-code-block > [class^="codeBlockTitle"] {
+  padding: 0.65rem var(--ifm-pre-padding) 0.55rem;
+  border-block-end: 0;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--code-control-border) 42%, transparent),
+    transparent
+  ) left bottom / calc(100% - var(--ifm-pre-padding)) 1px no-repeat;
+  color: color-mix(in srgb, var(--code-control-ink) 80%, transparent);
+  font: 500 0.8rem / 1.4 var(--ifm-font-family-monospace);
 }
 
 .theme-code-block [class^="codeBlockContent"]:has(> [class^="buttonGroup"] > button) {
@@ -2692,50 +2716,54 @@ html[data-theme='dark'] :is(.theme-code-block, .docs-example-prompt) {
   outline-offset: 2px;
 }
 
-html[data-theme='light'] .theme-code-block svg[class^="copyButtonSuccessIcon"] {
+html[data-theme='light'] .theme-code-block:where(:not(.release-feature-band *)) svg[class^="copyButtonSuccessIcon"] {
   color: #13734d;
 }
 
-html[data-theme='light'] .theme-code-block {
+html[data-theme='light'] .theme-code-block:where(:not(.release-feature-band *)) {
   --docusaurus-highlighted-code-line-bg: #dee9f7;
 }
 
-html[data-theme='light'] .theme-code-block:not(.language-cli) {
+html[data-theme='light'] .theme-code-block:not(.language-cli):where(:not(.release-feature-band *)) {
   border: 1px solid #d7e0eb;
 }
 
-html[data-theme='dark'] .theme-code-block {
+:is(html[data-theme='dark'], .release-feature-band) .theme-code-block {
   /* Docusaurus sets the Prism surface inline on the block and its pre. */
   --prism-background-color: #131c28 !important;
 }
 
-html[data-theme='dark'] .theme-code-block pre.prism-code {
+.release-feature-band .theme-code-block {
+  --prism-color: #fff !important;
+}
+
+:is(html[data-theme='dark'], .release-feature-band) .theme-code-block pre.prism-code {
   background-color: var(--prism-background-color) !important;
 }
 
-html[data-theme='light'] .prism-code .token.terminal-warning {
+html[data-theme='light'] .prism-code:where(:not(.release-feature-band *)) .token.terminal-warning {
   color: #9e2936;
 }
 
-html[data-theme='light'] .prism-code span[class^="codeLineNumber"] {
+html[data-theme='light'] .prism-code:where(:not(.release-feature-band *)) span[class^="codeLineNumber"] {
   background: var(--ifm-pre-background);
   color: #7f8b9e;
 }
 
-html[data-theme='light'] .theme-code-block-highlighted-line > span[class^="codeLineNumber"] {
+html[data-theme='light'] .theme-code-block-highlighted-line:where(:not(.release-feature-band *)) > span[class^="codeLineNumber"] {
   background: var(--docusaurus-highlighted-code-line-bg);
   color: #758398;
 }
 
-html[data-theme='light'] .prism-code span[class^="codeLineNumber"]::before {
+html[data-theme='light'] .prism-code:where(:not(.release-feature-band *)) span[class^="codeLineNumber"]::before {
   opacity: 0.5;
 }
 
-html[data-theme='dark'] .prism-code span[class^="codeLineNumber"]::before {
+:is(html[data-theme='dark'], .release-feature-band) .prism-code span[class^="codeLineNumber"]::before {
   opacity: 0.2;
 }
 
-html[data-theme='dark'] .theme-code-block-highlighted-line > span[class^="codeLineNumber"]::before {
+:is(html[data-theme='dark'], .release-feature-band) .theme-code-block-highlighted-line > span[class^="codeLineNumber"]::before {
   opacity: 0.4;
 }
 
@@ -2747,7 +2775,7 @@ html[data-theme='dark'] .theme-code-block-highlighted-line > span[class^="codeLi
   border-radius: 0 0 var(--ifm-code-border-radius) var(--ifm-code-border-radius);
 }
 
-html[data-theme='dark'] .language-cli {
+:is(html[data-theme='dark'], .release-feature-band) .language-cli {
   border: 1px solid #2a303e;
   border-top: 15px solid #2a303e;
 }
@@ -3103,6 +3131,7 @@ h2 + h4 {
 
 /* Use a quieter color for article prose and setting labels. */
 .theme-doc-markdown {
+  --doc-prose-color-dark: #aab8ca;
   --doc-prose-color: #4c5b71;
   --doc-setting-label-color: #57677c;
   --doc-quote-border: color-mix(in srgb, var(--ifm-color-primary) 42%, var(--docs-sidebar-rule));
@@ -3112,7 +3141,7 @@ h2 + h4 {
 }
 
 html[data-theme='dark'] .theme-doc-markdown {
-  --doc-prose-color: #aab8ca;
+  --doc-prose-color: var(--doc-prose-color-dark);
   --doc-setting-label-color: #9aa5b5;
   --doc-inline-code-background: #1a2634;
   --doc-inline-code-border: #242f3f;
@@ -3280,6 +3309,34 @@ html[data-theme='dark'] .theme-doc-markdown {
   padding: 0;
 }
 
+/* Standalone media takes up one paragraph gap at the next section. */
+.theme-doc-markdown > .photo > img {
+  display: block;
+  height: auto;
+}
+
+.theme-doc-markdown > figure > video,
+.theme-doc-markdown .docs-video > video {
+  display: block;
+  margin-block: 0;
+}
+
+.theme-doc-markdown > :is(video, .docs-video) {
+  display: block;
+  margin-block: 1rem;
+}
+
+.theme-doc-markdown > :is(
+  video,
+  .docs-video,
+  .photo,
+  .photo-unscaled,
+  p:has(> img:only-child),
+  figure:has(> :is(img, video, .photo, .docs-video))
+) + :is(h2:not(.section-title), h3) {
+  margin-block-start: 1.25rem !important;
+}
+
 .theme-doc-markdown h4.anchor {
   border: 0;
   color: color-mix(in srgb, var(--ifm-font-color-base) 48%, var(--doc-prose-color));
@@ -3388,7 +3445,8 @@ html[data-theme='dark'] .theme-doc-markdown {
 
 @media (min-width: 997px) {
   main .container article {
-    padding: 30px;
+    --docs-article-inline-padding: 30px;
+    padding: 30px var(--docs-article-inline-padding);
   }
 
   .docs-doc-page:not(.docs-doc-id-intro, .docs-doc-id-landing-page) main .container article {

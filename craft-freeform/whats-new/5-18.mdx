@@ -1,0 +1,131 @@
+---
+title: Freeform 5.18
+description: Customize Forms dashboard widgets and trace submissions in the Activity Log. Embed forms in CKEditor or Vizy, add Google Places address autocomplete, and merge forms.
+sidebar_position: -20261109
+hide_title: true
+hide_table_of_contents: true
+hide_developer_support: true
+sidebar_custom_props:
+  headline: See how your forms are doing at a glance
+  date: '2026-11-09'
+  cover: /img/craft/freeform/v5/feature/dashboard-darkmode-poster.webp
+  coverAlt: The Freeform dashboard with form cards, submission charts, and the Activity & Health widget.
+---
+
+import ReleaseStory from './ReleaseStory';
+import Link from '@docusaurus/Link';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
+import { Photo } from '@site/src/components/utils';
+import CKEditorPreview from '../configuration/_ckeditor-preview.mdx';
+import styles from './releases.module.css';
+
+export const contentIntegrationIcons = [
+  ['CKEditor', '/icons/plugins/craftcms-ckeditor.svg', 'https://plugins.craftcms.com/ckeditor'],
+  ['Vizy', '/icons/plugins/verbb-vizy.svg', 'https://plugins.craftcms.com/vizy'],
+  ['Navigation', '/icons/plugins/verbb-navigation.svg', 'https://plugins.craftcms.com/navigation'],
+  ['Craft Link', '/icons/integrations/craft-link.svg', 'https://craftcms.com/docs/5.x/reference/field-types/link.html'],
+  ['Hyper', '/icons/plugins/verbb-hyper.svg', 'https://plugins.craftcms.com/hyper'],
+  ['Linkit', '/icons/plugins/presseddigital-linkit.svg', 'https://plugins.craftcms.com/linkit'],
+  ['Matrix', '/icons/integrations/craft-matrix.svg', 'https://craftcms.com/docs/5.x/reference/field-types/matrix.html'],
+  ['Neo', '/icons/plugins/spicyweb-craft-neo.svg', 'https://plugins.craftcms.com/neo'],
+  ['Content Block', '/icons/integrations/craft-content-block.svg', 'https://craftcms.com/docs/5.x/reference/field-types/content-block.html'],
+];
+
+<ReleaseStory highlights={[
+  { label: 'Embed forms in Craft', description: 'Insert forms right where content editors work.', href: '#place-forms-where-editors-work', icon: '/icons/cards/pages.svg' },
+  { label: 'Address autocomplete', description: 'Fill address fields from a Google Places suggestion.', href: '#make-addresses-easier-to-enter', icon: '/icons/fields/location.svg' },
+  { label: 'Merge forms', description: 'Bring submissions from related forms into one place.', href: '#bring-related-forms-together', icon: '/icons/cards/merge.svg' },
+]}>
+
+## Make the Forms dashboard your own
+
+In **Freeform Pro**, resize form cards and add [dashboard widgets](../forms/builder/managing-forms.mdx#customizing-the-forms-dashboard) alongside them. Use a chart to watch submission trends, put recent submissions in reach, or add a Quick Form widget for a form your team uses internally. Layouts are saved per user, so each team member can arrange the dashboard around their own work.
+
+</ReleaseStory>
+
+## Follow a submission in the Activity Log
+
+Use the [Activity Log](../configuration/settings/logs.mdx) to follow a submission’s timeline when an email or integration delivery needs investigating. Filter and export activity, and resolve warnings once you’ve handled them. New installs start with **Standard** recording. Upgrades start with **Minimal** recording, so review [logging settings](../configuration/settings/general.mdx#logging-level) if you need more detail.
+
+If you use the **Activity & Health** dashboard widget, you can jump straight from an issue to its details in the log.
+
+<figure className="mx-0 my-4 max-w-3xl [&>.photo]:mb-0">
+  <Photo
+    framed
+    img="/img/craft/freeform/v5/feature/activity-health-dashboard-5.18.png"
+    width={1000}
+    height={300}
+    alt="Activity & Health in the Forms dashboard, next to the submission activity chart and above the Contact Us form card."
+  />
+</figure>
+
+<section className={styles.secondaryBand} aria-labelledby="place-forms-where-editors-work">
+
+## Place forms where editors work
+
+On **Craft 5**, [Content Integrations](../configuration/content-integrations.mdx) in **5.18.2** lets editors choose a Freeform form from supported content tools. For example, insert an opt-in form block in CKEditor or Vizy, select a form in a Craft Link field, or attach a form to a Navigation menu node. Check the guide for supported plugin versions and rendering examples.
+
+<ul className={styles.contentIntegrationIcons} aria-label="Supported content integrations">
+  {contentIntegrationIcons.map(([name, icon, url]) => (
+    <li key={name}>
+      <Link href={url}>
+        <img
+          src={icon}
+          alt=""
+          width={40}
+          height={40}
+          className={name === 'CKEditor' ? styles.ckeditorIcon : name === 'Neo' ? styles.neoIcon : undefined}
+        />
+        <span>{name}</span>
+      </Link>
+    </li>
+  ))}
+</ul>
+
+<CKEditorPreview />
+
+</section>
+
+## Make addresses easier to enter
+
+If your form asks where a site visit should happen, the new [Location field](../forms/fields/location.mdx) in **Freeform Pro** lets visitors type an address. Connect the new [Google Places integration](../integrations/google-places.mdx) to offer address suggestions as they type. Choose which parts of the address to collect, then map them to a supported integration if you need them there.
+
+<figure className={`${styles.releaseFigure} max-w-3xl`}>
+  <DocsVideo
+    framed
+    url="/videos/craft/freeform/v5/location-autocomplete.mp4"
+    width="100%"
+    height="auto"
+    style={{ aspectRatio: '1440 / 576' }}
+    config={{ file: { attributes: { 'aria-label': 'A visitor chooses a Google Places suggestion and Freeform fills in the address fields.' } } }}
+  />
+  <figcaption>In the site visit form, choosing a Google Places suggestion fills in the address fields.</figcaption>
+</figure>
+
+## Bring related forms together
+
+If two inquiry forms end up doing the same job, [Merge Forms](../forms/merge-forms.mdx) in **5.18.7** lets you bring them together in Pro. Review how the fields line up before moving submissions. In the walkthrough, two event inquiry forms become one, and separate first and last name fields become a single Name field.
+
+You can do the same after an [A/B test](../forms/ab-testing.mdx). Use the winning form going forward and bring over submissions from the other variants one form at a time. Leave the test and its original variants in place so you can still compare their results in A/B Tests.
+
+<figure className={`${styles.releaseFigure} max-w-3xl`}>
+  <DocsVideo
+    framed
+    url="/videos/craft/freeform/v5/merge-forms.mp4"
+    width="100%"
+    height="auto"
+    style={{ aspectRatio: '1440 / 900' }}
+    config={{ file: { attributes: { 'aria-label': 'Merge Forms walkthrough showing how to combine name fields, review mappings, and move submissions.' } } }}
+  />
+</figure>
+
+## More in the 5.18 series
+
+- **5.18.0** adds the [Setup Guide](../configuration/setup-guide.mdx) for admins reviewing site defaults, shared notifications, and Limited Users profiles.
+- **5.18.0** adds quick submission status changes and inline spam actions with session Undo. Undoing an approval leaves any notifications and integration deliveries that already ran in place.
+- **5.18.4** adds PDF template previews and per-profile export format controls. Payment forms also require **Store Submitted Data** and any configured visitor storage opt-in before payment.
+- **5.18.7** adds [Trash](../forms/builder/managing-forms.mdx#trashed-forms) to the Forms dashboard, where you can restore a deleted form and its submissions.
+
+## Before you update
+
+Freeform 5.18.x is the final series that supports **Craft 4**. It works with Craft **4.17 or later in the Craft 4 series**, or **5.9 or later in the Craft 5 series**. See the [installation requirements](../setup/installing-updating.mdx#requirements) and [full 5.18 changelog](../setup/changelog.mdx#5188).

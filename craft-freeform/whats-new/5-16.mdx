@@ -1,0 +1,204 @@
+---
+title: Freeform 5.16
+description: Build headless forms with REST or GraphQL and examples for React, Next.js, Vue, and Nuxt. Connect Microsoft Dynamics 365, Klaviyo, or MailerLite.
+sidebar_position: -20260917
+hide_title: true
+hide_table_of_contents: true
+hide_developer_support: true
+sidebar_custom_props:
+  headline: Build Freeform into your React or Vue site
+  date: '2026-09-17'
+  cover: /img/craft/freeform/v5/feature/headless-react-example-5.16.jpg
+  coverAlt: The React example for rendering a Freeform contact form, with Next.js, Vue, and Nuxt tabs above the code.
+---
+
+import ReleaseStory from './ReleaseStory';
+import Link from '@docusaurus/Link';
+import CodeBlock from '@theme/CodeBlock';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import { IntegrationCards } from '@site/src/components/docs';
+import { integrationGroups } from '../integrations/catalog';
+import styles from './releases.module.css';
+
+export const frameworks516 = [
+  { name: 'React', icon: 'react', slug: 'reactjs' },
+  { name: 'Next.js', icon: 'nextjs', slug: 'nextjs' },
+  { name: 'Vue', icon: 'vue', slug: 'vuejs' },
+  { name: 'Nuxt', icon: 'nuxt', slug: 'nuxt' },
+];
+
+export const integrations516 = [...integrationGroups.crm, ...integrationGroups.emailMarketing]
+  .filter(({ icon }) => ['ms-dynamics', 'klaviyo', 'mailerlite'].includes(icon))
+  .map((item) => ({
+    ...item,
+    link: `/craft/freeform/v5/integrations/${item.link.slice(2)}#setup-instructions`,
+  }));
+
+export const reactExample516 = `import { Freeform } from '@solspace/freeform-react';
+import { recommendedExtensions } from '@solspace/freeform-extensions';
+import '@solspace/freeform-theme-default/styles.css';
+
+export function ContactForm() {
+  return (
+    <Freeform
+      handle="contact"
+      baseUrl="https://cms.example.com"
+      extensions={recommendedExtensions}
+    />
+  );
+}`;
+
+export const nextConfig516 = `import type { NextConfig } from 'next';
+
+const config: NextConfig = {
+  async rewrites() {
+    return [
+      {
+        source: '/freeform/:path*',
+        destination: 'https://cms.example.com/freeform/:path*',
+      },
+    ];
+  },
+};
+
+export default config;`;
+
+export const nextPage516 = `'use client';
+
+import { Freeform } from '@solspace/freeform-react';
+import { recommendedExtensions } from '@solspace/freeform-extensions';
+import '@solspace/freeform-theme-default/styles.css';
+
+export default function ContactPage() {
+  return <Freeform handle="contact" baseUrl="" extensions={recommendedExtensions} />;
+}`;
+
+export const vueExample516 = `<script setup>
+import { Freeform } from '@solspace/freeform-vue';
+import { recommendedExtensions } from '@solspace/freeform-extensions';
+import '@solspace/freeform-theme-default/styles.css';
+</script>
+
+<template>
+  <Freeform
+    handle="contact"
+    base-url="https://cms.example.com"
+    :extensions="recommendedExtensions"
+  />
+</template>`;
+
+export const nuxtConfig516 = `export default defineNuxtConfig({
+  css: ['@solspace/freeform-theme-default/styles.css'],
+  routeRules: {
+    '/contact': { ssr: false },
+    '/freeform/**': { proxy: 'https://cms.example.com/freeform/**' },
+  },
+});`;
+
+export const nuxtPage516 = `<script setup>
+import { Freeform } from '@solspace/freeform-vue';
+import { recommendedExtensions } from '@solspace/freeform-extensions';
+</script>
+
+<template>
+  <Freeform handle="contact" base-url="" :extensions="recommendedExtensions" />
+</template>`;
+
+<ReleaseStory
+  featureMedia={
+    <div className={styles.headlessExample}>
+      <Tabs>
+        <TabItem value="react" label="React">
+          <CodeBlock language="tsx" title="ContactForm.tsx">{reactExample516}</CodeBlock>
+        </TabItem>
+        <TabItem value="next" label="Next.js">
+          <p className={styles.headlessExampleNote}>In a Next.js App Router project, install the packages, add these files, and <Link to="#enable-the-example-form-in-craft">enable the example form in Craft</Link>.</p>
+          <CodeBlock language="bash">{'npm install @solspace/freeform-core @solspace/freeform-react @solspace/freeform-extensions @solspace/freeform-theme-default'}</CodeBlock>
+          <CodeBlock language="ts" title="next.config.ts">{nextConfig516}</CodeBlock>
+          <CodeBlock language="tsx" title="app/contact/page.tsx">{nextPage516}</CodeBlock>
+        </TabItem>
+        <TabItem value="vue" label="Vue">
+          <CodeBlock language="html" title="ContactForm.vue">{vueExample516}</CodeBlock>
+        </TabItem>
+        <TabItem value="nuxt" label="Nuxt">
+          <p className={styles.headlessExampleNote}>In a Nuxt app with file-based routing, install the packages, add these files, and <Link to="#enable-the-example-form-in-craft">enable the example form in Craft</Link>. For Nuxt 3’s default structure, use <code>pages/contact.vue</code>.</p>
+          <CodeBlock language="bash">{'npm install @solspace/freeform-core @solspace/freeform-vue @solspace/freeform-extensions @solspace/freeform-theme-default'}</CodeBlock>
+          <CodeBlock language="ts" title="nuxt.config.ts">{nuxtConfig516}</CodeBlock>
+          <CodeBlock language="html" title="app/pages/contact.vue">{nuxtPage516}</CodeBlock>
+        </TabItem>
+      </Tabs>
+    </div>
+  }
+  highlights={[
+    { label: 'React and Vue packages', description: 'Render forms on your own frontend with the official packages.', href: '#render-forms-with-react-or-vue', icon: '/icons/cards/headless.svg' },
+    { label: 'New integrations', description: 'Send submissions to Dynamics 365, Klaviyo, or MailerLite.', href: '#connect-submissions-to-more-tools', icon: '/icons/cards/webhook.svg' },
+  ]}
+>
+
+## Build a headless frontend
+
+Freeform 5.16 introduces [headless forms](../headless/index.mdx) for projects that render their own frontend. Fetch the form configuration as a manifest and let Freeform handle validation and submission processing. Use the [REST API](../headless/rest-api.mdx) if your form needs multipart uploads, or use the [headless GraphQL query and mutation](../headless/graphql.mdx) if your frontend already uses GraphQL.
+
+<nav className={styles.headlessFrameworks} aria-label="Headless framework guides">
+  {frameworks516.map(({ name, icon, slug }) => (
+    <Link key={slug} to={`/craft/freeform/v5/headless/${slug}/`}>
+      <img src={`/icons/integrations/${icon}.svg`} width={24} height={24} alt="" />
+      <span>{name}</span>
+    </Link>
+  ))}
+</nav>
+
+</ReleaseStory>
+
+## Render forms with React or Vue
+
+The official [React](../headless/reactjs.mdx) and [Vue](../headless/vuejs.mdx) packages help you render forms, with Default, Tailwind, and Bootstrap starter themes. Check the [headless setup guide](../headless/getting-started.mdx) for the requirements of your installed version.
+
+### Enable the example form in Craft
+
+Create a form with the handle `contact`. For **5.16–5.19.4**, add the example below to `config/freeform.php`, keeping any existing Freeform settings.
+
+<div className={styles.releaseProseWidth}>
+
+:::warning
+
+In **Freeform 5.19.5 and later**, you can turn on **Enable Headless API** and **Public Headless Access** in the [Craft control panel](../headless/getting-started.mdx#quick-setup).
+
+:::
+
+```php title="config/freeform.php"
+<?php
+
+return [
+    'headless' => [
+        'enabled' => true,
+        'forms' => [
+            'contact' => ['exposeManifest' => true, 'allowSubmit' => true],
+        ],
+    ],
+];
+```
+
+</div>
+
+Replace `https://cms.example.com` in the framework config with your Craft site’s origin. Run the app and open `/contact`. Freeform loads the form and submits it through the app’s `/freeform` proxy. If your Nuxt app defines `app.vue`, render `<NuxtPage />` there so the route appears.
+
+<section className={styles.secondaryBand} aria-labelledby="connect-submissions-to-more-tools">
+
+## Connect submissions to more tools
+
+Send leads and contacts to [Microsoft Dynamics 365](../integrations/ms-dynamics.mdx), or subscribe people to [Klaviyo](../integrations/klaviyo.mdx) lists. **5.16.1** adds [MailerLite](../integrations/mailerlite.mdx) group subscriptions and mapping for standard and custom subscriber fields.
+
+<IntegrationCards layout="catalog" catalogAlign="start" items={integrations516} />
+
+</section>
+
+## More in the 5.16 series
+
+- **5.16.1** makes Opinion Scale answers and grouped fields easier to read on submission detail pages.
+- **5.16.3–5.16.4** fix cross-origin CSRF token requests for headless forms and move news feed refreshes to Craft’s queue so they don’t delay frontend pages.
+- **5.16.6** adds database integrity checks to [Diagnostics](../configuration/diagnostics.mdx) and speeds up the Forms list on sites with many forms.
+- **5.16.7** preserves previously entered dates when visitors go back a page and fixes minimum and maximum checks for native date-only fields.
+
+See the [full 5.16 changelog](../setup/changelog.mdx#5167).

@@ -4,6 +4,7 @@ import Link from '@docusaurus/Link';
 import Image from '@theme/IdealImage';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { SimpleTextLink, Badge, BadgeGroup } from '@site/src/components/utils';
+import { getSearchExpression } from '@site/src/utils/searchExpression';
 import fieldStyles from './FieldCards.module.css';
 import navigationStyles from './NavigationCards.module.css';
 
@@ -58,6 +59,7 @@ interface IntegrationProps {
 interface IntegrationCardsProps {
   items: IntegrationProps[];
   layout?: string;
+  catalogAlign?: 'start' | 'center';
 }
 
 interface CardSectionProps {
@@ -506,18 +508,12 @@ function SearchableCardCatalog({ items, label, emptyMessage, shortcuts, children
 
 const issueHighlightName = 'common-issue-search';
 
-function getCatalogSearchExpression(query: string) {
-  const terms = query.trim().split(/\s+/).sort((a, b) => b.length - a.length);
-  const alternatives = terms.map((term) => term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
-  return new RegExp(`(${alternatives})`, 'gi');
-}
-
 function CatalogMatchText({ text, query }: { text: string; query?: string }) {
   const contextQuery = useContext(CatalogSearchContext);
   const activeQuery = query ?? contextQuery;
   if (!activeQuery.trim()) return text;
 
-  return text.split(getCatalogSearchExpression(activeQuery)).map((part, index) => (
+  return text.split(getSearchExpression(activeQuery)).map((part, index) => (
     index % 2 === 0 ? part : <mark key={index} className={fieldStyles.searchMatch}>{part}</mark>
   ));
 }
@@ -564,7 +560,7 @@ function SearchableIssues({ children, shortcuts }: ChildrenProps & { shortcuts: 
     const sections = issuesRef.current?.querySelectorAll<HTMLElement>(':scope > section');
     if (!sections) return;
 
-    const expression = query.trim() ? getCatalogSearchExpression(query) : null;
+    const expression = query.trim() ? getSearchExpression(query) : null;
     const ranges: Range[] = [];
     const panelsToOpen = new Set<HTMLDetailsElement>();
     let hasMatches = false;
@@ -720,11 +716,11 @@ function SettingsCatalogGroup({ items, children }: ChildrenProps & Pick<FieldCar
   );
 }
 
-const IntegrationCards: React.FC<IntegrationCardsProps> = ({ items, layout }) => {
+const IntegrationCards: React.FC<IntegrationCardsProps> = ({ items, layout, catalogAlign = 'center' }) => {
 
   if (layout === 'catalog') {
     return (
-      <div className={fieldStyles.catalog}>
+      <div className={clsx(fieldStyles.catalog, catalogAlign === 'start' && fieldStyles.catalogStart)}>
         <div className={fieldStyles.grid}>
           {items.map((item) => (
             <CatalogCard

@@ -1,0 +1,111 @@
+---
+title: Freeform 5.14
+description: Use Form Monitor for free queue pinging and email delivery tests. Clone fields, set per-form submission retention, and export survey results as PDFs.
+sidebar_position: -20251211
+hide_title: true
+hide_table_of_contents: true
+hide_developer_support: true
+sidebar_custom_props:
+  headline: Keep background tasks moving
+  date: '2025-12-11'
+  cover: /img/craft/freeform/v5/configuration/queue-processing.jpg
+  coverAlt: Freeform’s Queue Processing settings with Queue Pinging enabled and an interval of 10 minutes selected.
+pagination_next: null
+---
+
+import ReleaseStory from './ReleaseStory';
+import ReleaseFeatureColumns from './ReleaseFeatureColumns';
+import styles from './releases.module.css';
+
+<ReleaseStory
+  highlights={[
+    { label: 'Form builder and retention', description: 'Clone fields, limit table rows, and set retention per form.', href: '#clone-fields-and-control-submission-retention', icon: '/icons/cards/pages.svg' },
+    { label: 'Reports and notifications', description: 'Share survey PDFs, pause scheduled exports, and test email delivery.', href: '#test-delivery-and-keep-the-queue-moving', icon: '/icons/cards/email-report.svg' },
+  ]}
+>
+
+<span className={styles.queuePulse} aria-hidden="true">
+  <svg viewBox="0 0 32 32" focusable="false">
+    <circle className={styles.queuePulseRing} cx="16" cy="16" r="5" />
+    <circle className={styles.queuePulseRing} cx="16" cy="16" r="5" />
+    <circle cx="16" cy="16" r="3" fill="currentColor" />
+  </svg>
+</span>
+
+## Free queue pinging for Craft
+
+Keep queued emails, integrations, and AI tasks moving even when your site is quiet. If you rely on Craft’s web queue runner, the [Queue Pinging Service](../configuration/settings/queue-processing.mdx#managed-pinger-enabled) triggers it on a schedule, without a cron job of your own.
+
+Queue Pinging is included at no extra cost with [Form Monitor](../monitoring/index.mdx) on a publicly accessible site with a **valid Freeform Pro license**. Authorize Form Monitor for your site, then enable **Use Queue Pinging Service** under **Freeform → Settings → Queue Processing** and choose how often it should run.
+
+</ReleaseStory>
+
+## Reuse fields and set limits {#clone-fields-and-control-submission-retention}
+
+These updates make it easier to reuse field settings, control what visitors can add, and choose how long each form keeps its submissions.
+
+<ReleaseFeatureColumns items={[
+  {
+    title: 'Clone fields',
+    description: 'Duplicate a field with its settings in the builder. Use Limited Users profiles to control who can clone fields.',
+    href: '/craft/freeform/v5/forms/builder/layout/#preview',
+    icon: '/icons/cards/pages.svg',
+    iconTone: 'orange',
+  },
+  {
+    title: 'Limit table rows',
+    description: 'In 5.14.12, set a minimum, maximum, or exact number of rows for a Table field.',
+    href: '/craft/freeform/v5/forms/fields/table/#settings',
+    icon: '/icons/cards/table.svg',
+    iconTone: 'orange',
+  },
+  {
+    title: 'Set retention per form',
+    description: 'In Freeform Pro, use automatic purging to give each form its own submission retention period.',
+    href: '/craft/freeform/v5/configuration/settings/general/#purgable-submission-age-in-days',
+    icon: '/icons/cards/time-delete.svg',
+    iconTone: 'orange',
+  },
+]} />
+
+<section className={styles.secondaryBand} aria-labelledby="test-delivery-and-keep-the-queue-moving">
+
+## Share results and test delivery {#test-delivery-and-keep-the-queue-moving}
+
+Freeform Pro adds more control over the reports you share and the emails your forms send.
+
+<ReleaseFeatureColumns items={[
+  {
+    title: 'Export survey PDFs',
+    description: 'Export a Surveys & Polls report as a PDF to share with your team.',
+    href: '/craft/freeform/v5/forms/types/surveys-polls/#reports',
+    icon: '/icons/cards/pdf.svg',
+    iconTone: 'orange',
+  },
+  {
+    title: 'Pause export emails',
+    description: 'Pause scheduled export emails and resume them when the form reopens.',
+    href: '/craft/freeform/v5/submissions/exporting/#export-email-notifications',
+    icon: '/icons/cards/export.svg',
+    iconTone: 'orange',
+  },
+  {
+    title: 'Test email delivery',
+    description: 'Test email delivery, bypass the queue during tests, and see when Craft uses Sendmail.',
+    href: '/craft/freeform/v5/monitoring/#setup-guide',
+    icon: '/icons/cards/email.svg',
+    iconTone: 'orange',
+  },
+]} />
+
+</section>
+
+## More in the 5.14 series
+
+- **5.14.0** adds environment variable support for most on/off settings, read-only settings when Craft disables admin changes, and the option to load Freeform’s JavaScript and CSS separately.
+- **5.14.1–5.14.3** improve the migration for Form Monitor on PostgreSQL and the install migration for export notifications. They also speed up forms with many conditional rules and add site filtering and metadata for Freeform element field types in GraphQL.
+- **5.14.9** adds a **Submissions** shortcut in the builder. **5.14.11** adds default values for [Rating](../forms/fields/rating.mdx) and [Opinion Scale](../forms/fields/opinion-scale.mdx), and **5.14.12** adds translated values for predefined options.
+- **5.14.16** lets you pin favorite integrations, capture tracking parameters on POST requests, and [include tracked URL parameters in exports](../configuration/settings/general.mdx#export-tracked-url-parameters).
+- Later patches improve Stripe wallet payments and webhook handling, notification resends and attachments, and compatibility with Craft and Craft Commerce. **5.14.24** fixes a submission deletion permission check.
+
+See the [5.14.0 release notes](../setup/changelog.mdx#5140) and the [full 5.14 patch history](../setup/changelog.mdx#51424).

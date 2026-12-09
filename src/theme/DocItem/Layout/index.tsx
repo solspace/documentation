@@ -12,16 +12,32 @@ import DocBreadcrumbs from '@theme/DocBreadcrumbs';
 import ContentVisibility from '@theme/ContentVisibility';
 import type { Props } from '@theme/DocItem/Layout';
 import { DeveloperSupport } from '@site/src/components/layout/Footer';
+import { ReleaseArchiveProvider, ReleaseFilters } from '@site/craft-freeform/whats-new/ReleaseArchive';
 import styles from './styles.module.css';
 
-export default function DocItemLayout({ children }: Props): ReactNode {
+export default function DocItemLayout(props: Props): ReactNode {
+  const { frontMatter } = useDoc();
+
+  if ('release_archive' in frontMatter && frontMatter.release_archive === true) {
+    return (
+      <ReleaseArchiveProvider>
+        <DocPage {...props} showReleaseFilters />
+      </ReleaseArchiveProvider>
+    );
+  }
+
+  return <DocPage {...props} />;
+}
+
+function DocPage({ children, showReleaseFilters = false }: Props & { showReleaseFilters?: boolean }): ReactNode {
   const { frontMatter, metadata, toc } = useDoc();
   const windowSize = useWindowSize();
-  const useRightColumn = !frontMatter.hide_table_of_contents;
-  const showTOC = useRightColumn && toc.length > 0;
+  const showDocResources = !showReleaseFilters && !frontMatter.hide_table_of_contents;
+  const useRightColumn = showReleaseFilters || showDocResources;
+  const showTOC = showDocResources && toc.length > 0;
   const hideDeveloperSupport = 'hide_developer_support' in frontMatter && frontMatter.hide_developer_support === true;
-  const showDeveloperSupport = useRightColumn && !hideDeveloperSupport;
-  const showDesktopRail = windowSize !== 'mobile' && (showTOC || showDeveloperSupport);
+  const showDeveloperSupport = showDocResources && !hideDeveloperSupport;
+  const showDesktopRail = windowSize !== 'mobile' && (showReleaseFilters || showTOC || showDeveloperSupport);
 
   return (
     <div className="row">
@@ -39,8 +55,9 @@ export default function DocItemLayout({ children }: Props): ReactNode {
         </div>
       </div>
       {showDesktopRail && (
-        <aside className="col col--3" aria-label="Page resources">
-          <div className={clsx(styles.rightRail, 'thin-scrollbar')}>
+        <aside className="col col--3" aria-label={showReleaseFilters ? 'Release filters' : 'Page resources'}>
+          <div className={clsx(styles.rightRail, showReleaseFilters && styles.releaseRail, 'thin-scrollbar')}>
+            {showReleaseFilters && <ReleaseFilters />}
             {showTOC && <DocItemTOCDesktop />}
             {showDeveloperSupport && <DeveloperSupport />}
           </div>

@@ -1,10 +1,12 @@
 import React, { useState } from "react";
+import clsx from "clsx";
 import Image from "@theme/IdealImage";
 import { ThemedComponent } from "@docusaurus/theme-common";
 import { Props as ThemedImageProps } from "@theme/ThemedImage";
+import styles from "./MediaFrame.module.css";
 
 const Photo = (props) => {
-  const { scale, unscaled, ...otherProps } = props;
+  const { scale, unscaled, framed, ...otherProps } = props;
 
   const style = scale
     ? ({ "--scale": `${scale}%` } as React.CSSProperties)
@@ -12,14 +14,14 @@ const Photo = (props) => {
 
   if (unscaled) {
     return (
-      <div className="photo-unscaled" style={{ marginBottom: "1rem" }}>
-        <Image {...props} />
+      <div className={clsx("photo-unscaled", framed && styles.frame)} style={{ marginBottom: "1rem" }}>
+        <Image {...otherProps} />
       </div>
     );
   }
 
   return (
-    <div className={`photo ${scale ? "photo--scaled" : ""}`} style={style}>
+    <div className={clsx("photo", scale && "photo--scaled", framed && styles.frame)} style={style}>
       <Image {...otherProps} />
     </div>
   );

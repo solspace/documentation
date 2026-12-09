@@ -79,7 +79,7 @@
   --hero-gutter: clamp(1.25rem, 3.6vw, 4rem);
   width: min(100%, var(--hero-width));
   max-width: none;
-  padding: clamp(2.5rem, 6vw, 6.25rem) var(--hero-gutter) clamp(2rem, 5.5vw, 5.5rem);
+  padding: clamp(2.5rem, 6vw, 6.25rem) var(--hero-gutter) 0;
 }
 
 .heroGrid {
@@ -117,6 +117,79 @@
   color: var(--hero-muted);
   font-size: 0.85rem;
   font-weight: 600;
+}
+
+.hero .releaseLink {
+  --hero-action-bg: rgb(255 255 255 / 6%);
+  --hero-action-hover: rgb(255 255 255 / 10%);
+  --hero-action-border: rgb(255 255 255 / 12%);
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin-block-start: clamp(1.5rem, 3.8vw, 3.75rem);
+  border: 1px solid var(--hero-line);
+  border-block-end: 0;
+  border-radius: 0.625rem 0.625rem 0 0;
+  overflow: hidden;
+  font-size: 0.95rem;
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.releaseLabel {
+  display: flex;
+  align-items: center;
+  padding: 0.45rem 0.3rem 0.45rem 0.9rem;
+  color: #ffc5a4;
+  font-size: 0.875rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.releaseLink::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 11rem 5rem at top left,
+    rgb(255 197 164 / 15%),
+    rgb(255 197 164 / 8%) 35%,
+    rgb(255 197 164 / 2%) 68%,
+    transparent
+  );
+  pointer-events: none;
+  content: '';
+}
+
+.releaseTeaser {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.7rem 1rem 0.7rem 0.55rem;
+}
+
+.releaseTeaser svg {
+  flex: none;
+  color: var(--hero-accent);
+}
+
+.hero .releaseLink:focus-visible {
+  outline-offset: -3px;
+}
+
+@media (max-width: 580px) {
+  .hero .releaseLink {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .releaseTeaser {
+    padding-block-start: 0.3rem;
+    padding-inline-start: 0.9rem;
+  }
 }
 
 .hero h1.title {
@@ -192,10 +265,10 @@
   color: #fff;
 }
 
-.hero .secondaryAction,
+.hero :is(.secondaryAction, .releaseLink),
 .search :global(.DocSearch-Button) {
-  border-color: var(--hero-line);
-  background: var(--hero-surface);
+  border-color: var(--hero-action-border, var(--hero-line));
+  background: var(--hero-action-bg, var(--hero-surface));
   color: var(--hero-ink);
   box-shadow: none;
 }
@@ -228,9 +301,10 @@
   display: none;
 }
 
-.hero .secondaryAction:hover,
+.hero :is(.secondaryAction, .releaseLink):hover,
+.hero .releaseLink:focus-visible,
 .search :global(.DocSearch-Button):hover {
-  background: var(--hero-hover);
+  background: var(--hero-action-hover, var(--hero-hover));
   color: var(--hero-ink);
   box-shadow: none;
   text-decoration: none;

@@ -1,0 +1,125 @@
+---
+title: Freeform 5.19
+description: Use the Repeater field for multi-entry forms and connect an AI client through Craft MCP. Explore Submission Replies and six new spam protection options.
+sidebar_position: -20261129
+hide_title: true
+hide_table_of_contents: true
+hide_developer_support: true
+sidebar_custom_props:
+  headline: Build with AI and collect repeating answers
+  date: '2026-11-29'
+  cover: /img/craft/freeform/v5/feature/repeater-builder-layout.png
+  coverAlt: Freeform’s builder showing an Attendees Repeater with fields for each guest.
+---
+
+import ReleaseStory from './ReleaseStory';
+import { IntegrationCards } from '@site/src/components/docs';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
+import { Photo } from '@site/src/components/utils';
+import { captchaIntegrations, spamScreeningIntegrations } from '../integrations/catalog';
+import styles from './releases.module.css';
+
+export const spamIntegrationIcons519 = ['captcha-eu', 'question', 'snaptcha', 'akismet', 'cleantalk', 'oopspam'];
+
+export const spamOptions519 = [...captchaIntegrations, ...spamScreeningIntegrations]
+  .filter(({ icon }) => spamIntegrationIcons519.includes(icon))
+  .map((item) => ({
+    ...item,
+    link: `/craft/freeform/v5/integrations/${item.link.slice(2)}`,
+    proOnly: false,
+    liteAndPro: false,
+  }));
+
+<ReleaseStory
+  featureMedia={
+    <DocsVideo
+      framed
+      url="/videos/craft/freeform/v5/repeater-builder-demo.mp4"
+      width="100%"
+      height="auto"
+      style={{ aspectRatio: '1600 / 1000' }}
+      config={{ file: { attributes: {
+        'aria-label': 'The Attendees Repeater gains a Phone field, sets a six-attendee limit, and shows a second attendee being added in Preview.',
+        poster: '/img/craft/freeform/v5/feature/repeater-builder-layout.png',
+      } } }}
+    />
+  }
+  highlights={[
+    { label: 'Craft MCP', description: 'Build, edit, and review forms with a connected AI client.', href: '#build-and-check-forms-with-craft-mcp', icon: '/icons/cards/mcp.svg' },
+    { label: 'Submission replies', description: 'Reply directly from a submission and keep a history.', href: '#reply-from-a-submission', icon: '/icons/cards/email.svg' },
+    { label: 'Spam protection', description: 'Choose from six new ways to verify visitors and screen submissions.', href: '#more-ways-to-keep-spam-out', icon: '/icons/cards/captcha.svg' },
+  ]}
+>
+
+## Collect multiple entries with a Repeater field {#collect-multiple-entries-with-a-repeater}
+
+In **5.19.5**, the [Repeater field](/craft/freeform/v5/forms/fields/repeater/) lets visitors add another set of fields without submitting the form again. A registration form can collect each attendee’s name and dietary preferences in a single submission. Set how many items visitors can add, and Freeform validates each item separately. Available in **Freeform Pro**.
+
+</ReleaseStory>
+
+<section className={styles.mcpContent} aria-labelledby="build-and-check-forms-with-craft-mcp">
+<div>
+
+## Build and check forms with Craft MCP
+
+Build and refine forms from the AI client you already use. With [Freeform MCP](../mcp/index.mdx), you can describe a new form, ask your client to translate field labels or update conditional rules, and review the setup before launch.
+
+Once your form is live, ask “How many workshop registrations did we get last week?” in the same conversation. [Connect your AI client](../mcp/setup.mdx) or explore the [example workflows](../mcp/workflows.mdx).
+
+</div>
+
+<figure className={styles.releaseFigure}>
+  <DocsVideo
+    framed
+    url="/videos/craft/freeform/v5/mcp-demo.mp4"
+    width="100%"
+    height="auto"
+    style={{ aspectRatio: '1600 / 1000' }}
+    config={{ file: { attributes: {
+      'aria-label': 'Illustrated Craft MCP conversation showing an AI client adding a Session dropdown and reporting last week’s registration count.',
+      poster: '/img/craft/freeform/v5/feature/mcp-demo-poster.webp',
+    } } }}
+  />
+  <figcaption>This example shows an AI client adding a session dropdown and counting last week’s registrations.</figcaption>
+</figure>
+
+</section>
+
+## Reply from a submission
+
+In **5.19.1**, [Submission Replies](../submissions/submission-replies.mdx) lets staff with permission send plain-text replies from the Freeform control panel and see sent replies in the submission history. In **Freeform Pro**, you can use replies as needed, flag submissions that need a reply, or keep them flagged until someone responds. Existing Pro installs can enable the feature in **Settings → Submission Replies**.
+
+<figure className={`${styles.releaseFigure} max-w-3xl`}>
+  <Photo
+    framed
+    img="/img/craft/freeform/v5/cp/submission-reply-composer.png"
+    width={2560}
+    height={1500}
+    alt="Email reply to a woodworking class inquiry with a Cc recipient, subject, and plain-text message."
+  />
+  <figcaption>Write and send a plain-text reply directly from the submission in Craft.</figcaption>
+</figure>
+
+<section className={styles.secondaryBand} aria-labelledby="more-ways-to-keep-spam-out">
+
+## More ways to keep spam out
+
+Freeform **5.19.1** adds six ways to protect individual forms. You can verify visitors as they submit or screen the completed submission for spam. Snaptcha is available in every Freeform edition. Captcha.eu and Question also work with headless forms.
+
+<IntegrationCards layout="catalog" catalogAlign="start" items={spamOptions519} />
+
+See [Spam Protection](../forms/spam-protection.mdx) for where to enable these options and how Freeform handles flagged submissions.
+
+</section>
+
+## More in the 5.19 series
+
+- **5.19.1** adds a [HubSpot Service Key connection](../integrations/hubspot.mdx) for mapping submissions to contacts, companies, and deals.
+- **5.19.4** adds uploaded-file links to the notification editor’s `@` picker. Private downloads still require Craft permissions.
+- **5.19.5** adds [Integration Status](../integrations/index.mdx#integration-status) to show connection failures, affected forms, and provider notices. Pro can also display it on the Forms dashboard.
+- **5.19.5** adds [Pipedrive v2](../integrations/pipedrive.mdx#switch-from-pipedrive-v1-to-v2). Test a separate connection and recreate the form mappings before switching from v1.
+- **5.19.5** adds a site-wide [Enable Headless API](../configuration/settings/general.mdx#enable-headless-api) setting and a per-form [Public Headless Access](../forms/builder/settings.mdx#public-headless-access) setting. Both are off by default. Existing settings defined in `config/freeform.php` take precedence.
+
+## Before you update
+
+Freeform 5.19.1 and later in the 5.19 series require Craft **5.12 or later in the Craft 5 series** and **PHP 8.2 or later**. The initial 5.19.0 release requires Craft 5.12.x. Sites on Craft 4 should stay on [Freeform 5.18](/craft/freeform/v5/whats-new/5-18/) until they can move to a supported Craft 5 version. See the [installation requirements](../setup/installing-updating.mdx#requirements) and [full 5.19 changelog](../setup/changelog.mdx#5195).
