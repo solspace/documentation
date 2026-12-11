@@ -86,6 +86,7 @@ Add these OAuth scopes:
 <StepMarkdown>
 
 Enable the authorization code / web server flow with PKCE and a client secret.
+For installs in other Salesforce orgs, check the [Salesforce OAuth security requirements](./salesforce.mdx#oauth-security-controls) that take effect March 30, 2027.
 
 </StepMarkdown>
 <StepMarkdown>
@@ -102,15 +103,21 @@ can take up to 15 minutes to become available. See
 
 </details>
 
-<details className="hidden-heading">
-<summary>Use an existing Connected App</summary>
+<details className="hidden-heading" id="migrate-a-connected-app">
+<summary>Use or migrate an existing Connected App</summary>
 
 You can keep a working **Connected App**. In Salesforce **App Manager**, check
 that OAuth is enabled, the callback URL matches Freeform's, and the scopes above
 are included. Use the consumer key and secret as **Client ID** and **Client Secret**.
 
-Use an External Client App for new connections. See
-[Salesforce's Connected App guidance](https://help.salesforce.com/s/articleView?id=sf.connected_app_create_api_integration.htm&language=en_US).
+Salesforce ends support for Connected Apps in **Summer ’27**. Existing apps can
+continue to authenticate. In **Setup → App Manager**, choose **Migrate to External
+Client App** if available. Salesforce preserves the consumer key, secret, and
+refresh tokens for eligible apps. If you use a refresh token IP allowlist, verify
+its ranges after migration. Test a token refresh and a form submission. If your
+local app is ineligible, create an External Client App and reconnect Freeform with
+its credentials. For an app supplied by a third party, ask the provider about
+migration. [Salesforce’s migration guide](https://help.salesforce.com/s/articleView?id=connected_app_to_external_client_app_migration.htm&language=en_US&type=5)
 
 </details>
 

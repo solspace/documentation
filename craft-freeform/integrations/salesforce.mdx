@@ -48,7 +48,7 @@ Freeform should use and approve the requested permissions.
 
 Existing connections keep their authorization, credentials, and field mappings.
 
-<details className="hidden-heading">
+<details className="hidden-heading" id="oauth-security-controls">
 <summary>Set up a Salesforce app</summary>
 
 For a new connection, search for **External Client Apps** in Salesforce Setup
@@ -85,21 +85,36 @@ into Freeform.
 </StepMarkdown>
 </VerticalStepWrapper>
 
+Beginning **March 30, 2027**, new installations of the app in other Salesforce
+orgs require PKCE, refresh token rotation, and one proof-of-possession control to
+be enabled and locked. Check **Setup → Insights** for missing or unlocked
+controls. Freeform uses PKCE and saves replacement refresh tokens. If your Craft
+server has stable outbound IPs, test with Salesforce’s refresh token IP allowlist
+in a sandbox. Verify authorization and two successive token refreshes before
+locking the controls. Freeform currently has no DPoP support.
+[Salesforce’s OAuth installation requirements](https://help.salesforce.com/s/articleView?id=005466577&language=en_US&type=1)
+
 Your organization's policies must allow the authorizing user to access the app.
 See [Salesforce's OAuth settings guide](https://help.salesforce.com/s/articleView?id=sf.configure_external_client_app_oauth_settings.htm&language=en_US&type=5).
 
 </details>
 
-<details className="hidden-heading">
-<summary>Use an existing Connected App</summary>
+<details className="hidden-heading" id="migrate-a-connected-app">
+<summary>Use or migrate an existing Connected App</summary>
 
 You can keep a working **Connected App**. In Salesforce **App Manager**, check
 that OAuth is enabled, the callback URL matches Freeform's, and `api` and
 `refresh_token` are included. Use the consumer key and secret as **Client ID**
 and **Client Secret**.
 
-Use an External Client App for new connections. See
-[Salesforce's Connected App guidance](https://help.salesforce.com/s/articleView?id=sf.connected_app_create_api_integration.htm&language=en_US).
+Salesforce ends support for Connected Apps in **Summer ’27**. Existing apps can
+continue to authenticate. In **Setup → App Manager**, choose **Migrate to External
+Client App** if available. Salesforce preserves the consumer key, secret, and
+refresh tokens for eligible apps. If you use a refresh token IP allowlist, verify
+its ranges after migration. Test a token refresh and a form submission. If your
+local app is ineligible, create an External Client App and reconnect Freeform with
+its credentials. For an app supplied by a third party, ask the provider about
+migration. [Salesforce’s migration guide](https://help.salesforce.com/s/articleView?id=connected_app_to_external_client_app_migration.htm&language=en_US&type=5)
 
 </details>
 

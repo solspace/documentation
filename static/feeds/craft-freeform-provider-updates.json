@@ -1,7 +1,64 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-08",
+  "updatedAt": "2026-12-11",
   "updates": [
+    {
+      "id": "stripe-california-digital-products-sales-tax-2027-01",
+      "date": "2026-12-11",
+      "effectiveDate": "2027-01-01",
+      "provider": "Stripe",
+      "title": "California sales tax may apply to digital products sold through Stripe",
+      "impact": "conditional",
+      "summary": "Starting January 1, 2027, California sales and use tax generally applies to qualifying digital products, including certain software and SaaS. Freeform’s built-in Stripe payment flow does not calculate or add sales tax.",
+      "source": "https://cdtfa.ca.gov/industry/retailers-and-purchasers-of-digital-products/",
+      "guidance": {
+        "appliesTo": "Merchants that use Freeform’s Stripe integration to sell taxable digital products to California customers.",
+        "action": "Check whether you need to collect tax. If you do, use a checkout that supports tax collection or calculate tax server-side in your payment implementation before charging. Test a California purchase and verify the tax and total before going live.",
+        "setupGuide": "/craft/freeform/v5/integrations/stripe-payments/#sales-tax",
+        "setupGuideLabel": "Sales tax in Freeform’s Stripe setup guide"
+      }
+    },
+    {
+      "id": "salesforce-oauth-installation-requirements-2027-03",
+      "date": "2026-12-10",
+      "effectiveDate": "2027-03-30",
+      "provider": "Salesforce",
+      "title": "Salesforce will block new installs of apps missing OAuth security controls",
+      "impact": "conditional",
+      "summary": "Starting March 30, 2027, Salesforce blocks new installations of Connected Apps and External Client Apps that have not enabled and locked PKCE, refresh token rotation, and one proof-of-possession control. Existing installations keep working under this rule.",
+      "source": "https://help.salesforce.com/s/articleView?id=005466577&language=en_US&type=1",
+      "guidance": {
+        "appliesTo": "Salesforce apps used with Freeform’s Salesforce CRM or Account Engagement (Pardot) integrations, when installing the app in another Salesforce org.",
+        "action": "In Salesforce Setup, check Insights for missing or unlocked controls. Follow any separate enforcement date Salesforce sends for your app.",
+        "steps": [
+          {
+            "title": "Test authorization and token refresh.",
+            "body": "Freeform uses PKCE and saves replacement refresh tokens. With stable outbound IPs, configure Salesforce’s refresh token IP allowlist in a sandbox. Verify authorization and two successive token refreshes before locking the controls."
+          },
+          {
+            "title": "Check whether you need DPoP.",
+            "body": "Freeform currently has no DPoP support. This matters if your app requires DPoP or your Craft deployment cannot use an outbound IP allowlist."
+          }
+        ],
+        "setupGuide": "/craft/freeform/v5/integrations/salesforce/#oauth-security-controls",
+        "setupGuideLabel": "Check your Salesforce OAuth controls"
+      }
+    },
+    {
+      "id": "salesforce-connected-app-end-of-support-summer-2027",
+      "date": "2026-12-10",
+      "provider": "Salesforce",
+      "title": "Salesforce will end support for Connected Apps in Summer ’27",
+      "impact": "conditional",
+      "summary": "Salesforce will end support for the Connected Apps framework in its Summer ’27 release. Existing Connected Apps can continue authenticating. Salesforce recommends migrating them to External Client Apps to stay supported.",
+      "source": "https://help.salesforce.com/s/articleView?id=release-notes.rn_security_migrate_all_connected_apps.htm&language=en_US&type=5",
+      "guidance": {
+        "appliesTo": "Freeform Salesforce CRM and Account Engagement (Pardot) connections that use a Salesforce Connected App.",
+        "action": "In Salesforce Setup → App Manager, use Migrate to External Client App if available. Salesforce preserves the consumer key, secret, and refresh tokens for eligible apps. Check any refresh token IP allowlist and test a refresh and submission after migration. If a local app is ineligible, create an External Client App and reconnect Freeform using its credentials. For an app supplied by a third party, ask the provider about migration.",
+        "setupGuide": "/craft/freeform/v5/integrations/salesforce/#migrate-a-connected-app",
+        "setupGuideLabel": "Migrate an existing Connected App"
+      }
+    },
     {
       "id": "openai-december-11-shutdown-reminder-2026-12",
       "date": "2026-12-08",
