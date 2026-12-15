@@ -1,7 +1,39 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-11",
+  "updatedAt": "2026-12-15",
   "updates": [
+    {
+      "id": "gemini-flash-standard-pricing-2027-01",
+      "date": "2026-12-15",
+      "effectiveDate": "2027-01-01",
+      "provider": "Gemini",
+      "title": "Google will raise paid rates for Gemini 3.6 and 3.8 Flash",
+      "impact": "conditional",
+      "summary": "On January 1, 2027, standard paid rates for Gemini 3.6 Flash and Gemini 3.8 Flash double to $1.50 per million input tokens and $7.50 per million output tokens, including thinking tokens.",
+      "source": "https://aistudio.google.com/docs/pricing#gemini-3.8-flash",
+      "guidance": {
+        "appliesTo": "Freeform workflows billed at standard paid rates for Gemini 3.6 Flash or Gemini 3.8 Flash, including requests that Google routes to those models.",
+        "action": "Check the Gemini project’s usage and estimate your costs at the new rates. If you switch models to manage costs, test a representative submission or form generation prompt before rolling out the change.",
+        "setupGuide": "/craft/freeform/v5/integrations/gemini/#choosing-a-model",
+        "setupGuideLabel": "Choose a Gemini model"
+      }
+    },
+    {
+      "id": "gemini-4-cache-write-pricing-2027-01",
+      "date": "2026-12-11",
+      "effectiveDate": "2027-01-12",
+      "provider": "Gemini",
+      "title": "Google will charge for Gemini 4 cache writes",
+      "impact": "conditional",
+      "summary": "Starting January 12, 2027, Google charges 1.25 times the base input rate for eligible Gemini 4 tokens written to the cache. Cached reads remain discounted, and eligible requests can write to the cache automatically.",
+      "source": "https://aistudio.google.com/docs/caching?generate-content=true#gemini-4-caching-pricing-changes",
+      "guidance": {
+        "appliesTo": "Freeform workflows that use Gemini 4 and send enough input to qualify for automatic caching.",
+        "action": "Review usage in the Google project Freeform uses, especially for long prompts that rarely repeat. Freeform 5.19.7 leaves Google’s automatic caching enabled. If you choose another model to manage costs, test it with a representative submission or form generation prompt.",
+        "setupGuide": "/craft/freeform/v5/integrations/gemini/#choosing-a-model",
+        "setupGuideLabel": "Choose a Gemini model"
+      }
+    },
     {
       "id": "stripe-california-digital-products-sales-tax-2027-01",
       "date": "2026-12-11",
@@ -64,13 +96,13 @@
       "date": "2026-12-08",
       "effectiveDate": "2026-12-11",
       "provider": "OpenAI",
-      "title": "Check your saved AI models before December 11",
+      "title": "Replace saved GPT-5 and o3 models retired on December 11",
       "impact": "conditional",
-      "summary": "OpenAI will shut down the original GPT-5 family, o3, and o3-pro on December 11. Anthropic has already retired Claude Sonnet 4.5. Freeform keeps your selected model until you change it.",
-      "source": "https://developers.openai.com/api/docs/deprecations#upcoming-deprecations",
+      "summary": "OpenAI shut down GPT-5, GPT-5 mini, GPT-5 nano, GPT-5 pro, o3, o3-pro, and their listed API snapshots on December 11, 2026. Freeform keeps your saved model until you change it.",
+      "source": "https://developers.openai.com/api/docs/deprecations#past-deprecations",
       "guidance": {
-        "appliesTo": "Freeform OpenAI connections using gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro, or their listed snapshots, and Anthropic connections using Claude Sonnet 4.5.",
-        "action": "In Freeform → Integrations, review the saved model for each affected connection. Select a supported replacement, save, and test form generation or a representative submission that uses the connection.",
+        "appliesTo": "Freeform OpenAI connections using gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3, o3-pro, or any of their retired snapshots.",
+        "action": "Open the affected connection in Freeform → Integrations, select a model that supports Chat Completions, and save. Run a test submission or generate a test form, depending on how you use the connection.",
         "setupGuide": "/craft/freeform/v5/integrations/openai/#choosing-a-model",
         "setupGuideLabel": "Choose and test an OpenAI model"
       }
@@ -100,7 +132,9 @@
       "source": "https://aistudio.google.com/docs/changelog#12-04-2026",
       "guidance": {
         "appliesTo": "Freeform workflows that use Gemini 4 through the Gemini API and send prompts or reference content eligible for implicit caching.",
-        "action": "If your site has data retention requirements, review Google’s implicit caching and zero data retention documentation for the Gemini project Freeform uses. This change does not require new Freeform settings."
+        "action": "If your site has data retention requirements, review Google’s implicit caching and zero data retention documentation for the Gemini project Freeform uses. This change does not require new Freeform settings.",
+        "setupGuide": "/craft/freeform/v5/integrations/provider-updates/#gemini-4-cache-write-pricing-2027-01",
+        "setupGuideLabel": "See the January 12 cache pricing change"
       }
     },
     {
@@ -430,7 +464,7 @@
       "source": "https://developers.openai.com/api/docs/deprecations",
       "guidance": {
         "appliesTo": "Freeform’s OpenAI integration when it uses a model or snapshot listed for the December 11 shutdown.",
-        "action": "Choose a supported replacement in the OpenAI integration settings and test the affected forms before the shutdown."
+        "action": "If your connection still uses one of these models, choose a supported replacement in the OpenAI integration settings and test the affected forms."
       }
     },
     {
