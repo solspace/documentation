@@ -9,11 +9,9 @@ import CompatibilityTable from '@site/src/components/docs/CompatibilityTable';
 import compatibility from './_compatibility.json';
 
 
-darkMode applies its built-in styles to the Craft CMS control panel and includes adapters for plugins that needed styling adjustments during compatibility testing. Adapters load automatically and require no configuration. The **Adapter included** column shows whether darkMode supplies styling for the listed version or release line. For Craft CMS, this refers to the built-in control panel styles.
+darkMode styles the Craft control panel and automatically loads adapters for plugins that need extra styling. For Craft CMS, **Adapter included** refers to darkMode’s built-in styles.
 
-**Latest checked** records the exact release included in a compatibility review, which may cover upgrade and release-note checks or browser testing. **Since** shows the earliest reviewed release in the same major version. Compatibility is expected between that release and the latest one reviewed. A comma-separated list identifies individually reviewed releases across major versions. Nearby patch and minor releases may also work. A release line such as `6.x` describes compatibility across that line, with any dated review tied to an exact version.
-
-**Google Maps** review included map tiles and address autocomplete. **HOMM XML Sitemap** settings were checked with a local Craft Commerce 5 compatibility patch.
+**Latest checked** shows the most recent reviewed Craft or plugin version. **Since** shows the earliest reviewed version in the same major line. **Supported since** shows the first darkMode release that supports it.
 
 <CompatibilityTable rows={compatibility} />
 
