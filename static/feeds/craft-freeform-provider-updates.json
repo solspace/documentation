@@ -211,13 +211,13 @@
       "id": "salesforce-soap-login-permission-2026-12",
       "date": "2026-12-01",
       "provider": "Salesforce",
-      "title": "Salesforce requires a permission for legacy SOAP login",
+      "title": "Salesforce is tightening security before retiring SOAP login",
       "impact": "unaffected",
-      "summary": "As of December 1, Salesforce requires the Use Any API Auth permission for legacy SOAP login. Freeform’s Salesforce CRM integration signs in using OAuth 2.0 and sends records through the REST API.",
-      "source": "https://developer.salesforce.com/blogs/2026/10/developers-guide-to-the-winter-27-release",
+      "summary": "Since December 1, 2026, Salesforce has required the Use Any API Auth permission for legacy SOAP login. Additional restrictions start December 15, 2026 in sandboxes and January 31, 2027 in production, before SOAP login retires in Summer ’27. Freeform’s Salesforce and Account Engagement (Pardot) integrations sign in through OAuth 2.0.",
+      "source": "https://help.salesforce.com/s/articleView?id=005132110&language=en_US&type=1",
       "guidance": {
         "appliesTo": "Salesforce users whose apps still authenticate with the SOAP login() call.",
-        "action": "No changes are needed in Freeform. Review separate apps that still use SOAP login before Salesforce retires it in Summer ’27."
+        "action": "Check Salesforce Login History for separate apps and scheduled jobs that still use SOAP login. During the rollout, logins from broad IP ranges require a security token or mutual TLS, and Salesforce disables SOAP login in orgs where it has gone unused for six months. Migrate those clients to OAuth before the retirement."
       }
     },
     {
