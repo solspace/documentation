@@ -50,6 +50,7 @@ export const integrationGroups: Record<string, Integration[]> = {
     { title: 'Pipedrive', description: 'Sync leads, deals, and contacts', icon: 'pipedrive', link: './pipedrive/', proOnly: true },
     { title: 'Salesforce CRM', description: 'Create leads, contacts, opportunities, and cases', icon: 'salesforce', link: './salesforce/', proOnly: true },
     { title: 'SugarAI', description: 'Create leads, contacts, accounts, and opportunities', icon: 'sugarcrm', link: './sugarcrm/', proOnly: true },
+    { title: 'Tripleseat', description: 'Create venue and event leads', icon: 'tripleseat', link: './tripleseat/', proOnly: true },
     { title: 'Zoho', description: 'Sync CRM records', icon: 'zoho', link: './zoho/', proOnly: true },
   ],
   emailMarketing: [

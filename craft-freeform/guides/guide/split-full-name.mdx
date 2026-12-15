@@ -1,0 +1,84 @@
+---
+sidebar_position: 7
+description: Split a full name into first and last names with Twig, map the results to an integration, or store separate name fields in Freeform.
+---
+
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+import { Photo } from '@site/src/components/utils';
+
+# Split a Full Name into First and Last Names
+
+If your Freeform form already has a single **Full Name** or **Your Name** field, you can use Twig to derive two values for a template or integration. If you need to save each part separately or require both before submission, use two form fields.
+
+## Split the name in Twig
+
+These snippets assume your full-name field has the handle `name`. Replace `name` with the [handle](../../forms/fields/standard-settings.mdx) shown in the form builder. In integration mappings, the handle gives you the submitted text. In another Twig template, start with the full-name string available in that template. If your variable is a Freeform field object, use its string value, such as `name.valueAsString`, where the context provides that property.
+
+### First name
+
+```twig
+{{ (name|default('')|trim|split(' ', 2))|first }}
+```
+
+### Last name
+
+```twig
+{{ ((name|default('')|trim|split(' ', 2))[1] ?? '')|trim }}
+```
+
+The snippets trim the input and split on the first ordinary space. The last-name expression keeps everything after that space and trims any extra spaces around it.
+
+| Full name entered | First name | Last name |
+| --- | --- | --- |
+| `Sam Rivera` | `Sam` | `Rivera` |
+| `Ana de la Cruz` | `Ana` | `de la Cruz` |
+| `Mary Jane Smith` | `Mary` | `Jane Smith` |
+| `Cher` | `Cher` | Empty |
+| Blank or missing | Empty | Empty |
+
+This works best when people enter their given name first and the rest of the text belongs in the surname field. It keeps compound surnames together but also puts middle names and suffixes into the last-name value. Names entered surname-first or separated by tabs or nonbreaking spaces may need a different approach.
+
+## Reuse the values in a Twig template
+
+In a template that supports Twig's `split` filter, assign the parts once and reuse them wherever you need them. This example uses an already-resolved `fullName` string and falls back to a generic greeting if it is blank.
+
+```twig
+{% set nameParts = fullName|default('')|trim|split(' ', 2) %}
+{% set firstName = nameParts|first %}
+{% set lastName = (nameParts[1] ?? '')|trim %}
+
+<p>Hi {{ firstName|default('there') }},</p>
+```
+
+Freeform notification templates can restrict available filters. For a greeting in a template where `split` is unavailable, use the submitted full name or collect a separate preferred name field. See the [Notification Twig Reference](../../forms/email-notifications/twig-reference.mdx) for the variables available in email templates.
+
+## Map the two values to an integration
+
+<VerticalStepWrapper>
+<StepMarkdown>
+Open the form in Freeform and go to its **Integrations** tab.
+</StepMarkdown>
+<StepMarkdown>
+Select the configured connection and enable it for the form.
+</StepMarkdown>
+<StepMarkdown>
+In the field mapping, choose **Twig code** for the destination's **First Name** field and paste the first-name snippet. Do the same for **Last Name** with the last-name snippet.
+</StepMarkdown>
+<StepMarkdown>
+Save the form and send a test submission. Check the record in the receiving service, including what happens with a compound surname or a one-word name.
+</StepMarkdown>
+</VerticalStepWrapper>
+
+<Photo
+  img="/img/craft/freeform/v5/guides/split-full-name-mapping.jpg"
+  alt="Freeform field mapping with Twig code selected for First Name and Last Name, each using the name field."
+  width={800}
+  height={159}
+  style={{ maxWidth: '100%', height: 'auto' }}
+/>
+
+## Store first and last names separately
+
+Use separate **First Name** and **Last Name** text fields when you need independent values in submissions, exports, or downstream systems. Map each field directly to its destination. If the destination requires both, make both fields required on the form so people can supply the values before submitting. Choose labels that fit your audience, such as **Given name** and **Family name**.
+
+Twig mappings and templates derive values from the original submission. To split values already saved on one form while moving them to another, use the **Split text** mapping in [Merge Forms](../../forms/merge-forms.mdx). Choose the split point and how to handle single-word values, then review the examples before moving submissions.

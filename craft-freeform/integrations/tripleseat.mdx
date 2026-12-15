@@ -1,0 +1,67 @@
+---
+title: 'Tripleseat'
+description: Create Tripleseat leads from Freeform submissions, map contact and event details, and route inquiries to the right venue.
+---
+
+import { Badge } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# Tripleseat<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.9+" />
+
+Connect Freeform to [Tripleseat](https://tripleseat.com/) to create leads from venue and event inquiries. You can send contact details, an event date, a guest count, and notes, and assign the lead to a location and source.
+
+## Set up the connection
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Get the public key and IDs from Tripleseat">
+
+- **Public API Key.** Copy the public key from **Settings → Tripleseat API / Webhooks**. If Tripleseat gave you a Lead API URL, use the value of its `public_key` parameter. [Tripleseat’s public key instructions](https://support.tripleseat.com/hc/en-us/articles/42459363038103-Using-Zapier-with-Tripleseat)
+- **Location ID.** Enter the venue’s numeric ID for an account with multiple locations. Leave it blank for a single-location account to omit it from the request.
+- **Lead Source ID.** Enter the numeric ID for the lead source you want Tripleseat to assign. Leave it blank to omit it. [Find location and lead source IDs](https://support.tripleseat.com/hc/en-us/articles/205161948-Lead-Form-API-endpoint)
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Save and verify the connection in Freeform">
+
+Go to **Freeform → Integrations → CRM**, then add a **Tripleseat** connection. Enter the public key or reference a Craft environment variable such as `$TRIPLESEAT_PUBLIC_KEY`. Fill in the **Location ID** and **Lead Source ID** where applicable.
+
+Save and click **Verify credentials**. **Authorized** confirms Freeform can read the Tripleseat account’s locations. Use a test submission to verify lead creation.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Enable the connection and map the form">
+
+Open the form builder’s **Integrations** tab, select your Tripleseat connection, and enable it. Under **Lead Mapping**, map **First Name**, **Last Name**, **Email Address**, and **Phone Number**. Tripleseat requires all four values, so make the corresponding form fields required when every inquiry needs to reach Tripleseat.
+
+If your form uses one **Full Name** field, you can [split it with Twig in the mapping](/craft/freeform/v5/guides/guide/split-full-name/#map-the-two-values-to-an-integration). Separate required name fields let people supply both parts before submitting. With a one-word name, the Twig workaround leaves the last name blank and Freeform skips delivery.
+
+| Optional mapping | What Freeform sends |
+| --- | --- |
+| **Event Date** | The selected date from a Freeform date field. |
+| **Guest Count** | A number. For `100–150`, Freeform sends `150`. For `200+`, it sends `200`. Freeform appends the original selection to **Additional Information**, after any mapped notes. |
+| **Additional Information** | Inquiry notes from the mapped field. |
+| **Data Collection Consent** | An affirmative consent value when the visitor checks a mapped consent checkbox. |
+
+Save the form after setting up the mappings.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Send a test inquiry">
+
+Submit a clearly labeled inquiry. Open **Leads** in Tripleseat and verify the contact details, event date, location, lead source, and notes. If you mapped a guest-count range, check both the numeric count and the original selection in **Additional Information**.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Route inquiries from a shared form
+
+Create one connection per venue and set each connection’s **Location ID**. Locations on the same Tripleseat account can share a public key and, where applicable, a lead source ID. If all connections share a key, reference the same Craft environment variable so you can update it in one place.
+
+In the form builder, enable and map each connection. Under **Rules**, turn on **Enable Rules** and add an exact match for the venue field. You can match a venue choice or use a Freeform **Hidden** field populated with a stable value such as the venue’s Craft entry ID. Check each rule independently by submitting one test per venue and confirming the lead reaches only the intended location. [Configure integration rules](../forms/builder/integrations.mdx#crm-conditional-rules)
+
+## Collect consent where required
+
+If a Tripleseat location requires consent, add an unchecked Freeform checkbox and map it to **Data Collection Consent**. Use an affirmative checked value such as `yes` or `1`. Freeform sends the consent flag only for an affirmative value. Without it, Tripleseat rejects leads for locations that require consent. Add a condition to send only when the checkbox is checked if you want Freeform to skip those inquiries before contacting Tripleseat. [Tripleseat’s consent requirements](https://support.tripleseat.com/hc/en-us/articles/205161948-Lead-Form-API-endpoint)
+
+## Troubleshoot missing leads
+
+If any of the four required contact values is blank, Freeform logs a delivery error and skips the request. If you enabled submission storage, you can still find the inquiry in Freeform. Tripleseat sends have no automatic retry.
+
+Check **Freeform → Activity Log** for the submission. Verify the lead mappings, location and source IDs, venue rule, and consent setting, then send a fresh test. [Troubleshoot missing integration deliveries](../guides/guide/troubleshooting-form-issues.mdx#missing-integration-deliveries)
