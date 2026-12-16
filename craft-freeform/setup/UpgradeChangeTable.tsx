@@ -14,3 +14,22 @@ export default function UpgradeChangeTable({ headingId, children }: { headingId:
     </div>
   );
 }
+
+export function UpgradeReassurance({ children }: { children: ReactNode }) {
+  return (
+    <strong className={styles.reassurance}>
+      <span className={styles.transitionMarker} aria-hidden="true" />
+      <span>{children}</span>
+    </strong>
+  );
+}
+
+export function UpgradeChangeLegend() {
+  return (
+    <ul className={styles.transitionLegend} aria-label="Key Changes legend" role="list">
+      <li><span className={styles.transitionMarker} data-change="automatic" aria-hidden="true" /> No action needed</li>
+      <li><span className={styles.transitionMarker} aria-hidden="true" /> Standard review</li>
+      <li><span className={styles.transitionMarker} data-change="partial" aria-hidden="true" /> Extra setup or testing</li>
+    </ul>
+  );
+}
