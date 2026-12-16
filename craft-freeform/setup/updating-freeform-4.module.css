@@ -64,6 +64,17 @@
   outline: none;
 }
 
+/* Release notes use shorter comparisons than the migration guide. */
+.releaseNotes .tableScroll table {
+  min-width: 38rem;
+}
+
+@container (width >= calc(38rem + 2px)) {
+  .releaseNotes .tableSwipeHint {
+    display: none;
+  }
+}
+
 .tableScroll th:first-child {
   width: 15%;
 }
@@ -149,6 +160,25 @@
   pointer-events: none;
 }
 
+.reference tbody tr:has([data-change='standard']) td:nth-child(3)::before {
+  content: '→' / 'Standard review';
+}
+
+.reassurance {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.4rem;
+  align-items: start;
+  margin-block-end: 0.35rem;
+}
+
+.reassurance .transitionMarker {
+  margin-block-start: calc((1lh - 1.125rem) / 2);
+  font-size: inherit;
+  line-height: inherit;
+}
+
+.reassurance .transitionMarker::before,
 .transitionMarker[data-change='automatic']::before,
 .reference tbody tr:has([data-change='automatic']) td:nth-child(3)::before {
   --transition-marker-color: var(--table-checkmark-color);
@@ -161,7 +191,7 @@
 .transitionMarker[data-change='partial']::before,
 .reference tbody tr:has([data-change='partial']) td:nth-child(3)::before {
   --transition-marker-color: #915900;
-  content: '!' / 'Review this change';
+  content: '!' / 'Extra setup or testing';
   font-weight: 700;
 }
 
