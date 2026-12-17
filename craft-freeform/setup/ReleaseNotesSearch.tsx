@@ -19,13 +19,22 @@ export function ReleaseNotesTable({ children, headingId }: NotesTable['props']) 
   );
 }
 
-export function ReleaseNotesChecklist({ children, headingId }: { children: ReactNode; headingId?: string }) {
+export function ReleaseNotesChecklist({
+  children,
+  headingId,
+  title = 'Before deploying',
+  type = 'warning',
+}: {
+  children: ReactNode;
+  headingId?: string;
+  title?: string;
+  type?: 'warning' | 'danger';
+}) {
   const fallbackId = useId();
-  const title = 'Before deploying';
 
   return (
     <aside className={styles.checklist} aria-labelledby={headingId ?? fallbackId}>
-      <Admonition type="warning">
+      <Admonition type={type}>
         {headingId
           ? <Heading as="h4" id={headingId}>{title}</Heading>
           : <h4 id={fallbackId}>{title}</h4>}
