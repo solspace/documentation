@@ -1,5 +1,5 @@
 import React, { type ReactNode } from 'react';
-import styles from './updating-freeform-4.module.css';
+import styles from './UpgradeChangeTable.module.css';
 
 export default function UpgradeChangeTable({ headingId, children }: { headingId: string; children: ReactNode }) {
   return (

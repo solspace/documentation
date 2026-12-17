@@ -1,0 +1,457 @@
+---
+title: Release Notes
+sidebar_position: 4
+description: Review behavior changes by Freeform 5.x release and find any steps to take before updating.
+---
+
+import { TitleDate } from '@site/src/components/docs';
+import ReleaseNotesSearch, { ReleaseNotesChecklist, ReleaseNotesTable } from '@site/src/components/docs/ReleaseNotes/ReleaseNotesSearch';
+import upgradeStyles from '@site/src/components/docs/ReleaseNotes/UpgradeChangeTable.module.css';
+
+# Release Notes
+
+Review the upgrade steps between your installed version and the version you plan to install. See the [Changelog](./changelog.mdx) for the full list of fixes and additions.
+
+<ReleaseNotesSearch searchPlaceholder="For example, Stripe or 5.17.0">
+
+## Freeform 5.19.x {#v5-19}
+
+<span id="next-release" aria-hidden="true" />
+
+### 5.19.10<TitleDate date="2026-12-16" /> {#v5-19-10}
+
+<ReleaseNotesChecklist headingId="before-deploying">
+
+Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freeform 5.19.10. Let active Square checkouts and Freeform Data imports and exports finish before deploying.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-19-10">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Craft and Composer requirements</span> | Freeform 5.19.9 supported earlier Craft 5.12 patches and older versions of several PHP libraries. | Freeform 5.19.10 requires Craft 5.12.6 or later in the 5.x series and patched versions of Guzzle, Guzzle PSR-7, FPDI, PhpSpreadsheet, and affected Symfony components. | If your project pins an older version, update the constraint and let Composer update the affected packages together. If **Update All** on a Commerce site reports an error for `tecnickcom/tcpdf`, use Freeform’s individual **Update** button once Craft is on 5.12.6 or later. For other dependency conflicts, check the constraints with `composer prohibits`. See the [Craft 5.12.6 security advisory](https://github.com/craftcms/cms/security/advisories/GHSA-vr5f-x4ch-vcpx). |
+| <span data-change="standard">Form builder</span> | Some builder requests relied on general Forms access. | Opening a form in the builder requires **Access Forms** and either **Manage All Forms** or that form’s grant under **Manage Forms Individually**. | Give editors access to the specific forms they maintain. See [form permissions](../configuration/permissions.mdx#access-forms). |
+| <span data-change="standard">Export profiles and survey results</span> | Staff could run some saved exports or view survey results without submission access for that form. | Running a saved export or viewing survey results requires **Read All Submissions**, the form under **Read Submissions by Form**, or equivalent submission management access. Listing and running saved exports still requires **Access Export Profiles**. | If staff lose access to an export or report they need, grant [Read Submissions by Form](../configuration/permissions.mdx#access-submissions) for that form. |
+| <span data-change="standard">Asset previews</span> | Builder asset requests used broader access checks than Craft’s asset browser. | Asset previews require **Access Forms** and Craft’s viewing permission for the asset. The volume’s **View assets uploaded by other users** permission applies to assets uploaded by someone else. | Review the asset volumes editors need and test previews with a non-admin account. |
+| <span data-change="standard">A/B tests and email templates</span> | Some control panel actions were available to staff without the corresponding access or management grant. | Viewing A/B tests and results requires **Access A/B Testing**. Creating, editing, or deleting tests requires **Manage A/B Tests**. Opening saved email templates and wrappers requires **Access Email Templates**. Creating or duplicating them requires **Manage Email Templates**. Existing tests keep running, and notifications keep using their saved templates. | If staff lose access after upgrading, check the grant for the action they need. Staff who only review results or templates need the corresponding access grant. |
+| <span data-change="standard">Integration settings</span> | Some actions for connected accounts used broader permission checks. | **Access Integrations** lets staff view site-wide integration settings. Encrypted values are visible only with **Manage Integrations**, which is also required to link OAuth accounts or disable or delete a Form Monitor account. In the form builder, staff can load CRM fields, email marketing lists and fields, and Google Sheets mapping options for forms they can manage. | Check **Manage Integrations** for staff who maintain provider accounts. For staff who only map fields, check their [permission to manage the form](../configuration/permissions.mdx#access-forms). |
+| <span data-change="standard">Freeform Data backups and migrations</span> | The Import/Export Data Utility used one grant that could cover data outside a user’s usual permissions. | Users and groups with the old utility grant automatically receive **Import Freeform Data**, **Export Freeform Data**, and **Merge Forms**. Full-site backups and restores require a Craft administrator because they include site-wide data. [Selected imports and exports](../forms/import-export.mdx) check permissions for the data included. Express Forms and Formie migrations also require **Create Forms**. | Have an administrator run full-site backups and restores. Adjust the carried-over grants in Craft as needed after upgrading. Restart any transfer interrupted by the update and use regular template files with relative paths in import archives. |
+| <span data-change="partial">Stripe</span> | Freeform could finalize a submission before Stripe confirmed the payment outcome. | Freeform keeps the saved form state while payment is pending. It still creates a submission when Stripe confirms a failed payment. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><span><strong>Built-in checkout</strong><span>No configuration changes are needed when you use Freeform’s Stripe integration for one-time payments or subscriptions, including when you set custom success or failure URLs in Freeform.</span></span></span> **Custom checkout or return handler.** Test your code in staging. Pass the same PaymentIntent ID as both `stripe_token` and `payment_intent`, preserve the Freeform `integration` value, and leave Freeform’s PaymentIntent metadata intact. See the [Stripe setup guide](../integrations/stripe-payments.mdx). |
+| <span data-change="partial">Square</span> | Checkout could finalize without the same form and field verification. | Freeform checks the completed payment against the form and field recorded when the payment was created. | If a payment was captured without a submission, reconcile it in Square before asking the customer to retry. |
+| <span data-change="partial">Mollie</span> | Built-in submission actions could run while payment was pending. | Freeform still saves the submission while payment is pending. Notifications, outgoing webhooks, and integrations wait until Mollie confirms payment and any required spam check passes. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><span><strong>Standard setup</strong><span>If your Mollie webhook already works, no configuration changes are needed.</span></span></span> In staging, confirm that delivery resumes after a pending payment is marked **Paid**. Custom fulfillment code should wait for that status, too. See the [Mollie webhook setup](../integrations/mollie.mdx#setup-instructions). |
+| <span data-change="partial">Headless uploads</span> | Uploads were limited per upload token. | Headless drag-and-drop uploads also have a per-requester limit for each form field. If Craft sees several visitors as the same requester, their uploads count toward the same limit. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><span><strong>Standard setup</strong><span>No configuration changes are expected for typical headless upload traffic.</span></span></span> If a shared proxy makes visitors appear to Craft under one IP, test uploads at peak traffic. Review how the proxy passes visitor IPs if legitimate uploads hit the limit. Custom upload code should retry files after an HTTP `429` and honor `Retry-After` when present. See the [Headless setup guide](../headless/getting-started.mdx). |
+| <span data-change="partial">Headless profile fields</span> | A frontend could supply a value when a hidden or locked profile field had no provider default. | Fields the headless profile marks hidden or locked use server-side provider defaults. A missing default can leave an optional field blank or prevent submission if the field is required. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><span><strong>Standard setup</strong><span>Ordinary **Hidden** fields can still use dynamic data, such as the current entry ID or a URL segment. Profiles that already supply defaults for the fields they mark hidden or locked need no changes.</span></span></span> If the frontend supplies a value for a field the profile marks hidden or locked, have the server-side context provider supply it instead. If the frontend should supply it, remove the profile restriction. The field can still use Freeform’s **Hidden** field type. |
+| <span data-change="standard">Quick Save</span> | Quick Save temporarily stores form data for flows such as Stripe checkout. It is separate from **Save & Continue Later**, which already used the per-session draft limit. | Only Quick Save records created after the upgrade start counting toward the existing limit. Drafts saved before the upgrade stay resumable and expire on their usual schedule. | Review the session limit if visitors routinely keep several drafts or checkouts open at once. |
+| <span data-change="standard">Save & Continue Later</span> | Submission source URLs could include the credentials from a resume link. | Valid resume links still work. Freeform removes resume credentials from the recorded source URL. | If a custom export or integration reads those parameters from the source URL, use the submission ID or another reference instead. |
+
+</ReleaseNotesTable>
+
+### 5.19.7<TitleDate date="2026-12-11" /> {#v5-19-7}
+
+<ReleaseNotesTable headingId="v5-19-7">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Composer dependencies</span> | Freeform supported older Carbon versions and relied on some indirect dependencies. | Freeform requires Carbon 3.15.2 or later in the 3.x series and declares its runtime dependencies directly. | If your project pins Carbon below that version, update the constraint. Declare any dependency your own code uses directly. |
+
+</ReleaseNotesTable>
+
+### 5.19.5<TitleDate date="2026-12-08" /> {#v5-19-5}
+
+<ReleaseNotesTable headingId="v5-19-5">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Survey PDF exports</span> | Survey PDFs used TCPDF. | Survey PDFs use Dompdf. | Compare a sample if PDF layout matters. If your code uses TCPDF, require it directly in Composer. |
+| <span data-change="standard">File-based notification templates</span> | Some template writes could bypass path and settings checks. | Saving or converting templates respects the configured directory and file-editing setting. | If staff manage templates in the control panel, check any migrated paths and the [file-template editing setting](../configuration/settings/template-manager.mdx#allow-file-template-edit). |
+
+</ReleaseNotesTable>
+
+### 5.19.3<TitleDate date="2026-12-02" /> {#v5-19-3}
+
+<ReleaseNotesTable headingId="v5-19-3">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Headless drag-and-drop uploads</span> | Visitors could have trouble removing uploads or submitting the files they kept. | Updated clients handle removal and submission correctly. | If you use Headless Drag & Drop, update `@solspace/freeform-core` and `@solspace/freeform-extensions`. Verify visitors can remove a file and submit the rest. |
+
+</ReleaseNotesTable>
+
+### 5.19.1<TitleDate date="2026-12-02" /> {#v5-19-1}
+
+<ReleaseNotesChecklist type="danger" title="Use 5.19.2 or later">
+
+Custom Twig in shared templates can stop notification emails, PDF attachments, and scheduled exports from rendering on 5.19.1. If you already run 5.19.1, [update to 5.19.2 or later](./changelog.mdx#5192) as soon as possible.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-19-1">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Craft and Stripe SDK requirements</span> | 5.19.0 required Craft 5.12.x. | 5.19.1 supports Craft 5.12 and later 5.x releases and requires Stripe PHP SDK 13–15. | If Composer pins Stripe outside SDK versions 13–15, update the constraint. Test any custom Stripe PHP code with the installed SDK. |
+| <span data-change="partial" data-release-warning="true">Shared notification and PDF templates</span> | Shared templates had access to a broader Twig environment. | 5.19.1 applied the Twig sandbox to shared notifications, email wrappers, PDF templates, and scheduled export notifications. | <strong className={upgradeStyles.warningAction}>Update to 5.19.2 or later.</strong> Then test affected notifications, PDF attachments, and scheduled exports. Form-specific notifications still use the Twig sandbox. |
+| <span data-change="standard">Existing uploads</span> | File fields accepted a broader range of asset references. | Files must come from the current form session or already belong to the submission being edited. | If custom code passes asset IDs into a file field, use uploads from the current session or keep files already attached to that submission. |
+
+</ReleaseNotesTable>
+
+### 5.19.0<TitleDate date="2026-11-29" /> {#v5-19-0}
+
+<ReleaseNotesChecklist>
+
+Verify that the site runs **Craft 5.12.x** and **PHP 8.2 or later** before installing 5.19.0.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-19-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">System requirements</span> | Freeform 5.18 supported Craft 4.17+ and Craft 5.9+. | 5.19.0 requires Craft 5.12.x and PHP 8.2+. 5.19.1 expands the supported Craft 5 range. | On Craft 4, use Freeform 5.18.x. Check the [requirements](./installing-updating.mdx#requirements) for the version you plan to install. |
+
+</ReleaseNotesTable>
+
+## Freeform 5.18.x {#v5-18}
+
+### 5.18.9<TitleDate date="2026-12-11" /> {#v5-18-9}
+
+<ReleaseNotesTable headingId="v5-18-9">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">File-based notification templates</span> | Some template writes could bypass path and settings checks. | Saving or converting templates respects the configured directory and file-editing setting. | If staff manage templates in the control panel, check any migrated paths and the [file-template editing setting](../configuration/settings/template-manager.mdx#allow-file-template-edit). |
+| <span data-change="standard">Existing uploads</span> | File fields accepted a broader range of asset references. | Files must come from the current form session or already belong to the submission being edited. | If custom code passes asset IDs into a file field, use uploads from the current session or keep files already attached to that submission. Headless Drag & Drop also needs the [updated client packages](#v5-19-3). |
+
+</ReleaseNotesTable>
+
+### 5.18.8<TitleDate date="2026-11-25" /> {#v5-18-8}
+
+<ReleaseNotesTable headingId="v5-18-8">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Control panel API</span> | Some API actions used broader access checks. | Requests require Craft control panel and Freeform access. Form data and global field group edits have their own checks. | If a staff account or custom tool loses access, check its grant for the affected action. |
+
+</ReleaseNotesTable>
+
+### 5.18.7<TitleDate date="2026-11-25" /> {#v5-18-7}
+
+<ReleaseNotesTable headingId="v5-18-7">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Form notification templates</span> | Form notifications used a broader Twig environment and looser preview permissions. | Form-specific Twig is sandboxed for preview, testing, and delivery. Previewing or sending a test requires permission to edit notifications for that form and site. | If a custom form notification uses Craft globals or unrestricted Twig, adapt it using the [notification Twig reference](../forms/email-notifications/twig-reference.mdx) and send a test. |
+| <span data-change="standard">Generated field options</span> | Option sources accepted a broader range of settings and sort values. | Freeform accepts registered providers, their declared settings, and supported sort fields and directions. | If choices disappear or change order, check the form’s custom or imported option settings. |
+
+</ReleaseNotesTable>
+
+### 5.18.4<TitleDate date="2026-11-16" /> {#v5-18-4}
+
+<ReleaseNotesChecklist>
+
+Enable **Store Submitted Data** for forms that accept Stripe, Mollie, Square, or PayPal before updating.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-18-4">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Payment form storage</span> | Payment forms could accept payments with submission storage disabled. | Stripe, Mollie, Square, and PayPal require **Store Submitted Data**. Forms that ask for storage consent require the visitor to opt in before paying. | If you ask for storage consent, test that visitors can opt in before checkout. |
+
+</ReleaseNotesTable>
+
+### 5.18.3<TitleDate date="2026-11-13" /> {#v5-18-3}
+
+<ReleaseNotesTable headingId="v5-18-3">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">GraphQL form ordering</span> | Form queries accepted a broader range of `orderBy` values. | Form queries accept supported form and site columns. | If a custom client sorts forms with GraphQL, check its `orderBy` value. |
+
+</ReleaseNotesTable>
+
+### 5.18.0<TitleDate date="2026-11-09" /> {#v5-18-0}
+
+<ReleaseNotesTable headingId="v5-18-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Logging and diagnostics</span> | Freeform relied on its classic file logs. | The Activity Log adds timelines and diagnostics. Upgrades default to **Minimal** logging. New installs default to **Standard**. | If you rely on diagnostic history, check what your logging mode records and how long it keeps it. |
+| <span data-change="standard">Website field values</span> | Bare domains and surrounding spaces were handled inconsistently. | Freeform trims spaces and adds `https://` to bare domains. | If a custom validator or integration expects the exact value typed, check it against the normalized URL. |
+| <span data-change="standard">Number fields</span> | Regular and headless forms handled decimal precision differently. | Regular, React, and Vue forms use the same decimal precision rules and retain invalid input for correction. | If formulas or integrations use decimal values from the form, test them with representative inputs. |
+
+</ReleaseNotesTable>
+
+## Freeform 5.17.x {#v5-17}
+
+### 5.17.8<TitleDate date="2026-11-06" /> {#v5-17-8}
+
+<ReleaseNotesTable headingId="v5-17-8">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Dynamic payment amounts</span> | Dynamic payment totals passed through fewer checks. | Freeform verifies dynamic amounts for Mollie, PayPal, Square, and Stripe. | If a form calculates a price or lets visitors enter an amount, test that it charges the expected total. |
+
+</ReleaseNotesTable>
+
+### 5.17.7<TitleDate date="2026-11-02" /> {#v5-17-7}
+
+<ReleaseNotesTable headingId="v5-17-7">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Submission permissions</span> | Some submission lists, exports, and GraphQL schema types used broader access checks. | Each respects the relevant form’s submission permissions. | If a form drops out of a staff view or GraphQL schema, check that role or schema’s submission access for the form. |
+
+</ReleaseNotesTable>
+
+### 5.17.6<TitleDate date="2026-10-28" /> {#v5-17-6}
+
+<ReleaseNotesTable headingId="v5-17-6">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Error logs</span> | Some email and integration errors appeared outside the Error log. | They appear in the Error log. Clearing that log also clears the dashboard count. | If a monitoring script reads the previous log locations, point it to the Error log. |
+
+</ReleaseNotesTable>
+
+### 5.17.3<TitleDate date="2026-10-21" /> {#v5-17-3}
+
+<ReleaseNotesTable headingId="v5-17-3">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Google Tag Manager</span> | The data layer included submission tokens, and AJAX success events could fire more than once. | The data layer keeps submission IDs and omits tokens. A successful AJAX submission fires one event after completion. | If a custom tag reads the token, switch to the submission ID where appropriate. Retest conversion tracking on multi-page AJAX forms. See the [Google Tag Manager guide](../integrations/google-tag-manager.mdx). |
+| <span data-change="standard">Signature output</span> | Saved signatures could inherit the pad’s appearance. | New signatures use black ink on transparent backgrounds. JPGs have white backgrounds. Downloads use `signature-{formId}-{submissionId}`. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><strong>Existing signature images keep their appearance.</strong></span> If email, PDF, or downstream code depends on colors or file names, check a new signature. |
+| <span data-change="standard">Dashboard chart heights</span> | Chart height was a percentage. | Charts use **Compact**, **Normal**, or **Large**. Existing charts switch to **Normal**. | Resize a widget if the new default does not fit your dashboard. |
+| <span data-change="standard">Conditional notifications</span> | A conditional notification could have an empty rule. | The builder requires at least one condition when conditional delivery is on. | If a notification has an empty rule, add a condition or turn conditional delivery off. |
+
+</ReleaseNotesTable>
+
+### 5.17.0<TitleDate date="2026-10-15" /> {#v5-17-0}
+
+<ReleaseNotesTable headingId="v5-17-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Custom AJAX templates</span> | AJAX messages commonly used JavaScript defaults. | Banners inherit template attributes and field errors use the rendered template’s styling. JavaScript overrides still take precedence. | If custom templates rely on the old banner or field-error styles, follow the [AJAX upgrade instructions](../templates/ajax.mdx#updating-custom-templates-to-517). |
+| <span data-change="standard">AI form creation</span> | Form generation did not use the new queue workflow. | **Create with AI** uses Craft’s queue and can resume checking progress. | If form generation stays pending, check that the Craft queue is running. |
+
+</ReleaseNotesTable>
+
+## Freeform 5.16.x {#v5-16}
+
+### 5.16.6<TitleDate date="2026-10-07" /> {#v5-16-6}
+
+<ReleaseNotesTable headingId="v5-16-6">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Database integrity</span> | Uninstalling another plugin could leave Freeform tables without foreign keys. | Freeform prevents that loss and provides diagnostic and repair commands. | If Diagnostics reports missing foreign keys, follow the [database repair guide](../configuration/console-commands.mdx#repair-database-foreign-keys). |
+
+</ReleaseNotesTable>
+
+### 5.16.5<TitleDate date="2026-10-06" /> {#v5-16-5}
+
+<ReleaseNotesTable headingId="v5-16-5">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Site-aware settings</span> | Saving settings could re-enable options such as Site-Aware Forms. | Saving preserves disabled settings. | If a previous save re-enabled Site-Aware Forms, check the setting and affected form site assignments. |
+
+</ReleaseNotesTable>
+
+### 5.16.3<TitleDate date="2026-09-28" /> {#v5-16-3}
+
+<ReleaseNotesTable headingId="v5-16-3">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Cross-origin headless forms</span> | CSRF token requests could miss allowed-origin rules. | Token requests honor global, per-form, and profile origin settings. | If a headless frontend runs on a different origin, verify that it can retrieve a token and submit. |
+
+</ReleaseNotesTable>
+
+### 5.16.2<TitleDate date="2026-09-24" /> {#v5-16-2}
+
+<ReleaseNotesTable headingId="v5-16-2">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">GraphQL file uploads by URL</span> | GraphQL uploads accepted a broader range of file URLs. | Freeform checks the destination, file type, and size, and rejects redirects. | If GraphQL submissions upload by URL, use a direct URL and a file that meets the field’s restrictions. |
+
+</ReleaseNotesTable>
+
+### 5.16.1<TitleDate date="2026-09-23" /> {#v5-16-1}
+
+<ReleaseNotesTable headingId="v5-16-1">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Drag-and-drop uploads</span> | Some file restrictions were checked after storage. | Freeform checks restrictions before storing files. | If an upload is rejected after updating, check the field’s allowed file types and sizes. |
+
+</ReleaseNotesTable>
+
+## Freeform 5.15.x {#v5-15}
+
+### 5.15.28<TitleDate date="2026-08-31" /> {#v5-15-28}
+
+<ReleaseNotesTable headingId="v5-15-28">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">AI Spam Analysis</span> | Built-in submission actions could run before queued spam analysis finished. | With queued AI Spam Analysis, built-in submission actions wait for the result by default. | If a form uses queued analysis, verify the Craft queue runs and time-sensitive delivery still meets your needs. See [AI Spam Analysis](../integrations/ai-spam-analysis.mdx). |
+
+</ReleaseNotesTable>
+
+### 5.15.26<TitleDate date="2026-08-13" /> {#v5-15-26}
+
+<ReleaseNotesTable headingId="v5-15-26">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Formie multi-site imports</span> | Formie imports could skip submissions on additional sites. | The importer includes those sites and improves logging. | If you migrated on an affected version, compare counts by site before recovering missing submissions. |
+
+</ReleaseNotesTable>
+
+### 5.15.25<TitleDate date="2026-08-12" /> {#v5-15-25}
+
+<ReleaseNotesTable headingId="v5-15-25">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Dompdf dependency</span> | Freeform supported Dompdf 2.x. | Dompdf 2.x is no longer supported. | If Composer pins Dompdf to 2.x, update your constraint. |
+
+</ReleaseNotesTable>
+
+### 5.15.24<TitleDate date="2026-08-11" /> {#v5-15-24}
+
+<ReleaseNotesTable headingId="v5-15-24">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Dashboard chart totals</span> | Charts included spam submissions. | Charts exclude spam by default. | Turn on **Include Spam** for a chart that should match its previous totals. |
+
+</ReleaseNotesTable>
+
+### 5.15.15<TitleDate date="2026-06-05" /> {#v5-15-15}
+
+<ReleaseNotesTable headingId="v5-15-15">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">CSRF refresh</span> | The default refresh timing did not account for Craft’s **Async CSRF Inputs** setting. | With that setting enabled, Freeform defaults to **Once Per Page View**. | If you rely on custom refresh timing, test cached pages or pages with several forms. |
+
+</ReleaseNotesTable>
+
+### 5.15.14<TitleDate date="2026-05-29" /> {#v5-15-14}
+
+<ReleaseNotesTable headingId="v5-15-14">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Outbound HTTP requests</span> | Freeform used its own default Guzzle client. | Freeform uses Craft’s proxy-aware HTTP client. | If your server uses an outbound proxy, test a connection to the providers your forms use. |
+
+</ReleaseNotesTable>
+
+### 5.15.13<TitleDate date="2026-05-18" /> {#v5-15-13}
+
+<ReleaseNotesTable headingId="v5-15-13">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">PayPal checkout</span> | Visitors had to submit the form after paying. | Freeform submits automatically after a successful PayPal payment. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><strong>Built-in PayPal forms need no markup changes.</strong></span> If custom scripts or analytics expect a separate click after payment, test them with the new flow. |
+
+</ReleaseNotesTable>
+
+## Freeform 5.14.x {#v5-14}
+
+### 5.14.24<TitleDate date="2026-03-25" /> {#v5-14-24}
+
+<ReleaseNotesTable headingId="v5-14-24">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Submission deletion</span> | Some API deletion paths used broader permissions. | API deletion requires the relevant submission delete grant. | If staff or an API client can no longer delete submissions, check that grant. |
+
+</ReleaseNotesTable>
+
+### 5.14.16<TitleDate date="2026-02-19" /> {#v5-14-16}
+
+<ReleaseNotesTable headingId="v5-14-16">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">URL Parameter Tracking</span> | Tracking did not capture parameters passed in a POST request. | Tracking also captures configured parameters from POST requests. | If your forms submit tracking parameters via POST, check which names you’ve configured to retain. |
+
+</ReleaseNotesTable>
+
+### 5.14.13<TitleDate date="2026-02-10" /> {#v5-14-13}
+
+<ReleaseNotesTable headingId="v5-14-13">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Export column headers</span> | Built-in headers such as **Title** and **Status** were untranslated. | Freeform translates built-in headers in the control panel and exports. | If automation expects English column names, update its mapping or run the export in the expected language. |
+| <span data-change="standard">Generated form and field handles</span> | Generated handles could start with a number. | New generated handles start with a letter for GraphQL compatibility. | <span className={upgradeStyles.transitionNote}><span className={upgradeStyles.transitionMarker} data-change="automatic" aria-hidden="true" /><strong>Existing handles keep their values.</strong></span> Update any code that predicts new handles. You can still enter a handle manually. |
+
+</ReleaseNotesTable>
+
+### 5.14.11<TitleDate date="2026-02-05" /> {#v5-14-11}
+
+<ReleaseNotesTable headingId="v5-14-11">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Freeform 4 migrations</span> | A migration from Freeform 4 could lose some field defaults and form settings. | The migration preserves more settings, including recipient defaults, field limits, Entry-populated Dropdowns, Duplicate Check, and submission cutoffs. | If you migrated on an earlier release, compare the affected settings with your backup. For new migrations, follow the [Freeform 4 upgrade guide](./updating-freeform-4.mdx). |
+
+</ReleaseNotesTable>
+
+### 5.14.10<TitleDate date="2026-02-04" /> {#v5-14-10}
+
+<ReleaseNotesChecklist>
+
+Update Craft to **5.9+** or **4.17+** within your current major version before installing Freeform 5.14.10.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-14-10">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Craft requirements</span> | Earlier 5.14 patches ran on older Craft versions. | 5.14.10 requires Craft 5.9+ or 4.17+ within the current major version. | If Composer blocks the Craft update, check your project and plugin version constraints. |
+
+</ReleaseNotesTable>
+
+### 5.14.7<TitleDate date="2026-01-22" /> {#v5-14-7}
+
+<ReleaseNotesTable headingId="v5-14-7">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Resaving submissions</span> | The resave command could use the wrong site context. | `freeform/submissions/resave` uses each form’s site context. | If you automate resaves on a multisite install, verify the affected sites. |
+
+</ReleaseNotesTable>
+
+### 5.14.5<TitleDate date="2026-01-12" /> {#v5-14-5}
+
+<ReleaseNotesTable headingId="v5-14-5">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Settings on Craft 5.8.22 and later</span> | Saving one settings page could drop values saved on another. | Saving preserves settings from the other pages. | If a previous save dropped settings, check the affected pages and restore any missing values. |
+
+</ReleaseNotesTable>
+
+### 5.14.0<TitleDate date="2025-12-11" /> {#v5-14-0}
+
+<ReleaseNotesTable headingId="v5-14-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Administrative settings</span> | Freeform settings stayed editable when administrative changes were disabled. | Settings become read-only when `allowAdminChanges` is `false`. | If production settings are read-only, make changes in the environment where your deployment workflow allows them. |
+| <span data-change="standard">Import and export permissions</span> | Import/Export and Quick Export checks were applied inconsistently. | Freeform enforces the grants for both workflows. | If a staff account loses access, check the grant for the workflow it uses. |
+
+</ReleaseNotesTable>
+
+</ReleaseNotesSearch>
