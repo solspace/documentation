@@ -6,7 +6,7 @@ import SelectPicker from '@site/src/components/forms/SelectPicker';
 import { getSearchExpression } from '@site/src/utils/searchExpression';
 import UpgradeChangeTable, { UpgradeChangeLegend } from './UpgradeChangeTable';
 import styles from './ReleaseNotesSearch.module.css';
-import tableStyles from './updating-freeform-4.module.css';
+import tableStyles from './UpgradeChangeTable.module.css';
 
 type ContentElement = ReactElement<{ children?: ReactNode; id?: string; tabIndex?: number }>;
 type NotesTable = ReactElement<{ children: ContentElement; headingId: string }, typeof ReleaseNotesTable>;
@@ -94,13 +94,13 @@ function indexSections(children: ReactNode): ReleaseSeries[] {
 
   for (const child of contentElements(children)) {
     const { id } = child.props;
-    if (id && /^v5-\d+$/.test(id)) {
+    if (id && /^v\d+-\d+$/.test(id)) {
       series = { id, heading: child, versions: [] };
       sections.push(series);
       heading = undefined;
       alias = undefined;
       checklist = undefined;
-    } else if (id && /^v5-\d+-\d+$/.test(id)) {
+    } else if (id && /^v\d+-\d+-\d+$/.test(id)) {
       heading = child;
       checklist = undefined;
     } else if (id === 'next-release') {
@@ -125,7 +125,7 @@ function indexSections(children: ReactNode): ReleaseSeries[] {
 
 export default function ReleaseNotesSearch({
   children,
-  searchPlaceholder = 'For example, Stripe or 5.17.0',
+  searchPlaceholder = 'Search by keyword or version',
 }: {
   children: ReactNode;
   searchPlaceholder?: string;
@@ -215,7 +215,7 @@ export default function ReleaseNotesSearch({
               {versions.length > 1 && (
                 <details
                   className={styles.patchNav}
-                  name="freeform-patch-jump"
+                  name={`${seriesId}-patch-jump`}
                   onBlur={(event) => {
                     if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
                   }}
