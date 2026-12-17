@@ -92,7 +92,7 @@ Freeform 5.19 adds tools to Craft CMS's Model Context Protocol (MCP) server. A c
 
 <VerticalStepWrapper>
   <StepMarkdown stepTitle="Install or Update Freeform">
-    Install or update to **Freeform 5.19.1 or later** on **Craft CMS 5.12 or later in the Craft 5 series** with **PHP 8.2 or later**. Complete the plugin installation and any pending Craft migrations. See [Installing & Updating](../setup/installing-updating.mdx).
+    Install or update to **Freeform 5.19.1 or later** with **PHP 8.2 or later**. For Freeform 5.19.1–5.19.9, use Craft CMS 5.12 or later in the Craft 5 series. For existing template reuse, conditional team notification drafts (Pro), and notification delivery reviews, use **Freeform 5.19.10 or later** with **Craft CMS 5.12.6 or later in the Craft 5 series**. Complete the plugin installation and any pending Craft migrations. See [Installing & Updating](../setup/installing-updating.mdx).
   </StepMarkdown>
   <StepMarkdown stepTitle="Check the Craft Account">
     Sign in to the Craft control panel with the account the client will use. Confirm that the account can open Freeform and access the site and form you want to work with.
@@ -105,7 +105,7 @@ Freeform 5.19 adds tools to Craft CMS's Model Context Protocol (MCP) server. A c
   </StepMarkdown>
 </VerticalStepWrapper>
 
-You can leave both [Freeform MCP settings](../configuration/settings/general.mdx#mcp) at their defaults for setup. Destructive field changes require control panel approval, and individual submission answers are disabled.
+You can leave both [Freeform MCP settings](../configuration/settings/general.mdx#mcp) at their defaults for setup. Destructive field changes and (in 5.19.10+) notification delivery changes require control panel approval, and individual submission answers are disabled.
 
 ## Choose How Your AI Service Is Used
 
@@ -132,7 +132,7 @@ Use HTTP when the client connects to a running Craft site and supports MCP with 
     Copy the full **Authorization Endpoint** URL. A typical default is `https://forms.example.com/admin/mcp/auth`. Use the actual path shown by Craft, especially if your control panel trigger or domain is customized. [Craft's authenticated server](https://craftcms.com/docs/5.x/system/mcp#authenticated-server)
   </StepMarkdown>
   <StepMarkdown stepTitle="Authorize the Client">
-    Add that URL to your client. When the browser opens, sign in as the intended Craft account and authorize the connection. Choose **Read only** for inspection and reports or **Read and write** for creating forms, updating them, or requesting field change reviews. Craft applies both the OAuth scope and the account's current permissions. [Craft MCP access levels](https://craftcms.com/docs/5.x/system/mcp#access-levels)
+    Add that URL to your client. When the browser opens, sign in as the intended Craft account and authorize the connection. Choose **Read only** for inspection and reports or **Read and write** for creating forms, updating them, or requesting field or notification delivery change reviews. Craft applies both the OAuth scope and the account's current permissions. [Craft MCP access levels](https://craftcms.com/docs/5.x/system/mcp#access-levels)
   </StepMarkdown>
 </VerticalStepWrapper>
 
@@ -313,6 +313,7 @@ When the read checks pass, try the [form building and reporting examples](/craft
 | --- | --- |
 | OAuth sign-in never starts | Use the **Authorization Endpoint**, confirm OAuth keys are configured, and check that the client can reach that URL from where it runs. |
 | Craft tools appear but Freeform tools are missing | Verify Freeform 5.19 is installed and enabled. Check the active Craft account for control panel access, Freeform access, and the relevant Forms or Submissions permissions. Refresh discovery or reconnect after making changes. |
+| Notification template or delivery review tools are missing | The new notification tools require Freeform 5.19.10+ and Craft 5.12.6+. Check Forms and Email Templates permissions, then refresh tool discovery or reconnect. |
 | Read tools work but edits are unavailable | For HTTP, check the granted scope. If Craft reuses an existing read-only grant, revoke it under **My Account → Tokens** where available, then authorize the client with **Read and write**. Check Create Forms and the relevant form and site permissions. |
 | The site or form is unavailable | Use the exact handles returned by discovery. Use the primary site when Site-Aware Forms is disabled. Check site assignment, form permissions, and whether the form is archived. |
 | The local server exits or fails to start | Run PHP in the Craft project's environment. Verify the command path and the account passed to `--user`, then inspect the client's server output. |
