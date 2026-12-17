@@ -14,7 +14,7 @@ import ExamplePrompt, { PromptExplanation } from '@site/src/components/docs/Exam
 
 # Freeform MCP <span className="whitespace-nowrap">Workflows<Badge type="feature" text="New in 5.19+" /></span>
 
-These examples use the tools introduced in **Freeform 5.19**. Once you have [connected your MCP client](/craft/freeform/v5/setup/mcp/), paste an example prompt into it and replace sample handles such as `main`, `fr`, and `workshopRegistration` with those from your project.
+These examples use the tools introduced in **Freeform 5.19**. Reusing existing notification templates, conditional notification drafting, and notification delivery reviews require **5.19.10 or later**. Once you have [connected your MCP client](/craft/freeform/v5/setup/mcp/), paste an example prompt into it and replace sample handles such as `main`, `fr`, and `workshopRegistration` with those from your project.
 
 The notes below each prompt name the tools your client can call. For example, `freeform.forms.list` lists the forms you can manage on a site. Use these names to follow the client's tool activity when it shows it. The JSON examples show the arguments passed to the named tool. See the [Tools Reference](/craft/freeform/v5/mcp/tools-reference/) for permissions and availability.
 
@@ -47,7 +47,7 @@ The notes below each prompt name the tools your client can call. For example, `f
     },
     {
       title: 'Prepare for Launch',
-      description: 'Audit a form, test confirmation emails, and check delivery',
+      description: 'Audit a form, prepare notifications, and review delivery',
       icon: Icons.PaperPlaneIcon,
       fullCardLink: '#prepare-for-launch-and-investigate-delivery',
     },
@@ -274,7 +274,7 @@ As a Craft administrator, open **Freeform → Settings → General Settings → 
   alt="Freeform's MCP settings in the Craft control panel with the Require confirmation for destructive MCP actions toggle in its default on position."
 />
 
-Ask the client for a fresh impact preview after changing the setting. The preview returns a `reviewId` that the same authorized account can pass to `freeform.fields.remove` or `freeform.fields.apply-change` within 10 minutes. Freeform still checks the account's permissions, the current impact, and any blocking dependencies. Re-enable the setting to require Craft approval again. [Destructive field tools](/craft/freeform/v5/mcp/tools-reference/#destructive-field-changes)
+Ask the client for a fresh impact preview after changing the setting. The preview returns a `reviewId` that the same authorized account can pass to `freeform.fields.remove` or `freeform.fields.apply-change` within 10 minutes. Freeform still checks the account's permissions, the current impact, and any blocking dependencies. In 5.19.10+, this setting also governs [notification delivery reviews](#review-notification-delivery). Re-enable the setting to require Craft approval again. [Destructive field tools](/craft/freeform/v5/mcp/tools-reference/#destructive-field-changes)
 
 ## Prepare for Launch and Investigate Delivery
 
@@ -329,9 +329,139 @@ Use `freeform.notifications.preview` to render a plain-text subject and body. Su
 }
 ```
 
-Then call `freeform.notifications.draft` with `name`, the form, site, recipient selector, subject, and body. Sample data belongs to the preview. Saving a draft requires notification permissions and support for creating inline database templates. Enable delivery in the [Freeform notification builder](../forms/email-notifications/index.mdx) after review.
+Then call `freeform.notifications.draft` with `name`, the form, site, recipient selector, subject, and body. Sample data belongs to the preview. Creating an inline template requires notification permissions, builder template creation enabled, and database template storage. Inline global templates also require **Manage Email Templates**. Once the draft is saved, delivery remains disabled. Review it in the [Freeform notification builder](../forms/email-notifications/index.mdx), or use the [delivery review workflow](#review-notification-delivery) in 5.19.10+.
 
 </PromptExplanation>
+
+### Reuse an Existing Email Template<Badge type="feature" text="New in 5.19.10+" />
+
+<ExamplePrompt>
+
+On the workshop QA form, list the available email templates. Use the existing Workshop confirmation template to create a disabled visitor notification. Use the Email field for the recipient and leave the template unchanged.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Call `freeform.notifications.templates` with `form` and `site`. The result lists the names and string `templateId` values of templates available for that form, based on your template scope and storage settings. It does not return template contents.
+
+Pass the chosen `templateId` to `freeform.notifications.draft` instead of `subject` and `body`:
+
+```json
+{
+  "form": "workshopRegistrationQa",
+  "site": "main",
+  "name": "Workshop confirmation",
+  "emailField": "email",
+  "templateId": "RETURNED_TEMPLATE_ID"
+}
+```
+
+Replace `RETURNED_TEMPLATE_ID` with the actual ID. Existing file and database templates can both be reused when available, even if builder template creation is disabled. Inspect the template itself in Craft; `freeform.notifications.preview` only previews inline plain text, not existing templates.
+
+</PromptExplanation>
+
+### Route Notifications Based on Form Answers<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.19.10+" /> {#route-notifications-based-on-form-answers}
+
+<ExamplePrompt>
+
+On my Contact Us form, route inquiries to Sales or Support according to the Department dropdown. Use an existing staff notification template, show me the saved routing rules, and leave delivery disabled until I review it.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+First use `freeform.forms.get` to confirm the Department field handle and stored choice values. Then use `freeform.notifications.templates` to discover an appropriate template:
+
+```json
+{
+  "form": "contactUs",
+  "site": "main"
+}
+```
+
+For example, if the Department field is `department` and its stored choice values are `sales` and `support`, create two disabled notifications using separate calls to `freeform.notifications.draft`:
+
+```json
+{
+  "form": "contactUs",
+  "site": "main",
+  "name": "Sales inquiries",
+  "templateId": "RETURNED_TEMPLATE_ID",
+  "recipient": "sales@example.invalid",
+  "conditions": [
+    {"field": "department", "operator": "equals", "value": "sales"}
+  ]
+}
+```
+
+```json
+{
+  "form": "contactUs",
+  "site": "main",
+  "name": "Support inquiries",
+  "templateId": "RETURNED_TEMPLATE_ID",
+  "recipient": "support@example.invalid",
+  "conditions": [
+    {"field": "department", "operator": "equals", "value": "support"}
+  ]
+}
+```
+
+Replace the sample addresses with the intended recipients, and use the actual template ID, field handle, and stored choice values. Conditional drafts require **Pro**, one fixed team recipient per notification, and up to 50 conditions. Use `combinator: "or"` to match any condition or `"and"` (the default) to require all conditions. See the [supported condition operators](/craft/freeform/v5/mcp/tools-reference/#conditional-routing).
+
+Call `freeform.notifications.list` with the form and site to inspect the saved rules, template IDs, recipients, delivery status, and notification UIDs. To update an existing disabled notification, pass its UID as `notification` and the desired configuration, keeping the notification type the same. To edit a rule using other Builder operators or a skip-when-matched rule, use the builder.
+
+</PromptExplanation>
+
+### Review Notification Delivery<Badge type="feature" text="New in 5.19.10+" /> {#review-notification-delivery}
+
+<ExamplePrompt>
+
+List the notifications on Contact Us. Prepare a delivery review to enable the Sales route with the correct template and recipient. Show me the review link without enabling delivery.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `freeform.notifications.list` to obtain the actual notification UID, then call `freeform.notifications.request-delivery`:
+
+```json
+{
+  "form": "contactUs",
+  "site": "main",
+  "notification": "RETURNED_NOTIFICATION_UID",
+  "enabled": true
+}
+```
+
+Use `enabled: false` to request disabling a notification instead. The request supports team, Email field, and (in **Pro**) conditional notifications, including eligible existing Builder notifications. It does not change delivery or send email.
+
+</PromptExplanation>
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Request a Delivery Review">
+    Freeform returns the planned change, current and requested enabled states, template ID, recipients or Email field, applicable conditions, and a private Craft review link. When enabling, it also checks the template, recipients and conditional rule, and shows any template CC and BCC values.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Open the Review in Craft">
+    By default, Craft confirmation is required. Open the returned `reviewUrl` within **10 minutes** and sign in as the same Craft user the client used. Check the notification, intended delivery state, recipients, template, and conditions before approving.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Confirm and Apply">
+    Select **I confirm this change for future submissions** and click **Apply change**. Freeform checks permissions and the reviewed configuration again, then redirects to the form. Use `freeform.notifications.list` to verify the saved delivery state. Leaving the review without applying does not change delivery.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+If the review expires, is already used, or relevant delivery settings have changed, request a fresh review. Enabling delivery affects future submissions only; it does not send a test email or resend earlier notifications. Test the actual delivery on a staging form with addresses you control.
+
+When [Craft confirmation is turned off](#turn-off-craft-confirmation), request a fresh review. Instead of returning `status: "confirmation_required"` without a review ID, Freeform returns `status: "ready_for_change"` and a `reviewId` along with the review URL. The client must explain the change and obtain your confirmation before calling `freeform.notifications.apply-delivery` with only:
+
+```json
+{
+  "reviewId": "RETURNED_REVIEW_ID"
+}
+```
+
+The same account, the write access level for authenticated HTTP, and all relevant Freeform permissions are still required. If Craft confirmation is enabled again, approval must take place in Craft.
 
 ### Check Integration Mappings and Recent Activity
 
