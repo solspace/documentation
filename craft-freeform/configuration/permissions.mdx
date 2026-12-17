@@ -152,12 +152,13 @@ For example, a user with **Access Submissions** and read access to one form can 
 
 With authenticated HTTP, the [Craft MCP access level](https://craftcms.com/docs/5.x/system/mcp#access-levels) the user grants further limits what the client can do. **Read only** permits inspection and reporting within the user's permissions. Write tools require **Read and write** or a higher grant and the relevant Freeform permissions. If you [set up a local connection](/craft/freeform/v5/setup/mcp/#set-up-local-stdio), it uses the Craft account passed to `--user`.
 
-### Notification Tools
+### Notification Tools<Badge type="feature" text="Improved in 5.19.10+" /> {#notification-tools}
 
-Notification tools require **Access Forms**, permission to manage the target form, **Access Email Templates**, and access to the Notifications tab. Limited Users profiles can also restrict the selected notification type. Saving drafts and, in 5.19.10+, listing templates or notifications and requesting or applying delivery changes require access to every site using the form when Site-Aware Forms is enabled.
+All notification tools require **Access Forms**, permission to manage the target form, **Access Email Templates**, and access to the Notifications tab. Limited Users profiles may also restrict which notification types you can use.
 
-In 5.19.10+, reusing an available email template does not require **Manage Email Templates** or builder template creation. Creating an inline template requires builder template creation to be enabled and database template storage. Inline global templates also require **Manage Email Templates**.
+- **Site-Aware Forms -** Saving drafts requires access to every site that uses the form. In 5.19.10+, the same requirement applies when listing templates or notifications and when requesting or applying delivery changes.
+- **Email templates -** In 5.19.10+, you can reuse an available template without **Manage Email Templates** or builder template creation. Creating an inline template requires builder template creation to be enabled and database template storage. Inline global templates also require **Manage Email Templates**.
+- **Conditional drafts -** Creating a conditional draft requires **Pro** and access to the fields and field types used in its routing conditions.
+- **HTTP grants -** Listing templates and notifications is read-only. Saving drafts and requesting or applying delivery changes require **Read and write** or higher over authenticated HTTP.
 
-Creating conditional notification drafts requires **Pro** and access to the fields and field types used in the routing conditions. Listing available templates and notifications is read-only. Drafting and requesting or applying delivery changes are write operations and require **Read and write** or a higher grant for authenticated HTTP.
-
-By default, the requesting Craft user must approve a notification delivery change in the control panel. See [Review Notification Delivery](/craft/freeform/v5/guides/mcp/#review-notification-delivery) and the [MCP confirmation setting](./settings/general.mdx#require-confirmation-for-destructive-mcp-actions).
+By default, the Craft user who requests a delivery change must approve it in the control panel. See [Review Notification Delivery](/craft/freeform/v5/guides/mcp/#review-notification-delivery) and the [MCP confirmation setting](./settings/general.mdx#require-confirmation-for-destructive-mcp-actions).

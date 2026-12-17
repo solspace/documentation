@@ -10,19 +10,20 @@ import { TitleDate } from '@site/src/components/docs'
 
 ## 5.19.10<TitleDate date="2026-12-16" />
 
-:::important[Upgrade notes]
-Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freeform 5.19.10. Let active Square checkouts and Freeform Data imports and exports finish before deploying. See [Installing & Updating](./installing-updating.mdx#requirements) for compatibility requirements.
+:::important
+### Upgrade notes
+Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freeform 5.19.10. Let active Square checkouts and Freeform Data imports and exports finish before deploying. For guidance on Composer constraints, delegated permissions, custom payment handlers, and headless configurations, see the [Freeform 5.19.10 release notes](https://docs.solspace.com/craft/freeform/v5/setup/release-notes/#v5-19-10).
 :::
 
 ### Added
-- Added conditional email notification routing through MCP in Freeform Pro, including support for reviewing and approving notification delivery changes in Craft. See [MCP notification workflows](/craft/freeform/v5/guides/mcp/#route-notifications-based-on-form-answers). [#2755](https://github.com/solspace/craft-freeform/pull/2755)
+- MCP can now set up notifications in Freeform Pro that go to different recipients based on form answers. You can review and approve delivery changes in Craft. [#2755](https://github.com/solspace/craft-freeform/pull/2755)
 
 ### Changed
 - Split the Freeform Data utility permission into **Import Freeform Data**, **Export Freeform Data**, and **Merge Forms**. Users and groups with the old grant automatically receive all three. Administrators can adjust them individually after upgrading.
 - Quick Save now counts new drafts toward the existing per-session limit. Drafts saved before the upgrade remain resumable until they expire on their usual schedule.
 
 ### Fixed
-- Fixed MCP notification drafting on installations that use file-based email templates by allowing available file-based and database templates to be reused. [#2752](https://github.com/solspace/craft-freeform/pull/2752)
+- MCP can now reuse existing email templates when drafting notifications, including on sites that store their templates in files. [#2752](https://github.com/solspace/craft-freeform/pull/2752)
 - Fixed missing CAPTCHA markup when a template manually renders CAPTCHA for multiple copies of the same form on one page. [#2714](https://github.com/solspace/craft-freeform/issues/2714#issuecomment-7773415259)
 - Fixed an error when **Create with AI** reads dropdown and multi-select options from fillable PDFs on sites using FPDI 2.6.12.
 - Stripe preserves the saved form while payment is pending and still records a submission when Stripe confirms a failed payment. Square verifies the payment against the form and payment field before finalizing the submission.
