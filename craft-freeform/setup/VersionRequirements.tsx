@@ -2,11 +2,16 @@ import React from 'react';
 import Link from '@docusaurus/Link';
 import styles from './VersionRequirements.module.css';
 
-const tracks = [
+type VersionTrack = {
+  craft: 'Craft 4' | 'Craft 5';
+  php: string;
+  ranges: { minors: number; requirement: string | null; cutoff?: string }[];
+};
+
+const freeformTracks: VersionTrack[] = [
   {
     craft: 'Craft 5',
     php: 'PHP 8.2+',
-    style: styles.craft5,
     ranges: [
       { minors: 1, requirement: null },
       { minors: 13, requirement: '5.0+' },
@@ -17,7 +22,6 @@ const tracks = [
   {
     craft: 'Craft 4',
     php: 'PHP 8.0.2+',
-    style: styles.craft4,
     ranges: [
       { minors: 14, requirement: '4.0+' },
       { minors: 5, requirement: '4.17+', cutoff: 'Ends at 5.18.x' },
@@ -26,15 +30,23 @@ const tracks = [
   },
 ];
 
-const minorCount = tracks[0].ranges.reduce((total, range) => total + range.minors, 0);
+export default function VersionRequirements({
+  plugin = 'Freeform',
+  major = 5,
+  tracks = freeformTracks,
+}: {
+  plugin?: string;
+  major?: number;
+  tracks?: VersionTrack[];
+}) {
+  const minorCount = tracks[0].ranges.reduce((total, range) => total + range.minors, 0);
 
-export default function VersionRequirements() {
   return (
     <div className={styles.panel}>
-      <div className={styles.scroll} tabIndex={0} role="region" aria-label="Freeform compatibility timeline">
+      <div className={styles.scroll} tabIndex={0} role="region" aria-label={`${plugin} compatibility timeline`}>
         <table
           className={styles.timeline}
-          aria-label="Craft versions allowed by Composer for each Freeform minor release"
+          aria-label={`Craft versions allowed by Composer for each ${plugin} minor release`}
           style={{ minWidth: `${6.25 + minorCount * 2.55}rem` }}
         >
           <colgroup>
@@ -43,15 +55,15 @@ export default function VersionRequirements() {
           </colgroup>
           <thead>
             <tr>
-              <th scope="col">Freeform</th>
+              <th scope="col">{plugin}</th>
               {Array.from({ length: minorCount }, (_, minor) => (
-                <th key={minor} scope="col">5.{minor}</th>
+                <th key={minor} scope="col">{major}.{minor}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {tracks.map(({ craft, php, style, ranges }) => (
-              <tr key={craft} className={style}>
+            {tracks.map(({ craft, php, ranges }) => (
+              <tr key={craft} className={craft === 'Craft 5' ? styles.craft5 : styles.craft4}>
                 <th scope="row">{craft}<span>{php}</span></th>
                 {ranges.map(({ minors, requirement, cutoff }) => (
                   <td key={requirement ?? 'unavailable'} colSpan={minors}>

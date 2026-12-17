@@ -1,109 +1,96 @@
 ---
+title: Installing & Updating
 sidebar_position: 1
-description: Installation and update instructions for Solspace AI Assistant 1.x in Craft CMS.
+description: Step-by-step instructions for installing and updating AI Assistant 1.x for Craft CMS, including requirements, licensing, and troubleshooting.
 ---
 
-import Player from 'react-player';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
+import { CraftPluginActions, CraftUpdates, PluginStoreSearch, PluginStoreInstall } from '@site/craft-freeform/setup/PluginStoreIllustrations';
+import VersionRequirements from '@site/craft-freeform/setup/VersionRequirements';
+import styles from '@site/craft-freeform/setup/installing-updating.module.css';
 
-import { Badge, Photo } from '@site/src/components/utils';
-import {
-  VerticalStepWrapper,
-  StepMarkdown,
-  FlexCards,
-  TwoColumnCards,
-  ColumnCardData,
-} from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
 import Icons from '@site/static/icons/cards';
+import BackupStepTitle from '@site/craft-freeform/setup/BackupStepTitle';
 
 # Installing & Updating
 
-<FlexCards
-  navCards
-  items={[
-    {
-      title: 'Requirements',
-      description: 'Review the requirements for your site to run AI Assistant.',
-      icon: Icons.ClipboardIcon,
-      fullCardLink: '#requirements',
-    },
-    {
-      title: 'Installation',
-      description: 'Instructions for installing a new copy of AI Assistant.',
-      icon: Icons.BoxIcon,
-      fullCardLink: '#installation',
-    },
-    {
-      title: 'Updating',
-      description:
-        'Instructions for updating from 1.x to newer versions of AI Assistant 1.x.',
-      icon: Icons.UpdateArrowsIcon,
-      fullCardLink: '#updating',
-    },
-    {
-      title: 'Purchasing',
-      description: 'Trialing, purchasing and troubleshooting license issues.',
-      icon: Icons.BagIcon,
-      fullCardLink: '#purchasing',
-    },
-    {
-      title: 'Troubleshooting',
-      description: 'Common problems encountered when purchasing / upgrading.',
-      icon: Icons.QuestionSignIcon,
-      fullCardLink: '#troubleshooting',
-    },
-  ]}
-/>
+export const aiAssistant = { name: 'AI Assistant', icon: '/icons/cards/ai-assistant.svg' };
+
+export const updateBackupNote = 'Take a full backup before updating. If a migration fails, restore the backup before retrying. Downgrading after a failed migration can corrupt the database.';
+
+export const updateBackupTitle = (
+  <BackupStepTitle>Back up your database</BackupStepTitle>
+);
+
+export const RecommendedMethod = ({ children }) => (
+  <span className={styles.recommendedTab}>
+    {children} <Badge type="recommended" text="Recommended" />
+  </span>
+);
+
+<div className={styles.setupCards}>
+  <CompactJumpCards
+    label="Install and upgrade"
+    themeIcons
+    items={[
+      { label: 'Install', to: '#installation', icon: `/icons/cards/${Icons.BoxIcon}.svg`, highlighted: true },
+      { label: 'Upgrade', to: '#updating', icon: `/icons/cards/${Icons.UpdateArrowsIcon}.svg`, highlighted: true },
+    ]}
+  />
+  <p className={styles.setupCardsLabel}>More setup topics</p>
+  <CompactJumpCards
+    label="More setup topics"
+    themeIcons
+    items={[
+      { label: 'Requirements', to: '#requirements', icon: `/icons/cards/${Icons.ClipboardIcon}.svg` },
+      { label: 'Disable', to: '#disable-ai-assistant', icon: `/icons/cards/${Icons.StopIcon}.svg` },
+      { label: 'Uninstall', to: '#uninstall-ai-assistant', icon: `/icons/cards/${Icons.ExportIcon}.svg` },
+      { label: 'Purchasing', to: '#purchasing', icon: `/icons/cards/${Icons.BagIcon}.svg` },
+      { label: 'Troubleshooting', to: '#troubleshooting', icon: `/icons/cards/${Icons.QuestionSignIcon}.svg` },
+    ]}
+  />
+</div>
 
 ## Requirements
 
-AI Assistant 1.x supports both [Craft 5.x](https://craftcms.com/docs/5.x/requirements.html) and [Craft 4.x](https://craftcms.com/docs/4.x/requirements.html). It meets mostly the same requirements as listed on the Craft Requirements page. The same 1.x version works on Craft 5.x, Craft 4.x, and [Craft Cloud](https://craftcms.com/cloud).
+- **On Craft 5**, use Craft 5.0 or later and PHP 8.2 or later.
+- **On Craft 4**, use Craft 4.0 or later and PHP 8.0.2 or later. Craft 4 support starts with AI Assistant 1.4.0.
 
-<Tabs>
-  <TabItem value="requirements-craft-5" label="Craft 5.x" default>
+<VersionRequirements
+  plugin="AI Assistant"
+  major={1}
+  tracks={[
+    { craft: 'Craft 5', php: 'PHP 8.2+', ranges: [{ minors: 5, requirement: '5.0+' }] },
+    { craft: 'Craft 4', php: 'PHP 8.0.2+', ranges: [{ minors: 4, requirement: null }, { minors: 1, requirement: '4.0+' }] },
+  ]}
+/>
 
-    - **Craft 5.0.0+**
-    - PHP 8.2.0+
-    - MySQL 8.0.17+ using InnoDB, MariaDB 10.4.6+, or PostgreSQL 13+
-    - 256MB+ of memory allocated to PHP
-    - Active/Valid API key(s) for one or more configured providers:
-      - OpenAI
-      - Google Gemini
-      - Anthropic
-      - xAI
-      - Replicate
-      - SolspaceAI
+AI Assistant also runs on [Craft Cloud](https://craftcms.com/cloud). Allocate at least 256 MB of memory to PHP and check the database requirements for [Craft 5](https://craftcms.com/docs/5.x/requirements.html) or [Craft 4](https://craftcms.com/docs/4.x/requirements.html).
 
-  </TabItem>
-  <TabItem value="requirements-craft-4" label="Craft 4.x">
+Set up [SolspaceAI or another supported provider](../configuration/integrations.mdx). SolspaceAI needs no API key. For other providers, enter your provider’s API key.
 
-    - **Craft 4.0.0+**
-    - PHP 8.0.2+
-    - MySQL 5.7.8+ using InnoDB, MariaDB 10.2.7+, or PostgreSQL 10+
-    - 256MB+ of memory allocated to PHP
-    - Active/Valid API key(s) for one or more configured providers:
-      - OpenAI
-      - Google Gemini
-      - Anthropic
-      - xAI
-      - Replicate
-      - SolspaceAI
+:::info[Craft 4 asset action menu]
 
-  </TabItem>
-</Tabs>
+On Craft 5, image assets can show an **AI Assistant** action in the element menu. On Craft 4, use inline field buttons or widgets for image generation. Prompts, integrations, and SolspaceAI are available on both versions.
 
-:::info Craft 4 asset action menu
-On **Craft 5**, image assets can include an **AI Assistant** item in the element action menu. That menu API is Craft 5-only, so this shortcut is not available on Craft 4. Inline field buttons, prompts, integrations, image generation from fields/widgets, and SolspaceAI remain available on both Craft 4 and Craft 5.
 :::
 
 ## Installation
 
-AI Assistant can be installed one of two ways:
+<span id="install-from-the-cli" aria-hidden="true" />
+<span id="install-from-the-control-panel" aria-hidden="true" />
 
 <Tabs>
-  <TabItem value="install-cli" label="Composer (CLI)" default>
-    AI Assistant can be installed by running the following set of commands in your favorite CLI app: <Badge type="recommended" text="Recommended" />
+  <TabItem
+    value="install-cli"
+    label={<RecommendedMethod>Composer</RecommendedMethod>}
+    default
+  >
+    Use Composer to add AI Assistant to your Craft project.
 
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
@@ -112,86 +99,73 @@ AI Assistant can be installed one of two ways:
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Get AI Assistant">
-        <Tabs>
-          <TabItem value="install-cli-latest-version" label="Latest Version" default>
-            ```bash
-            composer require solspace/craft-aiassistant -w
-            ```
-          </TabItem>
-          <TabItem value="install-cli-specific-version" label="Specific Version">
-            ```bash
-            composer require solspace/craft-aiassistant:1.0.6 -w
-            ```
-          </TabItem>
-        </Tabs>
+        ```bash
+        composer require solspace/craft-aiassistant -w
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Get a specific version</summary>
+
+          Add the version to the package name. Check [compatibility](#requirements) before choosing a release.
+
+          ```bash
+          composer require solspace/craft-aiassistant:1.4.0 -w
+          ```
+        </details>
       </StepMarkdown>
       <StepMarkdown stepTitle="Install AI Assistant">
-        <Tabs>
-          <TabItem value="install-cli-install-plugin-cli-57" label="CLI" default>
-            Enter the following command:
-            ```bash
-            ./craft plugin/install ai-assistant
-            ```
-          </TabItem>
-          <TabItem value="install-cli-install-plugin-cp" label="Control Panel">
-            To install AI Assistant via the Craft control panel instead:
-            
-            1. Go to _Settings → Plugins_.
-            2. Click the **Cog button** for AI Assistant
-            3. Select **Install**.
+        ```bash
+        ./craft plugin/install ai-assistant
+        ```
 
-          </TabItem>
-        </Tabs>
-      </StepMarkdown>
-      <StepMarkdown stepTitle="Purchase">
-        If AI Assistant is right for your site, [purchase a copy](#purchasing) of it through the Plugin Store when you're ready!
+        <details className="doc-compact-disclosure">
+          <summary>Install from Settings</summary>
+
+          To finish installing in the control panel after adding the package, go to **Settings → Plugins**, open the gear menu next to AI Assistant, and select **Install**.
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="install-cp" label="Control Panel">
-    AI Assistant can be installed via the control panel by following these instructions:
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Get AI Assistant">
-        Go to the **Plugin Store** area inside your Craft control panel and click on *AI Assistant*.
+        In the Craft control panel, search for **AI Assistant** in the **Plugin Store** and open its listing.
 
-        <Photo
-          img={require('@site/static/img/craft/freeform/v5/cp/plugin-store.png')}
-          alt="Plugin Store"
-        />
+        <PluginStoreSearch plugin={aiAssistant} />
       </StepMarkdown>
-      <StepMarkdown stepTitle="Choose Edition">
-        Once the product page opens, click the **Try** button.
+      <StepMarkdown stepTitle="Install AI Assistant">
+        On the AI Assistant listing, select **Try**.
 
-        <Photo
-          img={require('@site/static/img/craft/freeform/v5/cp/plugin-store-install.png')}
-          alt="Plugin Store - Install AI Assistant"
-        />
-      </StepMarkdown>
-      <StepMarkdown stepTitle="Purchase">
-        If AI Assistant is right for your site, [purchase a copy](#purchasing) of it through the Plugin Store when you're ready!
+        <PluginStoreInstall plugin={aiAssistant} action="Try" />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
+You can [buy a license](#purchasing) when you’re ready to launch.
 
 ## Updating
 
-:::warning
-#### Back up your database before continuing...
+<span id="update-from-the-cli" aria-hidden="true" />
+<span id="update-via-composer-from-the-cli" aria-hidden="true" />
+<span id="update-from-the-control-panel" aria-hidden="true" />
 
-If the upgrade migration fails at any point, you must be prepared to fully restore your database using the backup you created before initiating the update again. A failed migration may leave the database partially changed or other migrations may have occurred. Downgrading to an earlier version could corrupt the database and make it unrecoverable.
+:::tip[Before you update]
 
-**It is essential that you take a complete backup of your database before proceeding with this update!**
+Review the [Changelog](/craft/ai-assistant/v1/setup/changelog/) for your target version and any releases you’re skipping.
+
+- **On Craft 4**, use AI Assistant 1.4.0 or later. Check the [requirements](#requirements), or see [Composer troubleshooting](#craft-4-composer-security-advisories) if advisories block your update.
+
 :::
 
-AI Assistant can be updated one of three ways:
-
 <Tabs>
-  <TabItem value="update-cli" label="Craft Update (CLI)" default>
-    You can use the Craft [_update_ command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update AI Assistant. <Badge type="recommended" text="Recommended" />
+  <TabItem value="update-cli" label={<RecommendedMethod>Craft Update</RecommendedMethod>} default>
+    Use Craft’s [update command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update AI Assistant.
 
     <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
       <StepMarkdown stepTitle="Open your Craft project">
         ```bash
         cd /path/to/project
@@ -202,85 +176,60 @@ AI Assistant can be updated one of three ways:
         ./craft update
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Perform the Updates">
-        <Tabs>
-          <TabItem value="updating-cli-latest-version" label="Latest Version" default>
-            ```bash
-            ./craft update ai-assistant
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-specific-version" label="Specific Version">
-            ```bash
-            ./craft update ai-assistant:1.0.6
-            ```
-          </TabItem>
-        </Tabs>
+      <StepMarkdown stepTitle="Update AI Assistant">
+        ```bash
+        ./craft update ai-assistant
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Update to a specific version</summary>
+
+          Add the [compatible version](#requirements) you want to install after the plugin handle.
+
+          ```bash
+          ./craft update ai-assistant:1.4.0
+          ```
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
-  <TabItem value="update-cli-composer" label="Composer (CLI)">
-    You can also update AI Assistant more manually if you like, using Composer (`composer update`). This may also be helpful in certain scenarios where you need to workaround an issue while updating.
+  <TabItem value="update-cli-composer" label="Composer">
+    Composer updates the package files. Run Craft’s migrations afterward to update the database.
 
     <VerticalStepWrapper>
-      <StepMarkdown stepTitle="Update composer.json">
-        <Tabs>
-          <TabItem value="updating-cli-composer-latest-versions" label="Latest Versions" default>
-            Specifying the caret (`^`) before the version number will always grab the latest available version:
-
-            ```json {4}
-            "require": {
-                "craftcms/cms": "^5.0.0",
-                "vlucas/phpdotenv": "^5.4.0",
-                "solspace/craft-aiassistant": "^1.0.0",
-                "solspace/craft-freeform": "^5.0.0"
-            },
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-composer-locked-versions" label="Locked Versions">
-            If you are locking your versions, you will need to open your Craft site's main `composer.json` file and adjust the version number for AI Assistant ([see guide below](#understanding-versions-and-composer-update)).
-
-            ```diff
-            "require": {
-                "craftcms/cms": "5.8.1",
-                "vlucas/phpdotenv": "5.4.0",
-            -   "solspace/craft-aiassistant": "1.0.2",
-            +   "solspace/craft-aiassistant": "1.1.5",
-                "solspace/craft-freeform": "5.14.3"
-            },
-            ```
-          </TabItem>
-        </Tabs>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
       </StepMarkdown>
       <StepMarkdown stepTitle="Open your Craft project">
         ```bash
         cd /path/to/project
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Get Updates">
+      <StepMarkdown stepTitle="Update the AI Assistant package">
+        If the target release falls outside your current [version constraint](#understanding-versions-and-composer-update), edit the `solspace/craft-aiassistant` entry in `composer.json` first.
+
         ```bash
-        composer update
+        composer update solspace/craft-aiassistant --with-dependencies
         ```
       </StepMarkdown>
       <StepMarkdown stepTitle="Run Migrations">
-        <Tabs>
-          <TabItem value="updating-cli-composer-all" label="Craft and All Plugins" default>
-            ```bash
-            ./craft migrate/all
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-composer-aiassistant" label="AI Assistant only">
-            ```bash
-            ./craft migrate --plugin=ai-assistant
-            ```
-          </TabItem>
-          <TabItem value="updating-cli-control-panel" label="Control Panel">
-            Proceed to the Craft control panel and click the **Finish Updates** button if it shows.
+        Apply pending migrations for Craft and all plugins.
 
-            :::warning
-            We strongly advise against using the Control Panel for updates and migrations.
-            :::
-          </TabItem>
-        </Tabs>
+        ```bash
+        ./craft migrate/all
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Other migration options</summary>
+
+          To run only AI Assistant’s migrations, use:
+
+          ```bash
+          ./craft migrate --plugin=ai-assistant
+          ```
+
+          If you’re using the control panel, select **Finish Updates** when prompted.
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -290,29 +239,54 @@ AI Assistant can be updated one of three ways:
     :::
 
     <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
       <StepMarkdown stepTitle="Check for Updates">
         Go to the Craft Updates area inside the control panel (**Utilities** → **Updates**) and review the changelog for AI Assistant.
 
-        <Photo
-          img={require('@site/static/img/craft/freeform/v5/cp/updates.png')}
-          alt="Craft Updates Service"
-        />
+        <CraftUpdates plugin={aiAssistant} />
       </StepMarkdown>
       <StepMarkdown stepTitle="Run Updates">
-        Simply click the **Update** button and Craft will do the rest.
+        Select **Update** for AI Assistant, then select **Finish Updates** if prompted.
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
 </Tabs>
 
+### Composer version constraints {#understanding-versions-and-composer-update}
+
+The `solspace/craft-aiassistant` constraint in `composer.json` controls which AI Assistant releases Composer can install.
+
+- `1.4.0` pins AI Assistant to that exact release.
+- `~1.4.0` allows patches in the 1.4 series.
+- `^1.0.0` allows compatible AI Assistant 1 releases from 1.0.0 onward.
+
+Composer also checks your Craft, PHP, and dependency versions. [Composer’s version constraint guide](https://getcomposer.org/doc/articles/versions.md#writing-version-constraints)
+
+<details className="doc-compact-disclosure">
+  <summary id="getting-latest-unreleased-version">Test an unreleased version</summary>
+
+  Set the AI Assistant constraint in `composer.json` to the branch you want to test.
+
+  - `v1.x-dev` for the `v1` branch.
+  - `dev-feat/SFT-123 as 1.4.1-beta.1` for a feature branch aliased to a version that fits your project.
+
+  Fetch the branch with Composer.
+
+  ```bash
+  composer update solspace/craft-aiassistant --with-dependencies
+  ```
+</details>
+
 ## Disable AI Assistant
 
-AI Assistant can be temporarily disabled from the CLI or control panel. The benefit of this is to troubleshoot potential issues and conflicts while preserving your data until a proper fix or change to the site is made.
+You can temporarily disable AI Assistant from the command line or control panel to troubleshoot issues without removing your data.
 
 <Tabs>
-  <TabItem value="disable-plugin-cli" label="CLI" default>
+  <TabItem value="disable-plugin-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
-      <StepMarkdown stepTitle="Open your Craft Project">
+      <StepMarkdown stepTitle="Open your Craft project">
         ```bash
         cd /path/to/project
         ```
@@ -334,6 +308,8 @@ AI Assistant can be temporarily disabled from the CLI or control panel. The bene
       </StepMarkdown>
       <StepMarkdown>
         Select **Disable**.
+
+        <CraftPluginActions action="Disable" plugin={aiAssistant} />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -341,16 +317,14 @@ AI Assistant can be temporarily disabled from the CLI or control panel. The bene
 
 ## Uninstall AI Assistant
 
-Follow the steps below to uninstall AI Assistant from your site.
-
 :::danger
-This action cannot be undone. All of your AI Assistant data be will lost forever, unless you have made a backup.
+Uninstalling permanently deletes your AI Assistant data. Back up your database first if you need to keep it.
 :::
 
 <Tabs>
-  <TabItem value="uninstall-plugin-cli" label="CLI" default>
+  <TabItem value="uninstall-plugin-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
     <VerticalStepWrapper>
-      <StepMarkdown stepTitle="Open your Craft Project">
+      <StepMarkdown stepTitle="Open your Craft project">
         ```bash
         cd /path/to/project
         ```
@@ -360,10 +334,8 @@ This action cannot be undone. All of your AI Assistant data be will lost forever
         ./craft plugin/uninstall ai-assistant
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Remove Dependencies">
-        :::danger
-        Do not remove a plugin package with Composer before uninstalling it from the control panel or with Craft's CLI.
-        :::
+      <StepMarkdown stepTitle="Remove the package">
+        Run this after uninstalling AI Assistant from Craft.
 
         ```bash
         composer remove solspace/craft-aiassistant
@@ -381,6 +353,8 @@ This action cannot be undone. All of your AI Assistant data be will lost forever
       </StepMarkdown>
       <StepMarkdown>
         Select **Uninstall**.
+
+        <CraftPluginActions action="Uninstall" plugin={aiAssistant} />
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
@@ -388,131 +362,55 @@ This action cannot be undone. All of your AI Assistant data be will lost forever
 
 ## Purchasing
 
-<Tabs>
-  <TabItem value="purchasing-trialing" label="Trialing" default>
-    Craft allows you to trial third-party plugins to see if they're right for your needs. We recommend **trying** any commercial plugin first before buying it. You can trial any plugin or Craft CMS itself by running your site from any domain [that Craft does not consider to be a public domain](https://craftcms.com/knowledge-base/how-craft-license-enforcement-works).
-  </TabItem>
-  <TabItem value="purchasing-purchasing" label="Purchasing">
-    If this is your first time purchasing a third-party plugin, here's an overview of the purchasing process of plugins. You may purchase licenses for plugins either via the [Craft Plugin Store website](https://plugins.craftcms.com) or directly through the Craft Control Panel. For the latter, here is the process:
+- **Try AI Assistant.** On a [development site](https://craftcms.com/knowledge-base/how-craft-license-enforcement-works), find AI Assistant in Craft’s Plugin Store and select **Try**.
+- **Buy a license.** In Craft’s Plugin Store, open the cart and add AI Assistant from **Active Trials**. Checkout activates the license on your site. If you buy separately from the [online Plugin Store](https://plugins.craftcms.com/ai-assistant), enter the license key under **Settings → Plugins**.
+- **Renew for updates and support.** Your purchase includes one year of updates and support. Renew or enable auto-renew under **Licenses → Plugins** in [Craft Console](https://console.craftcms.com/). You can keep using your licensed version if you let renewals lapse.
 
-    <VerticalStepWrapper>
-      <StepMarkdown>
-        Go to the _Plugins_ section of your Craft control panel (**Craft CP** → **Settings** → **Plugins**).
-      </StepMarkdown>
-      <StepMarkdown>
-        For the plugin(s) that need to be purchased, click the **Buy Now** button to add them to your cart.
-      </StepMarkdown>
-      <StepMarkdown>
-        Proceed to purchase the plugin directly inside your Craft control panel. If you think you'll need updates and product support beyond the first year, you can optionally pre-purchase renewal years. You can also purchase renewals later after expiry.
-      </StepMarkdown>
-      <StepMarkdown>
-        Once purchased, the current trial license key for the AI Assistant will become valid. These product keys can also be accessed and managed later on in your [Craft Console account](https://console.craftcms.com) by visiting the **Plugins** area.
-      </StepMarkdown>
-    </VerticalStepWrapper>
-
-    If you encounter any issues with licensing your plugin, please refer to the [Troubleshooting guide](#troubleshooting) below.
-
-    <Photo
-      img={require('@site/static/img/craft/freeform/v5/cp/switch-editions-purchase-3.png')}
-      alt="Switch edition after Purchase"
-    />
-  </TabItem>
-  <TabItem value="purchasing-renewals" label="Renewals">
-    Renewals are not required to continue using AI Assistant past the one-year term, but they are required if you wish to update to newer versions of AI Assistant and receive official support from Solspace. Renewals can be set to automatic, or you may also purchase a renewal directly through the Craft Control Panel or via the [Craft Console website](https://console.craftcms.com/).
-  </TabItem>
-</Tabs>
-
-## Understanding versions and `composer update`
-
-- For example, under the `"require"` area, change `"solspace/craft-aiassistant": "1.0.2",` to `"solspace/craft-aiassistant": "1.1.3",`.
-- You can also use `~` and `^` to somewhat automate your updating process.
-  - `1.0.0` - means exactly & only this version
-  - `~1.0.0` - means this version & any _patch_ release (up to `1.0.99̅`)
-  - `^1.0.0` - means this version & any _minor_ release (up to `1.99̅.99̅`)
-    - Specifying `"solspace/craft-aiassistant": "^1.0.0",` for example, would always get you the latest version of AI Assistant **1.x** (e.g. `1.1.9`), but never the next _major_ version of AI Assistant like **2.x**.
-
-Your final `composer.json` file might have something like this:
-
-```json {4}
-"require": {
-    "craftcms/cms": "^5.0.0",
-    "vlucas/phpdotenv": "^5.4.0",
-    "solspace/craft-aiassistant": "^1.0.0",
-    "solspace/craft-freeform": "^5.0.0",
-},
-```
-
-<details className="hidden-heading">
-  <summary>Getting Latest Unreleased Version...</summary>
-
-  Sometimes you need to update your site to use the latest _unreleased_ changes in the AI Assistant repository. This could be in the main branch or a temporary fix/feat branch, e.g. `v1` or `feat/SFT-123`.
-  <br />
-  To access the latest unreleased version of AI Assistant (`v1`), you would set the version in your `composer.json` file to just `v1.x-dev` and run `composer update` after. Your final `composer.json` file might have something like this:
-  <br />
-
-  ```json {4}
-  "require": {
-      "craftcms/cms": "^5.0.0",
-      "vlucas/phpdotenv": "^5.4.0",
-      "solspace/craft-aiassistant": "v1.x-dev",
-      "solspace/craft-freeform": "^5.0.0",
-  },
-  ```
-
-  To access an unreleased version from a different branch (e.g. `feat/SFT-123`), you would prefix the branch with `dev-` + the exact branch path/name. We also recommend that you run those changes as a "dummy" next version number and append a beta version. For example, if the current released version of AI Assistant is `1.3.4` and there are new unreleased changes in the `feat/SFT-123` branch you want to grab, go up 1 patch version number + `-beta.1`. In this case, we would assume `1.3.5` was the next version, so we'd create the version number: `1.3.5-beta.1`. Altogether, we'd be specifying: `dev-feat/SFT-123 as 1.3.5-beta.1`.
-  <br />
-  Your final `composer.json` file might have something like this:
-  <br />
-
-  ```json {4}
-  "require": {
-      "craftcms/cms": "^5.0.0",
-      "vlucas/phpdotenv": "^5.4.0",
-      "solspace/craft-aiassistant": "dev-feat/SFT-123 as 1.3.5-beta.1",
-      "solspace/craft-freeform": "^5.0.0",
-  },
-  ```
-
-  :::info
-  If there are more unreleased changes to the repo in the future, you could change `-beta.1` to `-beta.2` and so on. For example, `dev-feat/SFT-123 as 1.3.5-beta.2`.
-  :::
-</details>
+If a license isn’t working, see [licensing issues](#licensing-issues).
 
 ## Troubleshooting
 
-Third-party plugin licenses are managed and validated entirely by Craft. Some issues may require that you contact the Craft Team directly if issues persist. The following troubleshooting tips account for the most common issues we've seen our customers report to us:
+### Licensing issues
 
-<details className="hidden-heading">
-  <summary>Error: 'This license is tied to another Craft install'</summary>
+Craft manages AI Assistant license activation, validation, and renewals. For help resolving a licensing issue, see [Craft’s plugin licensing guide](https://craftcms.com/docs/5.x/system/plugins.html#plugin-licensing).
 
-  If you receive the error `This license is tied to another Craft install. Visit id.craftcms.com to resolve.` it indicates that the license is tied to another install of Craft CMS. This is likely because either you purchased this under a different domain or subdomain, or something glitched in the process of purchasing the license. Regardless of what happened here, this can likely be resolved by:
+### Craft 4: Composer security advisories
 
-  1. Visit your [Craft Console account](https://console.craftcms.com/).
-  2. Under **Licenses** → **Plugins**, look for the _AI Assistant_ (or affected plugin) license in the list and confirm it's tied to the correct Craft CMS license. If not, click into the license (e.g. `CRZ6`) and click on the _Detach from this Craft license_ button. This will release it from being attached to the wrong or orphaned Craft CMS license and allow you to enter it into the Craft install you're using.
+::::info
+Composer can block an AI Assistant install or update if a dependency required by Craft 4, such as Twig, has a security advisory.
 
-  If you are moving an existing site to a new non-public domain from a different local hostname, you will need to clear your data caches from the **Clear Caches** tool on the **Settings** page before Craft realizes that the hostname has changed.
+**For live sites**, follow [Craft’s upgrade guide](https://craftcms.com/docs/5.x/upgrade.html) and test on a local copy first. Craft 4 has [reached end of life](https://craftcms.com/knowledge-base/supported-versions).
+
+<details className="doc-compact-disclosure">
+  <summary id="temporary-workaround-for-isolated-local-testing">Craft 4 workaround (local testing only)</summary>
+
+  :::danger
+  **Use only on an isolated local copy.** These commands can install dependencies with known vulnerabilities.
+  :::
+
+  Run `composer --version` in your project directory to choose the command for your version.
+
+  **Composer 2.10+**
+
+  To update an existing installation, run:
+
+  ```bash
+  COMPOSER_POLICY_ADVISORIES_BLOCK=0 composer update -W
+  ```
+
+  To install AI Assistant on the local copy, run:
+
+  ```bash
+  COMPOSER_POLICY_ADVISORIES_BLOCK=0 composer require solspace/craft-aiassistant -W
+  ```
+
+  **Composer 2.9.2 through 2.9.x**
+
+  ```bash
+  composer update -W --no-security-blocking
+  ```
+
+  The environment variable uses Bash or Zsh syntax and applies only to that command. The `-W` flag allows Composer to update root dependencies too. After updating, run `composer audit` to review remaining advisories and follow the [migration steps](#updating).
 
 </details>
-<details className="hidden-heading">
-  <summary>Error: 'This license isn't allowed to run version X.X.X.'</summary>
-
-  If you receive the error `This license isn't allowed to run version X.X.X.`, it indicates that you're using a version of the plugin that your license isn't eligible for, which in almost all cases would be a plugin license that expired/finished the 1-year term since the initial purchase. According to Craft's policy (out of Solspace's control), once the plugin license has expired, the current version you have installed is the maximum version you can have. The rationale behind this (according to Craft) is that if, for example, you were using AI Assistant 1.6.1 at the time of expiry, but 1.7.4 was available to you just before the license expiry date, if that 1.7.4 version was available to you indefinitely, one might update to that version months or years later and experience issues while upgrading, which could generate issues and support requests to the developer beyond that initial 1 year term. This is a fair statement and concern on Craft's part, in our opinion. Craft does send out 30-day notices reminding customers of plugin licenses nearing expiry, so it would be wise to consider squeezing in your final update(s) earlier in that 30-day window if you do not wish to renew your license for future updates beyond the initial 1-year term.
-
-  > When a license expires, you can keep using the version that's currently installed. However, you won't be able to update it to newer versions until you've renewed the license.
-
-  As for **_how_ this happened** in the first place, Craft's [CP updater](#update-from-the-control-panel) and their recommended built-in [_update_ command](#update-from-the-cli) feature will make sure that you never update to a plugin version you don't have access to. However, if you used [Composer](#update-via-composer-from-the-cli) to update, it bypasses all of Craft's license validation and you can get yourself into the situation where you now have a version that your license shouldn't have access to, which then generates the error inside the Craft CP. The only way to resolve this would be reverting back to the previous version (which is not always recommended, as it's possible plugin update migration(s) could have taken place, and reverting could break your install), or renew your license. Please feel free to reach out to us for further clarification and assistance if you're in a bind with this, and we'll do the best we can to help.
-
-</details>
-<details className="hidden-heading">
-  <summary>Plugin shows it's 'Missing'</summary>
-
-  If you have a plugin that shows as _Missing_, this is because you don't have the plugin installed and/or the plugin files are not in the Craft **vendor** folder, BUT you have a valid purchased Craft 3 license for the plugin tied to that Craft install. Depending on your scenario, you likely either have the issue of wanting the plugin to be available or not wanting it to show up there.
-
-  If you purchased the plugin and are expecting it to show up for installation, what likely happened is that Craft or your server environment glitched and didn't correctly add the plugin dependency (files) to your Craft site's **vendor** folder (but knows that you have a valid purchase of it). If this is the case, you'll need to follow the [Installation Instructions](#installation) documentation above to install the plugin.
-
-  If the above is not the case for you, and you don't want this license showing up on your Craft site, this can likely be resolved by:
-
-  1. Visit your [Craft Console account](https://console.craftcms.com/).
-  2. Under **Licenses** → **Plugins**, look for the _AI Assistant_ (or affected plugin) license in the list and confirm it's tied to the correct Craft CMS license. If not, click into the license (e.g. `CRZ6`) and click on the _Detach from this Craft license_ button. This will release it from being attached to the wrong or orphaned Craft CMS license, and later use it on the correct/different Craft install.
-
-</details>
+::::

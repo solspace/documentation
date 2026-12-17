@@ -82,6 +82,7 @@ type ReleaseVersion = {
 type ReleaseSeries = {
   id: string;
   heading: ContentElement;
+  checklist?: ContentElement;
   versions: ReleaseVersion[];
 };
 
@@ -106,7 +107,8 @@ function indexSections(children: ReactNode): ReleaseSeries[] {
     } else if (id === 'next-release') {
       alias = child;
     } else if (child.type === ReleaseNotesChecklist) {
-      checklist = child;
+      if (heading) checklist = child;
+      else if (series) series.checklist = child;
     } else if (child.type === ReleaseNotesTable && series && heading) {
       // Keep the Markdown table header intact and filter the body rows.
       const table = child as NotesTable;
@@ -208,7 +210,7 @@ export default function ReleaseNotesSearch({
       {count > 0 && <UpgradeChangeLegend />}
       <div className={styles.results} data-filtered={active || undefined}>
         {!count && <p>No changes match. Try another search or release series.</p>}
-        {results.map(({ id, heading, versions }) => (
+        {results.map(({ id, heading, checklist, versions }) => (
           <section key={id} className={styles.releaseSeries} aria-labelledby={id}>
             <header className={styles.seriesHeader}>
               {expression ? highlight(heading, expression) : heading}
@@ -249,6 +251,7 @@ export default function ReleaseNotesSearch({
                 </details>
               )}
             </header>
+            {checklist}
             {versions.map((version) => {
               const patchHeading = cloneElement(version.heading, { tabIndex: -1 });
               return (

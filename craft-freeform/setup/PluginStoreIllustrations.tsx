@@ -55,11 +55,11 @@ export function PluginStoreSearch({ plugin }: { plugin: Plugin }) {
   return <PluginStoreBrowse plugin={plugin} />;
 }
 
-export function PluginStoreInstall({ plugin }: { plugin: Plugin }) {
+export function PluginStoreInstall({ plugin, action = 'Install' }: { plugin: Plugin; action?: 'Install' | 'Try' }) {
   const pluginIcon = useBaseUrl(plugin.icon);
 
   return (
-    <figure className={styles.store} role="img" aria-label={`Illustration of ${plugin.name}’s Craft Plugin Store listing with the Install button.`}>
+    <figure className={styles.store} role="img" aria-label={`Illustration of ${plugin.name}’s Craft Plugin Store listing with the ${action} button.`}>
       <div className={styles.header} aria-hidden="true">
         <img src={pluginIcon} alt="" />
         <span>{plugin.name}</span>
@@ -70,7 +70,7 @@ export function PluginStoreInstall({ plugin }: { plugin: Plugin }) {
           <div className={styles.updateHeader}>
             <img src={pluginIcon} alt="" />
             <div><strong>{plugin.name}</strong><div className={styles.developer}>Solspace</div></div>
-            <span className={`${styles.updateButton} ${styles.storeInstallButton}`}>Install</span>
+          <span className={`${styles.updateButton} ${styles.storeInstallButton}`}>{action}</span>
           </div>
         </div>
       </div>
@@ -84,21 +84,29 @@ const editions = [
   { name: 'Pro', rows: 5, trial: true },
 ];
 
-export function PluginStoreEditions({ expressInstalled = false }: { expressInstalled?: boolean }) {
-  const freeformIcon = useBaseUrl('/icons/plugins/solspace-craft-freeform.svg');
-  const description = expressInstalled
-    ? 'Illustration of Freeform’s Editions tab in the Plugin Store. Express is installed, and Lite and Pro have Try buttons.'
-    : 'Illustration of Freeform’s Editions tab with Install for Express and Try for Lite and Pro.';
+export function PluginStoreEditions({
+  plugin = freeform,
+  showExpress = true,
+  expressInstalled = false,
+}: PluginScreen & { showExpress?: boolean; expressInstalled?: boolean }) {
+  const pluginIcon = useBaseUrl(plugin.icon);
+  const availableEditions = showExpress ? editions : editions.filter(({ name }) => name !== 'Express');
+  let description = 'Lite and Pro have Try buttons.';
+  if (showExpress) {
+    description = expressInstalled
+      ? 'Express is installed, and Lite and Pro have Try buttons.'
+      : 'Choose Install for Express or Try for Lite and Pro.';
+  }
 
   return (
-    <figure className={styles.store} role="img" aria-label={description}>
+    <figure className={styles.store} role="img" aria-label={`Illustration of ${plugin.name}’s Editions tab in the Plugin Store. ${description}`}>
       <div className={styles.header} aria-hidden="true">
-        <img src={freeformIcon} alt="" />
-        <span>Freeform</span>
+        <img src={pluginIcon} alt="" />
+        <span>{plugin.name}</span>
         <span className={styles.activeTab}>Editions</span>
       </div>
-      <div className={styles.editions} aria-hidden="true">
-        {editions.map(({ name, rows, trial }) => (
+      <div className={styles.editions} data-edition-count={availableEditions.length} aria-hidden="true">
+        {availableEditions.map(({ name, rows, trial }) => (
           <div className={styles.edition} key={name}>
             <strong>{name}</strong>
             <div className={styles.featureRows}>
@@ -119,12 +127,12 @@ export function PluginStoreEditions({ expressInstalled = false }: { expressInsta
   );
 }
 
-export function CraftEditionBadge() {
+export function CraftEditionBadge({ plugin = freeform, edition = 'Express' }: PluginScreen & { edition?: string }) {
   const craftIcon = useBaseUrl('/icons/plugins/craftcms-cms.svg');
-  const freeformIcon = useBaseUrl('/icons/plugins/solspace-craft-freeform.svg');
+  const pluginIcon = useBaseUrl(plugin.icon);
 
   return (
-    <figure className={styles.store} role="img" aria-label="Illustration of Craft’s Settings → Plugins screen with Freeform’s Express edition badge highlighted.">
+    <figure className={styles.store} role="img" aria-label={`Illustration of Craft’s Settings → Plugins screen with ${plugin.name}’s ${edition} edition badge highlighted.`}>
       <div className={styles.header} aria-hidden="true">
         <img src={craftIcon} alt="" />
         <span>Craft CMS</span>
@@ -140,9 +148,9 @@ export function CraftEditionBadge() {
           <div className={styles.title}>Plugins</div>
           <div className={styles.updateCard}>
             <div className={styles.updateHeader}>
-              <img src={freeformIcon} alt="" />
-              <strong>Freeform</strong>
-              <span className={styles.editionBadge}>Express</span>
+              <img src={pluginIcon} alt="" />
+              <strong>{plugin.name}</strong>
+              <span className={styles.editionBadge}>{edition}</span>
             </div>
           </div>
         </div>
