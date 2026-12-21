@@ -18,6 +18,17 @@ Review the upgrade steps between your installed version and the version you plan
 
 <span id="next-release" aria-hidden="true" />
 
+### 5.19.11<TitleDate date="2026-12-21" /> {#v5-19-11}
+
+<ReleaseNotesTable headingId="v5-19-11">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Quick Export and selected CSVs</span> | Some export actions did not check the Quick Export grant. | Quick Export and **Export to CSV** for selected submissions enforce **Access Quick Exporting** alongside the existing submission permissions. | Check [Access Quick Exporting](../configuration/permissions.mdx#access-quick-exporting) for staff who export submissions. |
+| <span data-change="standard">Survey downloads</span> | **Access Surveys & Polls** was unavailable in Craft’s permissions editor. | Both downloads require **Access Freeform** and the newly assignable **Access Surveys & Polls** permission. | Grant [Access Surveys & Polls](../configuration/permissions.mdx#access-surveys--polls) to staff who download reports. |
+
+</ReleaseNotesTable>
+
 ### 5.19.10<TitleDate date="2026-12-16" /> {#v5-19-10}
 
 <ReleaseNotesChecklist headingId="before-deploying">
@@ -121,6 +132,18 @@ Verify that the site runs **Craft 5.12.x** and **PHP 8.2 or later** before insta
 Freeform 5.18.x is the last series compatible with Craft 4. If security advisories block installation or updates, see [Composer troubleshooting](./installing-updating.mdx#craft-4-composer-security-advisories).
 
 </ReleaseNotesChecklist>
+
+### 5.18.12<TitleDate date="2026-12-21" /> {#v5-18-12}
+
+<ReleaseNotesTable headingId="v5-18-12">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Submission and survey exports</span> | Some export actions applied fewer permission checks. | Quick Export, selected CSVs, and survey downloads enforce the [same grants as 5.19.11](#v5-19-11). Export Profiles also check submission access for the profile's form. | Check the [export permissions](../configuration/permissions.mdx#access-quick-exporting) for staff who run reports or export submissions. |
+| <span data-change="standard">Freeform Data exports</span> | The export workflow applied fewer checks to the requested data and download. | Exports require **Access Forms**, **Access Import/Export Data Utility**, and access to the selected data. The account that started the export can download it. | Check the utility grant and access to the forms and submissions staff export. Have a Craft administrator run full-site backups. |
+| <span data-change="standard">Survey PDF rendering</span> | Survey PDFs used TCPDF. | Freeform generates survey PDFs with Dompdf. | Compare a sample if PDF layout matters. If your code uses TCPDF, require it directly in Composer. |
+
+</ReleaseNotesTable>
 
 ### 5.18.9<TitleDate date="2026-12-11" /> {#v5-18-9}
 

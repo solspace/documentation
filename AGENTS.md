@@ -8,3 +8,7 @@
 - Before a local production build, check for another docs build and for macOS memory pressure. Reuse existing build results where possible. If another build is running or memory pressure is high, defer the build or use CI when available.
 - If port 3000 is unused and a preview is needed, start one server on port 3000. Shut it down when testing is complete if you started it solely for that task.
 - If a separate checkout, incompatible server configuration, or a different application on port 3000 prevents reuse, explain the conflict before starting another memory-heavy server. Never validate one checkout using a server that serves a different checkout.
+
+# Feature badges
+
+- When documenting a new or changed feature, use the existing MDX feature badge with the first applicable version where a badge helps readers identify availability. For Freeform changes also backported to the Craft 4-compatible 5.18.x series, use the newer series version in feature badges and guide text. Cover the backport in the changelog and release notes.

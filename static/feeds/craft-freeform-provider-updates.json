@@ -1,7 +1,40 @@
 {
   "version": 1,
-  "updatedAt": "2026-12-15",
+  "updatedAt": "2026-12-21",
   "updates": [
+    {
+      "id": "anthropic-claude-56-response-blocks-2026-12",
+      "date": "2026-12-21",
+      "provider": "Anthropic",
+      "title": "Freeform can miss answers from Claude 5.6",
+      "impact": "conditional",
+      "summary": "Freeform’s Anthropic integration through 5.19.11 assumes the first response block contains the answer. Claude Sonnet 5.6 and Opus 5.6 can return a thinking block first, so Freeform can report an empty result even when Claude supplied the answer in a later block.",
+      "source": "https://platform.claude.com/docs/en/models/sonnet-5-6/migration-guide#responses-can-start-with-thinking-blocks",
+      "guidance": {
+        "appliesTo": "Freeform sites that select Claude Sonnet 5.6 or Claude Opus 5.6 in the Anthropic integration.",
+        "action": "Until Freeform 5.19.12 is available, use an earlier supported Claude model such as Sonnet 5.5. After upgrading, test a representative submission or form generation prompt before switching your live connection to Claude 5.6.",
+        "setupGuide": "/craft/freeform/v5/integrations/anthropic/#choosing-a-model",
+        "setupGuideLabel": "Choose and test a Claude model",
+        "solution": {
+          "status": "in-development",
+          "label": "Fix scheduled for Freeform 5.19.12",
+          "response": "The fix collects the text from all answer blocks in order, including when a thinking block comes first."
+        }
+      }
+    },
+    {
+      "id": "anthropic-tls-certificate-p384-2026-12",
+      "date": "2026-12-18",
+      "provider": "Anthropic",
+      "title": "Anthropic is changing its Claude API TLS certificates",
+      "impact": "conditional",
+      "summary": "Anthropic is switching the Claude API to certificates with P-384 keys. Some older or restricted TLS setups may fail to connect.",
+      "source": "https://platform.claude.com/docs/en/api/errors#tls-handshake-errors",
+      "guidance": {
+        "appliesTo": "Freeform sites that connect directly to the Claude API from an older or restricted server or outbound proxy.",
+        "action": "Run Anthropic’s P-384 test from the Craft server using the same PHP HTTP client, proxy, and TLS settings that Freeform uses. If the handshake fails, ask your hosting provider to enable TLS 1.3 or P-384 support, then test the Anthropic connection in Freeform."
+      }
+    },
     {
       "id": "gemini-flash-standard-pricing-2027-01",
       "date": "2026-12-15",
