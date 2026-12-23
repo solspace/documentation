@@ -8,7 +8,7 @@ import { Badge } from '@site/src/components/utils';
 
 # Booking Forms & Customer Management<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
-Enable **Allow Guest Booking Requests** on an active [booking calendar](../bookings/availability.mdx) supported by the current site. The public form applies the resource’s availability, booking window, and approval rules.
+Enable **Allow Guest Booking Requests** on an active [booking calendar](../bookings/availability.mdx) supported by the current site. The public form applies the resource’s availability, booking window, and approval rules. For examples you can copy into a project, install the [demo templates](../configuration/demo-templates.mdx) and open **Book a Time**.
 
 ## Render a booking form
 
@@ -28,12 +28,42 @@ Use a calendar handle or ID. The helper renders available times, contact details
 | `date` | An initial `YYYY-MM-DD` date. Dates outside the allowed window fall back to the first eligible date. |
 | `booking` | An optional Booking model to prefill contact and public field values. |
 
-Use the CSS custom properties scoped to `.calendar-booking-form` for styling. Successful submissions dispatch a bubbling `calendar:booking-success` event. Read `event.detail.confirmed` to distinguish an immediate confirmation from a request that still needs approval.
+Use the CSS custom properties scoped to `.calendar-booking-form` for styling, such as `--booking-accent` for the main action color, `--booking-selection` for selected slots, and `--booking-border` for borders. The bundled date and slot pickers require JavaScript.
 
-## Build a custom booking interface
+Successful submissions dispatch a bubbling `calendar:booking-success` event. Read `event.detail.confirmed` to distinguish an immediate confirmation from a receipt for a request. A receipt does not reserve the time.
+
+## Let visitors choose a resource
+
+Use `craft.calendar.schedulingCalendars()` to list resources that accept guest requests on the current site. Pick the resource from that list before passing its ID to the form. This example assumes the current template is served at `book-a-time`.
 
 ```twig
 {% set resources = craft.calendar.schedulingCalendars() %}
+{% set requestedId = craft.app.request.getQueryParam('calendarId') %}
+{% set resource = resources|filter(item => item.id == requestedId)|first ?: resources|first %}
+
+{% if resource %}
+    <nav aria-label="Booking calendars">
+        {% for item in resources %}
+            <a href="{{ url('book-a-time', {calendarId: item.id}) }}"
+               {% if item.id == resource.id %}aria-current="page"{% endif %}>
+                {{ item.name }}
+            </a>
+        {% endfor %}
+    </nav>
+
+    {{ craft.calendar.bookingForm(resource.id) }}
+{% else %}
+    <p>There are no booking calendars available here yet.</p>
+{% endif %}
+```
+
+## Build a custom booking interface
+
+### Load availability
+
+In a server-rendered template, use `craft.calendar.availableSlots(calendar, date)`. It takes a handle or ID and a `YYYY-MM-DD` date in the resource’s timezone. Each slot includes `start`, `end`, and a display `label`. The start and end are ISO 8601 values with timezone offsets.
+
+```twig
 {% set slots = craft.calendar.availableSlots('meetingRoom', '2026-10-12') %}
 
 {% for slot in slots %}
@@ -41,9 +71,15 @@ Use the CSS custom properties scoped to `.calendar-booking-form` for styling. Su
 {% endfor %}
 ```
 
-`schedulingCalendars()` selects public booking resources for the current site. `availableSlots()` accepts a handle or ID and a local date in the resource’s timezone. Each slot includes `start`, `end`, and a display `label`. The start and end are ISO 8601 values with timezone offsets.
+For a date picker that updates without a page reload, use `actionUrl('calendar/bookings/slots')` with the public resource’s numeric `calendarId` and local `date` as query parameters. The response contains `slots` and the resource’s `timezone`. Use the returned `start` value when submitting the chosen slot, keeping its offset intact.
 
-Submit a CSRF-protected POST to `calendar/bookings/request` with `calendarId`, `start`, `customerName`, `customerEmail`, and permitted custom inputs under `fields`. Leave duration, staff notes, and status to Calendar. Handle availability errors by reloading the choices and retaining the visitor’s input. The built-in form is the easiest starting point when enabling [spam protection](../configuration/settings.mdx#spam-protection).
+### Submit a request
+
+Send a CSRF-protected POST to `calendar/bookings/request`. In a Craft form, use `csrfInput()` and `actionInput('calendar/bookings/request')`. Submit `calendarId`, `start`, `customerName`, `customerEmail`, and any permitted `fields[handle]` inputs. For a checkbox group, use `fields[handle][]`. Calendar determines the duration and status from the resource settings.
+
+For a JavaScript submission, request JSON with `Accept: application/json`. A successful response includes `confirmed` and can include `manageUrl` when a management link is available. If a slot is no longer available, refresh the choices and preserve what the visitor entered. Validation responses include an `errors` object. Public custom field errors use the key `field:handle`.
+
+When [spam protection](../configuration/settings.mdx#spam-protection) is on, the bundled form renders and submits CAPTCHA automatically. For a custom form, render `{{ craft.calendar.captcha('booking') }}` or use `craft.calendar.bookingCaptcha()` to read the public provider configuration and integrate the provider widget yourself. Keep CSRF enabled in either case.
 
 ## Customer booking management
 
@@ -56,7 +92,7 @@ Enable customer cancellation or rescheduling and set the notice window on the bo
 }) }}
 ```
 
-The helper reads the management key from the request, renders the eligible actions, and checks the resource’s rules when a customer submits a change. Where approval is required, a reschedule can return the booking to Requested. Treat the emailed link as private and leave the management page out of shared caches. For an example, install the [demo templates](../configuration/demo-templates.mdx).
+The helper reads the management key from the request, renders the eligible actions, and checks the resource’s rules when a customer submits a change. Where approval is required, a reschedule can return the booking to Requested. Treat the emailed link as private and leave the management page out of shared caches. The demo includes a **Manage booking** page that uses this helper.
 
 ## Format booking times
 
@@ -68,3 +104,9 @@ Use the resource timezone for labels and keep ISO 8601 offsets on values you sub
 | `calendarTimezoneAbbreviation` | `start\|calendarTimezoneAbbreviation(resourceTimezone)` gives the abbreviation for that date, accounting for daylight saving time. |
 | `calendarTimeLabel` | `formattedTime\|calendarTimeLabel` formats a time label compactly. |
 | `calendarRelativeTime` | `updatedAt\|calendarRelativeTime` shows a relative label such as how recently a record changed. |
+
+## Notification templates and staff integrations
+
+[Booking notifications](../bookings/notifications.mdx#template-variables) have their own Twig variables for the booking, resource, status, and available management link. Edit those templates in Craft.
+
+The public Twig helpers expose bookable calendars, available times, and the form for a customer’s own booking. Staff integrations that need to query or manage booking records can use [Booking GraphQL](../headless/bookings-graphql.mdx) with an authorized schema.
