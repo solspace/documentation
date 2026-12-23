@@ -43,6 +43,19 @@
   border-bottom: 1px solid var(--hero-line);
 }
 
+.hero[data-product='Calendar'] {
+  --hero-ink: #fff3eb;
+  --hero-muted: #e0c6b9;
+  --hero-accent: #ffb68a;
+  --hero-line: #6f4636;
+  --hero-surface: #221914;
+  --hero-hover: #43281e;
+  --hero-glow: #773e25;
+  --hero-primary: #ffab7f;
+  --hero-primary-hover: #ffc29f;
+  --hero-primary-ink: #35180e;
+}
+
 .hero::before,
 .hero::after {
   position: absolute;
@@ -256,13 +269,13 @@
 }
 
 .hero .primaryAction {
-  background: #1d5bc6;
-  color: #fff;
+  background: var(--hero-primary, #1d5bc6);
+  color: var(--hero-primary-ink, #fff);
 }
 
 .hero .primaryAction:hover {
-  background: #154ba9;
-  color: #fff;
+  background: var(--hero-primary-hover, #154ba9);
+  color: var(--hero-primary-ink, #fff);
 }
 
 .hero :is(.secondaryAction, .releaseLink),
@@ -348,6 +361,19 @@
   border: 0;
   border-radius: 0;
   background: var(--hero-surface, var(--content-panel));
+}
+
+.hero[data-product='Calendar'] .previewFrame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1920 / 984;
+  object-fit: cover;
+  object-position: top;
+}
+
+.calendarContent {
+  padding-block: clamp(2rem, 4vw, 4rem);
 }
 
 .previewFrame video[role='button'] {

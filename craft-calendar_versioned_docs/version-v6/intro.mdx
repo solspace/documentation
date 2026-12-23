@@ -1,42 +1,72 @@
 ---
 sidebar_position: 1
 title: 'Overview'
+id: landing-page
+description: Publish events and take bookings with Solspace Calendar 6 for Craft CMS.
 slug: /
 hide_title: true
+hide_table_of_contents: true
 ---
 
-import DocsOverviewHero from '@site/src/components/docs/DocsOverviewHero';
+import ProductLandingHero from '@site/src/components/docs/ProductLandingHero';
+import { calendarLogo } from '@site/src/components/docs/calendarBrand';
+import styles from '@site/craft-freeform/intro.module.css';
 import { FlexCards, Section } from '@site/src/components/docs';
 import Icons from '@site/static/icons/cards';
 import OldIcons from '@site/static/icons/old';
 import { Photo, Badge, PrimaryButtonWithLink, FlexButton } from '@site/src/components/utils';
 
-<DocsOverviewHero
-  product="calendar"
+<ProductLandingHero
+  product="Calendar"
   version="6.x"
-  summary="Calendar 6 modernizes event editing with Craft drafts, stores recurring occurrences for faster queries, and expands headless support with richer GraphQL queries and mutations."
+  logo={calendarLogo}
+  title="Publish events."
+  accentTitle="Take bookings."
+  summary="Manage one-time and recurring events in Craft and display them on your site. With Pro, let visitors reserve time for appointments, rooms, or equipment."
+  pricingAnchor="#compare"
+  releaseLink={{
+    to: './setup/release-notes/#v6-0-0',
+    description: 'Calendar 6 adds bookings, event drafts, and custom occurrences',
+  }}
+>
+  <div className={styles.preview}>
+    <div className={styles.previewFrame}>
+      <img src="/img/craft/calendar/v5/cp_month.png" alt="Calendar’s month view in the Craft control panel" width="2000" height="1200" />
+    </div>
+  </div>
+</ProductLandingHero>
+
+<div className={`container ${styles.calendarContent}`}>
+
+## Choose a workflow
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Events',
+      description: 'Publish one-time and recurring events, edit individual dates, and display schedules on your site.',
+      icon: Icons.EventManagementIcon,
+      fullCardLink: './events/',
+    },
+    {
+      title: 'Bookings (Pro)',
+      description: 'Set availability for appointments, rooms, or equipment and let visitors book online.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: './bookings/',
+    },
+    {
+      title: 'Calendars',
+      description: 'Choose a calendar type and configure its settings in Craft.',
+      icon: Icons.SettingsIcon,
+      fullCardLink: './calendars/',
+    },
+  ]}
 />
+
+Start with the [installation guide](./setup/installing-updating/) or follow the [Calendar 5 upgrade checklist](./setup/upgrading-from-calendar-5/).
 
 ## Key Features
-
-Calendar is loaded with features that have been battle-tested over the years from hundreds of sites using them. Calendar 6 is a major refactor of Calendar 5, focused on a more Craft-native event model, better recurrence handling, and improved permission control while keeping legacy APIs available where possible.
-
-:::info Calendar 6 refactor highlights
-
-- Events now support Craft drafts, including CP draft workflows and GraphQL draft mutations.
-- Recurring event occurrences are persisted and queried from dedicated occurrence tables for more reliable date-range filtering.
-- Recurrence data is normalized to RRULE/RSet strings, with support for `RRULE`, `RDATE`, `EXDATE`, and all-day date normalization.
-- Event timezone handling has been improved with per-calendar defaults and per-event timezone storage.
-- Calendar permissions have been reorganized around _Access Events_ and _Access Calendars_, matching the structure used by Freeform.
-- GraphQL now includes top-level Calendar queries, occurrence queries, calendar/event mutations, event draft mutations, and legacy compatibility for the v5 `solspace_calendar` wrapper.
-- **SolspaceAI** (Pro) can create and update events and calendars from plain-language prompts, including recurrence, Additional / Excluded Dates, and customized occurrences. See [SolspaceAI](./configuration/solspace-ai/).
-
-:::
-
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_month.png')}
-  alt="Month Events view with Side bar"
-/>
 
 <FlexCards
   promo
@@ -482,3 +512,5 @@ Attach events to any other Craft Element type.
     />
   </div>
 </Section>
+
+</div>
