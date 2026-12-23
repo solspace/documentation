@@ -24,6 +24,8 @@ export const clientExamples = [
 
 Use Calendar 6 with Craft CMS 5.12 or later in the Craft 5 series and PHP 8.2 or later. Install or update Calendar and complete its migrations before connecting the client. Use Calendar Pro for booking and scheduling-resource tools. [Installing & Updating](../setup/installing-updating.mdx)
 
+The toggle for remote MCP connections is in the **Craft control panel → Settings → MCP → Authenticated**. Calendar registers its tools with Craft automatically.
+
 <FlexCards
   navCards
   items={[
@@ -68,14 +70,14 @@ Use [Calendar permissions](../configuration/permissions.mdx) to grant the specif
 
 ## Set up authenticated HTTP
 
-Craft’s **Settings → MCP** controls the server that exposes Calendar’s tools. Choose authenticated HTTP if your client can reach the Craft site and supports MCP with OAuth. Sign in with the Craft account whose Calendar permissions the client should use.
+Choose authenticated HTTP if your client can reach the Craft site and supports MCP with OAuth. Sign in with the Craft account whose Calendar permissions the client should use.
 
 <VerticalStepWrapper>
   <StepMarkdown stepTitle="Prepare OAuth">
     From the Craft project root, run `php craft oauth/generate-keys` if the project does not already have signing keys. [Craft OAuth setup](https://craftcms.com/docs/5.x/system/oauth)
   </StepMarkdown>
-  <StepMarkdown stepTitle="Enable the server">
-    Open **Settings → MCP → Authenticated** in Craft and enable the server in an environment where admin changes are allowed. Copy the full **Authorization Endpoint** shown there, including the actual domain and control-panel path. [Craft authenticated MCP](https://craftcms.com/docs/5.x/system/mcp.html#authenticated-server)
+  <StepMarkdown stepTitle="Enable the server in Craft">
+    In the Craft control panel, open **Settings → MCP → Authenticated** and turn on **Enable the authenticated MCP server** in an environment where admin changes are allowed. Copy the full **Authorization Endpoint** shown there, including your domain and control-panel path. [Craft authenticated MCP](https://craftcms.com/docs/5.x/system/mcp.html#authenticated-server)
   </StepMarkdown>
   <StepMarkdown stepTitle="Add the endpoint to your client">
     Choose the client’s HTTP transport and give it the Authorization Endpoint. When the browser opens, sign in with the Craft account you prepared. Authorize **Read only** for inspection or **Read and write** for creating or editing records. The access level narrows what the client can do with that account. [Craft access levels](https://craftcms.com/docs/5.x/system/mcp.html#access-levels)
