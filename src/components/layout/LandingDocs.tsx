@@ -31,10 +31,13 @@ const landingDocs: Record<string, [label: string, path: string][]> = {
     ['Developer', 'developer/'],
   ],
   '/craft/calendar/v5': calendarDocs,
-  '/craft/calendar/v6': calendarDocs.map(([label, path]) => [
-    label,
-    label === 'Templating' ? 'templates/' : path,
-  ]),
+  '/craft/calendar/v6': [
+    ["What's New", 'whats-new/'],
+    ...calendarDocs.map(([label, path]): [string, string] => [
+      label,
+      label === 'Templating' ? 'templates/' : path,
+    ]),
+  ],
   '/craft/ai-assistant/v1': [
     ['Installing & Updating', 'setup/installing-updating/'],
     ['User Guides', 'guides/getting-started/'],
