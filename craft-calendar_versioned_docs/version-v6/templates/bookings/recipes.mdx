@@ -1,0 +1,87 @@
+---
+title: Booking Recipes
+sidebar_label: Recipes
+sidebar_position: 4
+description: Build a Twig booking availability preview and link visitors to the booking form.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Booking Recipes<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+## Preview a week of availability
+
+Give visitors a quick view of the next seven days before they open the full booking form. This example assumes the preview is served at `booking-availability` and the form at `book-a-time`. The form template reads the chosen resource and date, as shown below.
+
+The preview reads times for one resource per page load and uses the resource’s timezone to decide when each day starts. Leave the live availability section out of shared page caches so it reflects recent reservations.
+
+```twig
+{% set resources = craft.calendar.schedulingCalendars() %}
+{% set requestedId = craft.app.request.getQueryParam('calendarId') %}
+{% set resource = resources|filter(item => item.id == requestedId)|first ?: resources|first %}
+
+{% if resource %}
+    {% if resources|length > 1 %}
+        <nav aria-label="Booking resources">
+            {% for item in resources %}
+                <a href="{{ url('booking-availability', {calendarId: item.id}) }}"
+                    {% if item.id == resource.id %}aria-current="page"{% endif %}>
+                    {{ item.name }}
+                </a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    {% set timezone = resource.schedulingSettings.timezone %}
+    {% set today = date('now', timezone) %}
+
+    <h2>{{ resource.name }}</h2>
+    <p>Times shown in {{ timezone|calendarTimezoneName }}.</p>
+
+    {% for offset in 0..6 %}
+        {% set day = today|date_modify('+' ~ offset ~ ' days') %}
+        {% set localDate = day.format('Y-m-d') %}
+        {% set slots = craft.calendar.availableSlots(resource.id, localDate) %}
+
+        <h3>{{ day.format('l, M j') }}</h3>
+        {% if slots %}
+            <ul>
+                {% for slot in slots|slice(0, 3) %}
+                    <li><time datetime="{{ slot.start }}">{{ slot.label }}</time></li>
+                {% endfor %}
+            </ul>
+            <p>
+                <a href="{{ url('book-a-time', {calendarId: resource.id, date: localDate}) }}">
+                    Choose a time for {{ day.format('M j') }}
+                </a>
+            </p>
+        {% else %}
+            <p>No times available.</p>
+        {% endif %}
+    {% endfor %}
+{% else %}
+    <p>No resources are currently accepting booking requests.</p>
+{% endif %}
+```
+
+The preview shows up to three times per day. On `book-a-time`, resolve the resource against the public list again and pass the date to `bookingForm()`. The form loads the current times for that date and checks the selected time when the visitor submits.
+
+```twig
+{% set resources = craft.calendar.schedulingCalendars() %}
+{% set requestedId = craft.app.request.getQueryParam('calendarId') %}
+{% set resource = resources|filter(item => item.id == requestedId)|first %}
+
+{% if resource %}
+    {% set attempt = booking ?? null %}
+    {% set attempt = attempt and attempt.calendarId == resource.id ? attempt : null %}
+    {{ craft.calendar.bookingForm(resource.id, {
+        date: attempt ? null : craft.app.request.getQueryParam('date'),
+        booking: attempt,
+    }) }}
+{% else %}
+    <p>This resource is no longer available for online booking.</p>
+    <p><a href="{{ url('booking-availability') }}">See available resources</a></p>
+{% endif %}
+```
+
+See [Booking Queries](./queries.mdx) for the availability helpers, [Booking Objects](./objects.mdx) for the returned values, and [Booking Forms](./forms.mdx) for the form options.
