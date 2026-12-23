@@ -19,8 +19,8 @@ const groups = [
     ],
   },
   {
-    title: 'Front-end tools and sharing',
-    description: 'Start with bundled templates or share ICS feeds with Apple Calendar, Google Calendar, and Outlook.',
+    title: 'Front-end and sharing',
+    description: 'Style the demos or share ICS feeds with Apple Calendar, Google Calendar, and Outlook.',
     items: [
       { label: 'Tailwind CSS', icon: 'integrations/tailwind.svg', to: demo },
       { label: 'Bootstrap', icon: 'integrations/bootstrap.svg', to: demo },
@@ -39,7 +39,7 @@ const groups = [
   },
   {
     title: 'Booking email (Pro)',
-    description: 'Send through Craft’s mail transport. Calendar can also track delivery events from these providers.',
+    description: 'Send through Craft mail and track delivery with supported providers.',
     items: [
       { label: 'SendGrid', icon: 'integrations/sendgrid.svg', to: delivery },
       { label: 'Postmark', icon: 'integrations/postmark.svg', to: delivery },
@@ -51,17 +51,17 @@ const groups = [
 export default function CalendarOverviewIntegrations() {
   return (
     <section className={`${styles.catalogs} ${directory.section}`} id="integrations" aria-labelledby="calendar-integrations-heading">
-      <div className={styles.catalogHeader}>
+      <div className={`${styles.catalogHeader} ${directory.heading}`}>
         <h2 id="calendar-integrations-heading">Calendar <span>integrations.</span></h2>
       </div>
       <div className={directory.groups}>
         {groups.map(({ title, description, items }) => (
-          <section key={title} className={directory.group}>
-            <div className={directory.intro}>
+          <section key={title} className={`${styles.catalogBand} ${directory.group}`}>
+            <div className={`${styles.sectionIntro} ${directory.intro}`}>
               <h3>{title}</h3>
               <p>{description}</p>
             </div>
-            <ul className={directory.tiles}>
+            <ul className={`${styles.iconGrid} ${directory.tiles}`} data-icons="integrations">
               {items.map(({ label, icon, to }) => (
                 <li key={label}>
                   <Link to={to} className={directory.tile}>
