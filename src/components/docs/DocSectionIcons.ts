@@ -29,6 +29,7 @@ const iconsByLabel: Readonly<Partial<Record<string, string>>> = {
   'plugin development': styles.developer,
   events: styles.events,
   calendars: styles.calendars,
+  bookings: styles.bookings,
   migrations: styles.migrations,
 };
 
