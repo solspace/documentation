@@ -533,6 +533,18 @@ const config: Config = {
             to: '/craft/calendar/v6/templates/queries/events/#duration-object',
           },
           {
+            from: '/craft/calendar/v6/templates/queries/calendar/',
+            to: '/craft/calendar/v6/templates/calendars/#find-one-calendar',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/calendars/',
+            to: '/craft/calendar/v6/templates/calendars/#list-calendars',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/calendar/',
+            to: '/craft/calendar/v6/templates/calendars/',
+          },
+          {
             from: [
               '/craft/calendar/v6/templates/queries/week/',
               '/craft/calendar/v6/templates/queries/day/',

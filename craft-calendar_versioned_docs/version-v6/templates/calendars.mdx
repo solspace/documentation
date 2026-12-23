@@ -1,0 +1,67 @@
+---
+title: Calendars
+sidebar_position: 0.75
+description: Find event and booking calendars and use the Calendar object in Twig templates.
+---
+
+# Calendars
+
+Use `craft.calendar.calendar()` to find one calendar or `craft.calendar.calendars()` to list several. Both return the same Calendar object for event and booking calendars. To list resources that accept guest bookings on the current site, use [`schedulingCalendars()`](./bookings/queries.mdx#scheduling-calendars).
+
+## Find one calendar
+
+Pass a handle or ID to select a specific calendar. The helper returns the first matching calendar or `null` if none match.
+
+```twig
+{% set calendar = craft.calendar.calendar({handle: 'holidays', type: 'events'}) %}
+
+{% if calendar %}
+    <h2>{{ calendar.name }}</h2>
+    <p>{{ calendar.description }}</p>
+{% endif %}
+```
+
+## List calendars
+
+Use `craft.calendar.calendars()` with no arguments to list calendars, or filter by criteria such as type. Use `orderBy` and `sort` to order results, and `limit` to cap the list.
+
+```twig
+{% set calendars = craft.calendar.calendars({
+    type: 'events',
+    orderBy: 'name',
+    sort: 'ASC',
+}) %}
+
+<ul>
+    {% for calendar in calendars %}
+        <li>{{ calendar.name }}</li>
+    {% endfor %}
+</ul>
+```
+
+## Parameters
+
+Both helpers accept the same criteria.
+
+| Parameter | What it controls |
+| --- | --- |
+| `id`, `name`, `handle` | Find calendars by ID, display name, or handle. Use an array such as `[1, 2, 3]` for multiple IDs, or `'not 1,2,3'` to exclude them. |
+| `type` | Use `events` for event calendars and `booking` for booking calendars. |
+| `color` | Match a hex color such as `'#FFFFFF'`. |
+| `titleTranslationMethod`, `titleTranslationKeyFormat` | Filter by the calendar’s configured title translation settings. |
+| `orderBy`, `sort`, `limit` | Sort by a supported field such as `name` or `handle`, choose `ASC` or `DESC`, and optionally limit the number of results. |
+
+<span id="properties" aria-hidden="true" />
+
+## Calendar object
+
+| Property | Value |
+| --- | --- |
+| `id`, `name`, `handle`, `description` | The calendar’s ID, display name, handle, and description. |
+| `color`, `lighterColor`, `darkerColor` | The configured color and variants that are 20% lighter or darker. |
+| `contrastColor` | Black or white, based on the calendar color. |
+| `type`, `isScheduling` | The calendar type and whether it’s a booking resource. See [Booking Objects](./bookings/objects.mdx#booking-calendar) for resource settings. |
+
+## ICS subscriptions
+
+For an event calendar with a shared feed on the current site, `calendar.icsUrl` returns its signed, site-specific subscription link. Use the URL as returned and display it only where you intend to share it. See [ICS Subscriptions](../events/exporting.mdx#ics-subscriptions) for controls and sharing behavior.
