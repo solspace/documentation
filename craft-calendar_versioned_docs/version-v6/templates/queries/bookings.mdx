@@ -1,0 +1,50 @@
+---
+title: Booking Queries
+sidebar_position: 2.5
+description: Look up public booking calendars and available time slots in Calendar 6 Twig templates.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Booking Queries<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Use the booking helpers to show visitors the resources they can book and the times they can choose. For a full form, see [Booking Forms & Customer Management](../booking-forms.mdx).
+
+## `craft.calendar.schedulingCalendars()` {#scheduling-calendars}
+
+Takes no arguments. Returns the [booking calendars](../objects/booking.mdx#booking-calendar) with valid scheduling settings, guest requests enabled, and an active resource on the current site. Calendars past their final available date are excluded. The array is keyed by calendar ID. An eligible calendar can still have no slots on a given day.
+
+```twig
+{% for resource in craft.calendar.schedulingCalendars() %}
+    <p>{{ resource.name }} · {{ resource.schedulingSettings.duration }} minutes</p>
+{% else %}
+    <p>There are no booking calendars available here yet.</p>
+{% endfor %}
+```
+
+For an editorial directory, `craft.calendar.calendars({type: 'booking'})` queries by type. Use `schedulingCalendars()` for a public booking chooser that applies guest and site eligibility.
+
+## `craft.calendar.availableSlots(calendar, date)` {#available-slots}
+
+| Parameter | Type | Use |
+| --- | --- | --- |
+| `calendar` | Calendar handle or numeric ID | Selects one booking resource. |
+| `date` | `YYYY-MM-DD` string | The day in that resource’s timezone. |
+
+Returns a list of [slot values](../objects/booking.mdx#booking-slot) in chronological order. Calendar applies opening hours, exceptions, the duration and start interval, and the resource’s booking rules. A calendar with no eligible times returns an empty list.
+
+```twig
+{% set slots = craft.calendar.availableSlots('meetingRoom', '2026-10-12') %}
+
+{% for slot in slots %}
+    <time datetime="{{ slot.start }}">{{ slot.label }}</time>
+{% else %}
+    <p>No times are available on this date.</p>
+{% endfor %}
+```
+
+To load times client-side, use `actionUrl('calendar/bookings/slots')` with the numeric `calendarId` and local `date` as query parameters. The response contains `slots` and the resource’s `timezone`. Submit the selected slot’s `start` value with its offset intact. Calendar checks availability again when the visitor submits the request.
+
+## Query booking records
+
+The public Twig namespace has no `craft.calendar.booking()` or `craft.calendar.bookings()` equivalent for looking up customer records. Use the built-in [customer management helper](../booking-forms.mdx#customer-booking-management) for a customer’s own booking and [Booking GraphQL](../../headless/bookings-graphql.mdx) for authorized integrations.

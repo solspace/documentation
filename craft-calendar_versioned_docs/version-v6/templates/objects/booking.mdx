@@ -1,0 +1,42 @@
+---
+title: Booking Objects
+sidebar_position: 1.5
+description: Reference booking calendars, available slot values, and booking models in Calendar 6 templates.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Booking Objects<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+## Booking calendar
+
+[`craft.calendar.schedulingCalendars()`](../queries/bookings.mdx#scheduling-calendars) returns the same [Calendar object](./calendar.mdx) used by calendar queries. For a booking resource, `type` is `booking` and `isScheduling` is `true`. Use `id`, `handle`, `name`, `description`, and `color` to identify and display the resource.
+
+Its `schedulingSettings` object supplies resource-specific settings that can be useful in public templates:
+
+| Property | Value |
+| --- | --- |
+| `timezone` | The resource’s timezone, such as `America/Winnipeg`. |
+| `duration` | The length of a booking in minutes. |
+| `effectiveIncrement` | The interval between potential start times, in minutes. |
+| `availableFrom`, `availableUntil` | Optional first and last bookable dates in the resource’s timezone. |
+| `minimumNotice`, `maximumAdvance` | The minimum guest notice in hours and the advance booking window in days. |
+| `allowGuests`, `requireApproval` | Whether public requests are allowed and whether staff must confirm them. |
+
+Use the [availability query](../queries/bookings.mdx#available-slots) for actual times. It applies current reservations and rules. Keep staff settings such as notification addresses out of public markup.
+
+## Booking slot
+
+A slot is an associative array, so Twig can read its keys with dot notation.
+
+| Key | Value |
+| --- | --- |
+| `start` | ISO 8601 start time with the resource’s timezone offset. Use this value as the submitted selection. |
+| `end` | ISO 8601 end time with the resource’s timezone offset. |
+| `label` | A localized display label for the time range. |
+
+## Booking model
+
+A server-rendered form can receive a `Booking` model, for example when Calendar returns a failed submission to its template. Pass it back as the `booking` option to [`bookingForm()`](../booking-forms.mdx#render-a-booking-form) to keep the entered name, email, selected date, and public custom fields. The model also carries `calendarId`, `startDate`, `endDate`, and `bookingStatus`. Use only the current submission to prefill a public form.
+
+An email template’s `booking` variable is [serialized notification data](../../bookings/notifications.mdx#template-variables) for the email context. For staff queries and mutations, use [Booking GraphQL](../../headless/bookings-graphql.mdx).

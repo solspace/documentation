@@ -61,17 +61,7 @@ Use `craft.calendar.schedulingCalendars()` to list resources that accept guest r
 
 ### Load availability
 
-In a server-rendered template, use `craft.calendar.availableSlots(calendar, date)`. It takes a handle or ID and a `YYYY-MM-DD` date in the resource’s timezone. Each slot includes `start`, `end`, and a display `label`. The start and end are ISO 8601 values with timezone offsets.
-
-```twig
-{% set slots = craft.calendar.availableSlots('meetingRoom', '2026-10-12') %}
-
-{% for slot in slots %}
-    <time datetime="{{ slot.start }}">{{ slot.label }}</time>
-{% endfor %}
-```
-
-For a date picker that updates without a page reload, use `actionUrl('calendar/bookings/slots')` with the public resource’s numeric `calendarId` and local `date` as query parameters. The response contains `slots` and the resource’s `timezone`. Use the returned `start` value when submitting the chosen slot, keeping its offset intact.
+Use [Booking Queries](./queries/bookings.mdx) to load times in Twig or through the public availability action. See [Booking Objects](./objects/booking.mdx) for the fields on resources and slots.
 
 ### Submit a request
 
