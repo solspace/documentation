@@ -12,8 +12,7 @@ import ProductLandingHero from '@site/src/components/docs/ProductLandingHero';
 import { FaqCards } from '@site/src/components/docs';
 import VideoPreview from './VideoPreview';
 import OverviewFeatureIcon from './OverviewFeatureIcon';
-import EditionLabel from './EditionLabel';
-import EditionPurchaseLink from './EditionPurchaseLink';
+import PricingEditionCard from './PricingEditionCard';
 import { editionPricing } from './editionPricing';
 import OverviewTour from './OverviewTour';
 import OverviewCatalogs from './OverviewCatalogs';
@@ -190,26 +189,12 @@ import styles from './intro.module.css';
       },
     ].map(({ name, includes, features }) => {
       const { price, term, renewal, description } = editionPricing[name];
-      const id = `edition-${name.toLowerCase()}`;
       return (
-        <section key={name} className={styles.edition} data-edition={name} aria-labelledby={id}>
-          <div className={styles.editionHeading}>
-            <h3 id={id}><EditionLabel edition={name} watermark /></h3>
-            {name === 'Pro' && <span className={styles.editionBadge}>Most popular</span>}
-          </div>
-          <p className={styles.editionDescription}>{description}</p>
-          <p className={styles.editionPrice}><strong>{price}</strong> <span>{term}</span></p>
-          <p className={styles.editionRenewal}>{renewal ?? 'Switch to Lite or Pro anytime'}</p>
-          <EditionPurchaseLink edition={name} className={styles.editionAction} />
-          <div className={styles.editionFeatures}>
-            <p>{includes}</p>
-            <ul>
-              {features.map(feature => (
-                <li key={feature}><span aria-hidden="true" className={styles.checkmark}>✓</span><span>{feature}</span></li>
-              ))}
-            </ul>
-          </div>
-        </section>
+        <PricingEditionCard
+          key={name} name={name} description={description} price={price} term={term}
+          renewal={renewal ?? 'Switch to Lite or Pro anytime'} includes={includes} features={features}
+          badge={name === 'Pro' ? 'Most popular' : undefined}
+        />
       );
     })}
   </PricingEditions>
