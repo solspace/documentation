@@ -19,13 +19,11 @@ Use event tools for parent records, and use occurrence tools when a specific dat
   items={[
     { title: 'Inspect a schedule', description: 'List scheduled dates with edited titles and times.', icon: Icons.DateTimeIcon, fullCardLink: '#inspect-an-event-schedule' },
     { title: 'Create an event', description: 'Check required fields and save a disabled event for review.', icon: Icons.EditIcon, fullCardLink: '#create-a-disabled-event' },
-    { title: 'Edit a recurring event', description: 'Choose between one date, the entire schedule, and this and following.', icon: Icons.EventManagementIcon, fullCardLink: '#edit-a-recurring-event' },
+    { title: 'Edit a recurring event', description: 'Preview a move for one date and verify the change after applying it.', icon: Icons.EventManagementIcon, fullCardLink: '#edit-a-recurring-event' },
   ]}
 />
 
 ## Inspect an event schedule
-
-`calendar.events.list` returns parent records, including disabled records visible to the account. `calendar.occurrences.list` returns dates for live events with occurrence edits applied. It omits cancelled dates by default. Each result includes the parent’s `eventId`, the original `recurrenceId`, effective start and end times, and the event timezone.
 
 <ExamplePrompt>
 
@@ -33,7 +31,22 @@ On the main site, list the scheduled dates on the Workshops calendar from June 1
 
 </ExamplePrompt>
 
-Example arguments for `calendar.occurrences.list`
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Identify the calendar">
+    Use `calendar.sites.list` and `calendar.calendars.list` to confirm the site and calendar handles.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="List scheduled dates">
+    Call `calendar.occurrences.list` with the date range. It returns dates for live events with occurrence edits applied. Set `includeCancelled: true` if your audit needs cancelled dates.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Read the schedule">
+    Use the effective title, start, end, and timezone from each result. Each date also includes the parent `eventId` and original `recurrenceId`. If the response includes a `nextOffset`, pass it as `offset` with the same filters to fetch the next page.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+<details className="doc-compact-disclosure">
+  <summary>View tool arguments</summary>
+
+These arguments list June occurrences with `calendar.occurrences.list`.
 
 ```json
 {
@@ -45,7 +58,9 @@ Example arguments for `calendar.occurrences.list`
 }
 ```
 
-Use `nextOffset` to fetch the next page with the same filters. Set `includeCancelled: true` to include cancelled dates in a schedule audit. Use `calendar.events.get` for parent details, and pass `fieldHandles` if you need particular readable custom fields.
+</details>
+
+Use `calendar.events.list` to find parent records, including disabled events visible to the account. Use `calendar.events.get` with `fieldHandles` to read selected custom fields.
 
 ## Create a disabled event
 
@@ -54,8 +69,6 @@ Use `nextOffset` to fetch the next page with the same filters. Set `includeCance
 On the main site, create a disabled event titled Woodworking Basics on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Check the field layout first and ask me for any missing required values. After saving, confirm the event ID and that it’s disabled.
 
 </ExamplePrompt>
-
-The MCP client uses these tools to carry out the request.
 
 <VerticalStepWrapper>
   <StepMarkdown stepTitle="Read the field layout">
@@ -69,7 +82,10 @@ The MCP client uses these tools to carry out the request.
   </StepMarkdown>
 </VerticalStepWrapper>
 
-If you’re calling the tool directly, use this example payload for `calendar.events.create`. It assumes the calendar has a title field and no required custom fields.
+<details className="doc-compact-disclosure">
+  <summary>View tool arguments</summary>
+
+These arguments call `calendar.events.create` on a calendar with a title field and no required custom fields.
 
 ```json
 {
@@ -83,6 +99,8 @@ If you’re calling the tool directly, use this example payload for `calendar.ev
 }
 ```
 
+</details>
+
 Timed event inputs use local time without an offset and an IANA timezone. For all-day events, use `YYYY-MM-DD` dates, set `allDay: true`, and provide an end date after the start date. See [Managing Events](../events/managing-events.mdx) for statuses and the control-panel editing workflow.
 
 ## Edit a recurring event
@@ -92,8 +110,6 @@ Timed event inputs use local time without an offset and an IANA timezone. For al
 On the main site’s Workshops calendar, find the June 15, 2027 occurrence of the recurring Evening Woodworking event. Preview moving just that date to 7–9 p.m. in the event’s timezone. Show me its original recurrence ID and the before and after times, then wait for my approval.
 
 </ExamplePrompt>
-
-The MCP client uses these tools to preview and apply the change.
 
 <VerticalStepWrapper>
   <StepMarkdown stepTitle="Find the occurrence">
@@ -107,7 +123,26 @@ The MCP client uses these tools to preview and apply the change.
   </StepMarkdown>
 </VerticalStepWrapper>
 
-### Choose an edit scope
+<details className="doc-compact-disclosure">
+  <summary>View tool arguments</summary>
+
+These arguments preview a move with `calendar.occurrences.change`. Replace `eventId` and `recurrenceId` with the values returned by `calendar.occurrences.list`. After reviewing the preview, repeat the call with the same arguments and its `confirmationToken` to apply the move.
+
+```json
+{
+  "site": "main",
+  "calendar": "workshops",
+  "eventId": 123,
+  "recurrenceId": "2027-06-15T18:00:00",
+  "action": "move",
+  "start": "2027-06-15T19:00:00",
+  "end": "2027-06-15T21:00:00"
+}
+```
+
+</details>
+
+## Choose an edit scope
 
 | Scope | Tool | What to review |
 | --- | --- | --- |
