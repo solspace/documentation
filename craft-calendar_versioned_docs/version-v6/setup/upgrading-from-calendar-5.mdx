@@ -27,10 +27,10 @@ Calendar 6 migrates Calendar 5 events and their recurrence data automatically. R
 ## Upgrade checklist
 
 - **Schedules and fields.** Compare one-time, recurring, and all-day events with your Calendar 5 copy. Check additional or excluded dates, local start and end times, and saved custom fields. For sites with multiple languages or timezones, verify the calendar on each site you publish.
-- **Staff permissions and drafts.** Test Calendar with an editor account that has [access to the calendars it manages](../configuration/permissions.mdx#events). Save and publish a [draft](../events/managing-events.mdx#drafts-and-publication) on the development copy.
+- **Control panel.** Test Calendar with an editor account. Check [event permissions](../configuration/permissions.mdx#events), save and publish a [draft](../events/managing-events.mdx#drafts-and-publication), and confirm Calendar opens to the expected view.
 - **Twig and public event forms.** Test your listings, detail pages, and any calendar grids. Use [occurrence queries](../templates/events/occurrences.mdx#occurrence-query) where each scheduled date needs its own record. If visitors submit or edit events, update and test the [front-end save action](../guides/templating/events-front-end.mdx#saving-the-event). Compare any customized demo templates with the [Calendar 6 demo](../configuration/demo-templates.mdx#reinstalling-or-updating-the-demo) before merging updates.
 - **GraphQL.** Verify the [schema permissions](../headless/graphql.mdx#permissions) and run the requests your clients use. Calendar 6 retains the legacy `solspace_calendar` wrapper for compatibility. Remove `icsHash` from existing selections and use [occurrence queries](../headless/graphql.mdx#querying-occurrences) for per-date results.
-- **ICS subscriptions.** Copy the current, site-specific [subscription links](../events/exporting.mdx#ics-subscriptions). Update links you publish and verify a subscription in a calendar client.
+- **ICS subscriptions (Pro).** If you share a feed, copy the new, site-specific [subscription links](../events/exporting.mdx#ics-subscriptions). Replace published links, share the new links with existing subscribers, and test a subscription in a calendar client.
 
 Once the relevant checks pass, take a fresh production backup and repeat the upgrade. Review the [release notes](./release-notes.mdx) for the full summary of changes.
 
@@ -40,6 +40,7 @@ Once the relevant checks pass, take a fresh production backup and repeat the upg
 - Converts the event `rrule` column to long text and normalizes legacy repeat rules.
 - Adds the required Calendar Event element to event field layouts where needed.
 - Generates stored event occurrences and occurrence windows.
-- Migrates legacy GraphQL permission IDs to the Calendar 6 IDs.
+- Maps legacy staff permissions to Calendar 6 permissions for individual users and user groups.
+- Preserves Day, Week, and Month preferences as the default calendar view within the Overview.
 
-Calendar 6 retains existing Calendar 5 template queries and the legacy `solspace_calendar` GraphQL wrapper for compatibility. Use the Calendar 6 [Twig helpers](../templates/index.mdx) and [GraphQL queries](../headless/index.mdx) for new work.
+Calendar 6 retains legacy Calendar 5 template queries for compatibility. Use the Calendar 6 [Twig helpers](../templates/index.mdx) and [GraphQL queries](../headless/index.mdx) for new work.
