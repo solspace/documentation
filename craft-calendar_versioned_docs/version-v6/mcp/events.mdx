@@ -49,6 +49,14 @@ Use `nextOffset` to fetch the next page with the same filters. Set `includeCance
 
 ## Create a disabled event
 
+<ExamplePrompt>
+
+On the main site, create a disabled event titled Woodworking Basics on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Check the field layout first and ask me for any missing required values. After saving, confirm the event ID and that it’s disabled.
+
+</ExamplePrompt>
+
+The MCP client uses these tools to carry out the request.
+
 <VerticalStepWrapper>
   <StepMarkdown stepTitle="Read the field layout">
     Run `calendar.events.field-schema` for the target site and calendar. Use it to discover required custom fields and the supported inputs for each writable field. Supply an `eventId` when checking fields on an existing event.
@@ -57,11 +65,11 @@ Use `nextOffset` to fetch the next page with the same filters. Set `includeCance
     Use `calendar.events.create` with a start, end, and timezone. Include a title if the calendar has a title field and provide any required custom fields. New events are disabled by default. Creation saves the record immediately.
   </StepMarkdown>
   <StepMarkdown stepTitle="Verify the saved record">
-    Read it back with `calendar.events.get`. Make basic changes with `calendar.events.update` and inspect the returned global and site enabled states and status.
+    Read it back with `calendar.events.get` and check the returned event ID, enabled states, and status.
   </StepMarkdown>
 </VerticalStepWrapper>
 
-Example arguments for `calendar.events.create` on a calendar with a manual title and no other required fields
+If you’re calling the tool directly, use this example payload for `calendar.events.create`. It assumes the calendar has a title field and no required custom fields.
 
 ```json
 {
