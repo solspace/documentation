@@ -20,7 +20,7 @@ Calendar 6 migrates Calendar 5 events and their recurrence data automatically. R
     Save the database, Composer files, and Project Config together. Note a few representative events and the dates, times, and custom fields you expect to see after the upgrade.
   </StepMarkdown>
   <StepMarkdown stepTitle="Update Calendar and run migrations">
-    Follow the [Calendar 5 to 6 update steps](./installing-updating.mdx#updating-from-calendar-5x-to-6x) for the commands and a summary of what Calendar migrates.
+    Follow the [update steps](./installing-updating.mdx#updating-from-calendar-5x-to-6x) to install Calendar 6 and run the migrations. For the Calendar 6 development branch, use the Composer tab and set the package constraint to `v6.x-dev`.
   </StepMarkdown>
 </VerticalStepWrapper>
 
@@ -33,3 +33,13 @@ Calendar 6 migrates Calendar 5 events and their recurrence data automatically. R
 - **ICS subscriptions.** Copy the current, site-specific [subscription links](../events/exporting.mdx#ics-subscriptions). Update links you publish and verify a subscription in a calendar client.
 
 Once the relevant checks pass, take a fresh production backup and repeat the upgrade. Review the [release notes](./release-notes.mdx) for the full summary of changes.
+
+## What the migration updates
+
+- Adds per-calendar and per-event timezone storage.
+- Converts the event `rrule` column to long text and normalizes legacy repeat rules.
+- Adds the required Calendar Event element to event field layouts where needed.
+- Generates stored event occurrences and occurrence windows.
+- Migrates legacy GraphQL permission IDs to the Calendar 6 IDs.
+
+Calendar 6 retains existing Calendar 5 template queries and the legacy `solspace_calendar` GraphQL wrapper for compatibility. Use the Calendar 6 [Twig helpers](../templates/index.mdx) and [GraphQL queries](../headless/index.mdx) for new work.

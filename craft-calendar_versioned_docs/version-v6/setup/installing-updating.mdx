@@ -126,32 +126,16 @@ You can [buy a Lite or Pro license](#purchasing) when you’re ready to launch.
 <span id="update-from-the-cli" aria-hidden="true" />
 <span id="update-via-composer-from-the-cli" aria-hidden="true" />
 <span id="update-from-the-control-panel" aria-hidden="true" />
+<span id="updating-from-calendar-5x-to-6x" aria-hidden="true" />
 
 :::tip[Before you update]
 
-Check the [requirements](#requirements) and [Calendar 6 release notes](./release-notes.mdx). Back up your database, Composer files, and Project Config.
+Check the [requirements](#requirements) and [release notes](./release-notes.mdx), then back up your database, Composer files, and Project Config. If you’re moving from Calendar 5, follow the [upgrade checklist](/craft/calendar/v6/setup/upgrading-from-calendar-5/).
 
 :::
 
-### Updating from Calendar 5.x to 6.x {#updating-from-calendar-5x-to-6x}
-
-Use the [Calendar 5 upgrade checklist](/craft/calendar/v6/setup/upgrading-from-calendar-5/) to prepare a development copy and check what your site needs after the migration.
-
-Calendar 6 includes an upgrade bridge that prepares Calendar 5 data for the new event and occurrence model. During the update, Calendar will:
-
-- add per-calendar and per-event timezone storage;
-- convert the event `rrule` column to long text;
-- ensure each calendar event field layout contains the required Calendar Event field layout element;
-- rewrite legacy recurrence data to normalized RRULE/RSet strings;
-- generate persisted event occurrences and occurrence windows;
-- migrate legacy GraphQL permission IDs to the new Calendar 6 permission IDs.
-
-Existing Calendar 5 template queries and the legacy `solspace_calendar` GraphQL wrapper are kept for compatibility, but new projects should use the Calendar 6 APIs documented in this version.
-
-To move from Calendar 5 to the Calendar 6 development branch, use the Composer tab and set your Calendar constraint to `v6.x-dev`.
-
 <Tabs>
-  <TabItem value="update-cli" label="Craft Update">
+  <TabItem value="update-cli" label={<RecommendedMethod>Craft Update</RecommendedMethod>} default>
     For Calendar 6 releases available through Craft’s update service, use Craft’s [update command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update Calendar.
 
     <VerticalStepWrapper>
@@ -185,7 +169,7 @@ To move from Calendar 5 to the Calendar 6 development branch, use the Composer t
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
-  <TabItem value="update-cli-composer" label={<RecommendedMethod>Composer</RecommendedMethod>} default>
+  <TabItem value="update-cli-composer" label="Composer">
     Composer updates the package files. Run Craft’s migrations afterward to update the database.
 
     <VerticalStepWrapper>
