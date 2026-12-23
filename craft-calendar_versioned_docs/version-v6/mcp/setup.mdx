@@ -7,8 +7,18 @@ description: Connect Calendar 6 to an MCP client over authenticated HTTP or loca
 
 import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
 import { Badge } from '@site/src/components/utils';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
 import Icons from '@site/static/icons/cards';
+
+export const clientExamples = [
+  { label: 'ChatGPT', to: '#chatgpt-on-the-web', icon: '/icons/cards/openai.svg', monochrome: true },
+  { label: 'Codex', to: '#codex', icon: '/icons/mcp-clients/codex-mark.png', monochrome: true },
+  { label: 'Claude Code', to: '#claude-code', icon: '/icons/mcp-clients/claude.svg' },
+  { label: 'VS Code', to: '#vs-code-with-copilot', icon: '/icons/mcp-clients/vscode.svg' },
+  { label: 'Gemini CLI', to: '#gemini-cli', icon: '/icons/integrations/gemini.svg' },
+  { label: 'OpenAI API', to: '#openai-responses-api', icon: '/icons/cards/openai.svg', monochrome: true },
+];
 
 # Set Up Calendar MCP<Badge type="feature" text="New in 6.0" />
 
@@ -36,6 +46,12 @@ Use Calendar 6 with Craft CMS 5.12 or later in the Craft 5 series and PHP 8.2 or
       fullCardLink: '#set-up-local-stdio',
     },
     {
+      title: 'Connect an AI client',
+      description: 'Find setup instructions for the app or CLI you use.',
+      icon: Icons.ComputerIcon,
+      fullCardLink: '#connect-an-ai-client',
+    },
+    {
       title: 'Verify and troubleshoot',
       description: 'Run a read-only site and calendar check before editing.',
       icon: Icons.ListChecksIcon,
@@ -59,21 +75,12 @@ Choose HTTP if your client can reach the Craft site and supports MCP with OAuth.
     From the Craft project root, run `php craft oauth/generate-keys` if the project does not already have signing keys. [Craft OAuth setup](https://craftcms.com/docs/5.x/system/oauth)
   </StepMarkdown>
   <StepMarkdown stepTitle="Enable the server">
-    Open **Settings → MCP → Authenticated** in Craft and enable the server in an environment where admin changes are allowed. Copy the full **Authorization Endpoint** shown there, including the actual domain and control-panel path. [Craft authenticated MCP](https://craftcms.com/docs/5.x/system/mcp#authenticated-server)
+    Open **Settings → MCP → Authenticated** in Craft and enable the server in an environment where admin changes are allowed. Copy the full **Authorization Endpoint** shown there, including the actual domain and control-panel path. [Craft authenticated MCP](https://craftcms.com/docs/5.x/system/mcp.html#authenticated-server)
   </StepMarkdown>
   <StepMarkdown stepTitle="Add the endpoint to your client">
-    Choose the client’s HTTP transport and give it the Authorization Endpoint. When the browser opens, sign in with the Craft account you prepared. Authorize **Read only** for inspection or **Read and write** for creating or editing records. The access level narrows what the client can do with that account. [Craft access levels](https://craftcms.com/docs/5.x/system/mcp#access-levels)
+    Choose the client’s HTTP transport and give it the Authorization Endpoint. When the browser opens, sign in with the Craft account you prepared. Authorize **Read only** for inspection or **Read and write** for creating or editing records. The access level narrows what the client can do with that account. [Craft access levels](https://craftcms.com/docs/5.x/system/mcp.html#access-levels)
   </StepMarkdown>
 </VerticalStepWrapper>
-
-For example, add the authenticated server to Codex or Claude Code. Replace the URL with the one copied from Craft.
-
-```bash
-codex mcp add calendar --url https://calendar.example.com/admin/mcp/auth
-claude mcp add --transport http calendar https://calendar.example.com/admin/mcp/auth
-```
-
-For other clients, open the Authorization Endpoint in a browser to see the connection instructions Craft generates. Hosted clients need to reach the HTTPS endpoint from their own environment. [Codex MCP](https://developers.openai.com/resources/docs-mcp) · [Connecting clients to Craft](https://craftcms.com/docs/5.x/system/mcp#connecting-clients)
 
 ## Set up local stdio
 
@@ -83,7 +90,126 @@ If the client can launch PHP in the Craft project’s environment, configure it 
 php craft mcp/serve --user=calendar-editor
 ```
 
-For clients with separate command and arguments fields, use `php` as the command and `craft`, `mcp/serve`, and `--user=calendar-editor` as arguments. In a containerized project, use the command that launches PHP inside the project’s container. The local server uses the selected account’s permissions directly. [Craft stdio server](https://craftcms.com/docs/5.x/system/mcp#stdio-server)
+For clients with separate command and arguments fields, use `php` as the command and `craft`, `mcp/serve`, and `--user=calendar-editor` as arguments. In a containerized project, use the command that launches PHP inside the project’s container. The local server uses the selected account’s permissions directly. [Craft stdio server](https://craftcms.com/docs/5.x/system/mcp.html#stdio-server)
+
+## Connect an AI client
+
+Replace the example URL with Craft’s Authorization Endpoint. For a local connection, use the path to your project’s `craft` executable and your Craft username. Hosted clients need to reach the HTTPS endpoint from their own environment.
+
+<CompactJumpCards label="AI client setup examples" items={clientExamples} compactLabels />
+
+Using another app? See [Other MCP clients](#other-mcp-clients).
+
+### ChatGPT on the web
+
+Use authenticated HTTP with a workspace that allows custom MCP plugins. [Add a custom MCP server in ChatGPT](https://developers.openai.com/api/docs/guides/custom-mcp-server)
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Add Calendar as a plugin">
+    Open **Plugins** in ChatGPT on the web. Select **+**, then **Add custom MCP server**. Name the plugin **Calendar** and paste Craft’s Authorization Endpoint under **Connection**.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Connect your Craft account">
+    Choose **OAuth**. If asked for a registration method, choose **Dynamic Client Registration (DCR)**. Create and install the plugin, then sign in to Craft when prompted. Choose **Read only** for the first connection check.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Try a Calendar tool">
+    Type `@` in the composer and select **Calendar**. Use the [connection check](#verify-the-connection) to list the Craft sites and calendars the account can access.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+### Codex
+
+In the desktop app, open **Settings → MCP servers → Add server**. In the IDE extension, use the gear menu to open **MCP servers**. Choose **Streamable HTTP** and paste Craft’s Authorization Endpoint, or choose **STDIO** and enter the [local launch command](#set-up-local-stdio). Save and restart when prompted. Choose **Authenticate** if the HTTP server needs sign-in. [MCP in Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+In the Codex CLI, add the authenticated server with this command. Run `codex mcp login calendar` if you still need to authorize it.
+
+```bash
+codex mcp add calendar --url https://calendar.example.com/admin/mcp/auth
+```
+
+For a local connection, add the PHP launch command.
+
+```bash
+codex mcp add calendar-local -- php /path/to/project/craft mcp/serve --user=calendar-editor
+```
+
+Run `codex mcp list` to check the configuration, or use `/mcp` in an active Codex session to see connected servers.
+
+### Claude Code
+
+Add the HTTP server, then open `/mcp` in Claude Code and complete the OAuth sign-in with Craft. [Claude Code MCP documentation](https://code.claude.com/docs/en/mcp)
+
+```bash
+claude mcp add --transport http calendar https://calendar.example.com/admin/mcp/auth
+```
+
+For a local connection, pass the PHP launch command after `--`.
+
+```bash
+claude mcp add --transport stdio calendar-local -- php /path/to/project/craft mcp/serve --user=calendar-editor
+```
+
+Use `/mcp` to check server status and see the Calendar tools.
+
+### VS Code with Copilot
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Add an MCP server">
+    Select Copilot in a chat session and run **MCP: Add Server** from the Command Palette. You can also find **MCP Servers** under **Chat: Open Customizations**.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Enter the endpoint or command">
+    Choose **HTTP** and paste Craft’s Authorization Endpoint. For a local server, choose **Command (stdio)** and enter `php /path/to/project/craft mcp/serve --user=calendar-editor` with your project path and username.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Save and connect">
+    Name the server `calendar` and select a configuration destination, such as **Global → Copilot Global** for a personal connection. Complete Craft sign-in if prompted, then check for Calendar in the session’s tool picker.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+[VS Code MCP documentation](https://code.visualstudio.com/docs/agent-customization/mcp-servers)
+
+### Gemini CLI
+
+From the project where you use Gemini CLI, register Craft’s Authorization Endpoint. In a Gemini session, use `/mcp auth calendar` if it asks for OAuth sign-in. [Gemini CLI MCP documentation](https://geminicli.com/docs/tools/mcp-server/)
+
+```bash
+gemini mcp add --transport http calendar https://calendar.example.com/admin/mcp/auth
+```
+
+For a local connection, register the PHP command. The `--` passes the user option through to Craft.
+
+```bash
+gemini mcp add --transport stdio calendar-local php /path/to/project/craft mcp/serve -- --user=calendar-editor
+```
+
+Use `/mcp list` in Gemini CLI to see the connection and its tools.
+
+### OpenAI Responses API
+
+For a custom application, configure the OpenAI JavaScript SDK with `OPENAI_API_KEY` and set `OPENAI_MODEL` to a model that supports MCP. Obtain a read-only Craft access token through OAuth and supply it as `CRAFT_MCP_ACCESS_TOKEN`. The request below exposes only Calendar’s site discovery tool. [Craft OAuth](https://craftcms.com/docs/5.x/system/oauth) · [MCP in the Responses API](https://developers.openai.com/api/docs/guides/tools-connectors-mcp)
+
+```js
+import OpenAI from 'openai';
+
+const client = new OpenAI();
+const response = await client.responses.create({
+  model: process.env.OPENAI_MODEL,
+  input: 'Use Calendar MCP to list the Craft sites I can edit and show their handles.',
+  tools: [{
+    type: 'mcp',
+    server_label: 'calendar',
+    server_url: 'https://calendar.example.com/admin/mcp/auth',
+    authorization: process.env.CRAFT_MCP_ACCESS_TOKEN,
+    allowed_tools: ['calendar.sites.list'],
+  }],
+});
+
+console.log(response.output);
+```
+
+If the response contains an `mcp_approval_request`, review the requested tool call and send an `mcp_approval_response` to continue. [Handle MCP tool approvals](https://developers.openai.com/api/docs/guides/tools-connectors-mcp#approvals)
+
+### Other MCP clients
+
+Open the Authorization Endpoint in a browser for the client instructions Craft generates, including clients such as Cursor. Use the HTTP endpoint in an OAuth-capable client, or the [local launch command](#set-up-local-stdio) in a client that supports stdio. [Connecting clients to Craft](https://craftcms.com/docs/5.x/system/mcp.html#connecting-clients)
 
 ## Verify the connection
 
