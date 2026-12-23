@@ -26,6 +26,7 @@ const platforms = {
 export default function DocsOverviewHero({
   product,
   version,
+  summary = products[product].summary,
   platform = 'craft',
   docsPath = './guides/getting-started/',
   featureAnchor = '#key-features',
@@ -36,12 +37,13 @@ export default function DocsOverviewHero({
 }: {
   product: keyof typeof products;
   version: string;
+  summary?: string;
   platform?: keyof typeof platforms;
   docsPath?: string;
   featureAnchor?: string;
   secondaryLinks?: { to: string; label: string }[];
 }) {
-  const { name, logo, summary } = products[product];
+  const { name, logo } = products[product];
   const platformBrand = platforms[platform];
   const productLogo = useBaseUrl(logo);
   const platformLogo = useBaseUrl(platformBrand.logo);

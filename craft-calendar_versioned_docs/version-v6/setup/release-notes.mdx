@@ -1,0 +1,40 @@
+---
+title: Release Notes
+sidebar_position: 1.5
+description: Review what changes in Calendar 6 and prepare to upgrade from Calendar 5.
+---
+
+import ReleaseNotesSearch, { ReleaseNotesChecklist, ReleaseNotesTable } from '@site/src/components/docs/ReleaseNotes/ReleaseNotesSearch';
+
+# Release Notes
+
+Use these notes to plan your move to Calendar 6. See the [Changelog](./changelog.mdx) for the full list of changes or the [Calendar 5 release notes](/craft/calendar/v5/setup/release-notes/) for earlier upgrades.
+
+<ReleaseNotesSearch searchPlaceholder="For example, drafts or GraphQL">
+
+## Calendar 6.0.x {#v6-0}
+
+<span id="next-release" aria-hidden="true" />
+
+### 6.0.0 (Unreleased) {#v6-0-0}
+
+<ReleaseNotesChecklist headingId="before-deploying">
+
+- Confirm your site meets the [Calendar 6 requirements](./installing-updating.mdx#requirements). If you’re on Craft 4, upgrade to Craft 5 while still on Calendar 5.
+- Back up your database, Composer files, and Project Config. Run the [upgrade](./installing-updating.mdx#updating-from-calendar-5x-to-6x) on a development copy first.
+- Verify a repeating event, a draft, and any custom front-end forms or GraphQL clients before deploying.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v6-0-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Recurrence and time zones</span> | Calendar generated occurrences from the event’s schedule. | Calendar stores occurrences and normalizes repeat rules. Calendars can set a default time zone, and each event stores its time zone. | Check recurring and all-day events after the migration. Use [occurrence queries](../templates/objects/occurrences.mdx) where each scheduled date needs its own record. |
+| <span data-change="standard">Drafts and permissions</span> | Events used Calendar’s existing editing workflow and permission groups. | Events support Craft drafts. Calendar groups permissions under **Access Events** and **Access Calendars**. | Verify [staff permissions](../configuration/permissions.mdx) and test draft editing and publishing. |
+| <span data-change="standard">Front-end event forms</span> | Existing forms used the Calendar 5 form and schedule parameters. | Calendar 6 uses the `calendar/events-api/save` endpoint with top-level schedule fields. | Update custom forms using the [front-end event guide](../guides/templating/events-front-end.mdx). [Reinstall or merge the demo](../configuration/demo-templates.mdx#reinstalling-or-updating-the-demo) if your site uses its templates. |
+| <span data-change="standard">GraphQL and ICS feeds</span> | Integrations could query through `solspace_calendar` and use existing ICS subscription links. | Calendar 6 adds top-level queries, occurrence queries, and mutations for calendars, events, and event drafts. ICS subscription links are site-specific. | Verify [GraphQL schema permissions and queries](../headless/graphql.mdx). Use `occurrences` for individual dates, remove `icsHash` from your queries, and replace existing ICS subscription links with the new links from Calendar. |
+
+</ReleaseNotesTable>
+
+</ReleaseNotesSearch>
