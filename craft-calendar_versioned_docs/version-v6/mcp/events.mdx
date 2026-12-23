@@ -87,16 +87,32 @@ Timed event inputs use local time without an offset and an IANA timezone. For al
 
 ## Edit a recurring event
 
+<ExamplePrompt>
+
+On the main site’s Workshops calendar, find the June 15, 2027 occurrence of the recurring Evening Woodworking event. Preview moving just that date to 7–9 p.m. in the event’s timezone. Show me its original recurrence ID and the before and after times, then wait for my approval.
+
+</ExamplePrompt>
+
+The MCP client uses these tools to preview and apply the change.
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Find the occurrence">
+    Run `calendar.occurrences.list` for the site, calendar, and date. Use the returned `eventId` and original `recurrenceId`, which can differ from the occurrence’s current `start`.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Preview the move">
+    Call `calendar.occurrences.change` with `action: "move"` and the new local start and end times. Check the before and after times in the preview for the selected date.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Apply and verify">
+    Once approved, [apply the same proposal](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change) with its confirmation token. List the occurrences again to verify the new time.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+### Choose an edit scope
+
 | Scope | Tool | What to review |
 | --- | --- | --- |
 | One date | `calendar.occurrences.change` | Move, cancel, or uncancel the occurrence selected by the parent ID and original `recurrenceId`. |
 | The parent schedule | `calendar.events.change-schedule` | Compare the current and proposed recurrence and check the effect on edited occurrences. |
 | This date and later dates | `calendar.events.edit-following` | Verify the split boundary and the new segment’s title, fields, or schedule. Earlier occurrences stay with the original segment. |
 
-<ExamplePrompt>
-
-Find the June 15 Woodworking Basics occurrence. Preview moving just that date to 7–9 p.m. in the event’s timezone. Show me its original recurrence ID and the before and after times, then wait for my approval.
-
-</ExamplePrompt>
-
-For a moved date, use the `recurrenceId` from the listing even when it differs from the current `start`. Review the first tool response, then [apply the same proposal](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change) with its confirmation token. Recurrence creation requires Pro and a calendar that allows repeats. Use the [Custom Occurrences guide](../events/occurrences.mdx) for the editor workflow.
+Recurrence creation requires Pro and a calendar that allows repeats. Use the [Custom Occurrences guide](../events/occurrences.mdx) for the editor workflow.
