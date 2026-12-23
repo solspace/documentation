@@ -13,6 +13,9 @@ import PricingEditions from '@site/craft-freeform/PricingEditions';
 import PricingEditionCard from '@site/craft-freeform/PricingEditionCard';
 import ProductLandingHero from '@site/src/components/docs/ProductLandingHero';
 import CalendarOverviewTour from './CalendarOverviewTour';
+import CalendarOverviewIntegrations from './CalendarOverviewIntegrations';
+import OverviewReviews from '@site/craft-freeform/OverviewReviews';
+import { calendarEditionPricing, calendarPurchaseUrl } from './editionPricing';
 import { calendarLogo } from '@site/src/components/docs/calendarBrand';
 import styles from '@site/craft-freeform/intro.module.css';
 import { FlexCards, Section } from '@site/src/components/docs';
@@ -46,6 +49,23 @@ import { FlexButton } from '@site/src/components/utils';
 
 <div className={styles.contentInner}>
 
+<OverviewReviews
+  id="ratings-reviews"
+  showAll
+  featured={{
+    author: 'Steven Grant',
+    quote: 'Provides exactly what it says on the tin. Incredibly powerful and flexible to meet the demands of any calendaring feature.',
+  }}
+  columns={[
+    [{ quote: "I had never dealt with your support until now... I'm seriously impressed." }],
+    [{ quote: 'I consider Solspace plugins to be top-notch, among the best in the Craft community!' }],
+    [{ quote: 'Very glad to find that Solspace has such great support. Never really needed it before, but now twice in one week, I was quickly helped back on track!' }],
+    [{ quote: "Calendar has so many repeating event options - it's awesome and my client loves it!" }],
+  ]}
+/>
+
+<CalendarOverviewIntegrations />
+
 <section id="compare" className={`${styles.pricing} ${styles.calendarPricing}`} aria-labelledby="calendar-pricing-heading">
   <div className={`${styles.pricingHeader} ${styles.sectionIntro}`}>
     <h2 id="calendar-pricing-heading">Editions and <span>pricing.</span></h2>
@@ -54,13 +74,9 @@ import { FlexButton } from '@site/src/components/utils';
   </div>
   <PricingEditions columns={2}>
     <PricingEditionCard
-      name="Lite"
-      description="For publishing event schedules"
-      price="$99"
-      term="one-time"
-      renewal="$49/year after the first year (optional)"
+      {...calendarEditionPricing.Lite}
       includes="Plan highlights"
-      purchaseUrl="https://plugins.craftcms.com/calendar"
+      purchaseUrl={calendarPurchaseUrl}
       features={[
         'Unlimited event calendars with their own colors and field layouts',
         'One-time, all-day, and multi-day events',
@@ -77,13 +93,9 @@ import { FlexButton } from '@site/src/components/utils';
       ]}
     />
     <PricingEditionCard
-      name="Pro"
-      description="For recurring events and resource bookings"
-      price="$199"
-      term="one-time"
-      renewal="$99/year after the first year (optional)"
+      {...calendarEditionPricing.Pro}
       includes="Everything in Lite, plus"
-      purchaseUrl="https://plugins.craftcms.com/calendar"
+      purchaseUrl={calendarPurchaseUrl}
       features={[
         'Recurring events with additional and excluded dates',
         'Custom occurrences and the ability to split future dates into a new series',
@@ -104,8 +116,8 @@ import { FlexButton } from '@site/src/components/utils';
     />
   </PricingEditions>
   <div className={styles.pricingFooter}>
-    <Link to="./setup/installing-updating/#purchasing" className={styles.textAction}>
-      <span>Learn about licensing</span><span aria-hidden="true">→</span>
+    <Link to="./guides/compare-editions/" className={styles.textAction}>
+      <span>View full comparison</span><span aria-hidden="true">→</span>
     </Link>
   </div>
 </section>
@@ -115,39 +127,6 @@ import { FlexButton } from '@site/src/components/utils';
 </div>
 
 <div className={`container ${styles.calendarContent}`}>
-
-<Section
-  title="Ratings & Reviews"
-  anchor="ratings-reviews"
-  subtitle="What others are saying about Calendar."
-  imgSrc={Icons.HeartIcon}
->
-
-<div className="quote-grid">
-  <blockquote>
-    <span className="stars">★★★★★</span>
-    <p>Provides exactly what it says on the tin. Incredibly powerful and flexible to meet the demands of any calendaring feature.</p>
-    <cite>Steven Grant</cite>
-  </blockquote>
-  <blockquote>
-    <span className="stars">★★★★★</span>
-    <p>I had never dealt with your support until now... I'm seriously impressed.</p>
-  </blockquote>
-  <blockquote>
-    <span className="stars">★★★★★</span>
-    <p>I consider Solspace plugins to be top-notch, among the best in the Craft community!</p>
-  </blockquote>
-  <blockquote>
-    <span className="stars">★★★★★</span>
-    <p>Very glad to find that Solspace has such great support. Never really needed it before, but now twice in one week, I was quickly helped back on track!</p>
-  </blockquote>
-  <blockquote>
-    <span className="stars">★★★★★</span>
-    <p>Calendar has so many repeating event options - it's awesome and my client loves it!</p>
-  </blockquote>
-</div>
-
-</Section>
 
 <Section
   title="Why Calendar?"

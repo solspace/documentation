@@ -49,17 +49,26 @@ function scrollReviews(list: HTMLUListElement, count: number) {
   list.scrollBy({ left: count * distance });
 }
 
-function ReviewQuote({ author, quote }: { author: string; quote: string }) {
+type Review = { author?: string; quote: string };
+
+function ReviewQuote({ author, quote }: Review) {
   return (
     <figure>
       <span className={styles.reviewStars} role="img" aria-label="5 out of 5 stars">★★★★★</span>
       <blockquote>“{quote}”</blockquote>
-      <figcaption><span aria-hidden="true">-</span> {author}</figcaption>
+      {author && <figcaption><span aria-hidden="true">-</span> {author}</figcaption>}
     </figure>
   );
 }
 
-export default function OverviewReviews() {
+export default function OverviewReviews({
+  featured = featuredReview, columns = reviewColumns, id = 'reviews', showAll = false,
+}: {
+  featured?: Review;
+  columns?: readonly (readonly Review[])[];
+  id?: string;
+  showAll?: boolean;
+}) {
   const rail = useRef<HTMLUListElement>(null);
   const railId = useId();
   const [atStart, setAtStart] = useState(true);
@@ -67,7 +76,7 @@ export default function OverviewReviews() {
 
   useEffect(() => {
     const list = rail.current;
-    if (!list) return;
+    if (!list || showAll) return;
 
     function updateControls() {
       setAtStart(list.scrollLeft <= 1);
@@ -83,35 +92,36 @@ export default function OverviewReviews() {
       list.removeEventListener('scroll', updateControls);
       observer.disconnect();
     };
-  }, []);
+  }, [showAll]);
 
   function step(direction: -1 | 1) {
     if (rail.current) scrollReviews(rail.current, direction);
   }
 
   return (
-    <section id="reviews" className={styles.reviews} aria-labelledby="reviews-heading">
-      <h2 id="reviews-heading" className="sr-only">What Craft developers say</h2>
+    <section id={id} className={styles.reviews} aria-labelledby={`${id}-heading`}>
+      <h2 id={`${id}-heading`} className="sr-only">What Craft developers say</h2>
       <div className={styles.reviewLayout}>
         <div className={styles.featuredReview}>
-          <ReviewQuote {...featuredReview} />
+          <ReviewQuote {...featured} />
         </div>
-        <ul ref={rail} id={railId} className={styles.reviewRail} aria-label="More customer reviews" tabIndex={0}>
-          {reviewColumns.map(column => (
-            <li key={column[0].author}>
-              {column.map(review => <ReviewQuote key={review.author} {...review} />)}
+        <ul ref={rail} id={railId} className={styles.reviewRail} data-show-all={showAll || undefined}
+          aria-label="More customer reviews" tabIndex={showAll ? undefined : 0}>
+          {columns.map(column => (
+            <li key={column[0].quote}>
+              {column.map(review => <ReviewQuote key={review.quote} {...review} />)}
             </li>
           ))}
         </ul>
       </div>
-      <div className={styles.reviewControls}>
+      {!showAll && <div className={styles.reviewControls}>
         <button type="button" aria-label="Previous review" aria-controls={railId} disabled={atStart} onClick={() => step(-1)}>
           <span aria-hidden="true">←</span>
         </button>
         <button type="button" aria-label="Next review" aria-controls={railId} disabled={atEnd} onClick={() => step(1)}>
           <span aria-hidden="true">→</span>
         </button>
-      </div>
+      </div>}
     </section>
   );
 }

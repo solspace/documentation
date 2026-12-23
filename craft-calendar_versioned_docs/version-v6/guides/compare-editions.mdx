@@ -1,0 +1,80 @@
+---
+title: Compare Editions
+sidebar_position: 1.5
+hide_table_of_contents: true
+hide_developer_support: true
+description: Compare Calendar Lite and Pro for Craft CMS, from event publishing and recurring schedules to bookings, templating, GraphQL, and MCP.
+---
+
+import EditionComparisonLayout from '@site/craft-freeform/guides/EditionComparisonLayout';
+import EditionPurchaseLink from '@site/craft-freeform/EditionPurchaseLink';
+import styles from '@site/craft-freeform/guides/compare-editions.module.css';
+import { calendarEditionPricing, calendarPurchaseUrl } from '../editionPricing';
+
+export const included = <span className="table-checkmark" role="img" aria-label="Included">✓</span>;
+export const unavailable = <span className="table-muted-status" role="img" aria-label="Unavailable">✕</span>;
+
+# Compare Editions
+
+<div className={styles.comparison}>
+
+<p className={styles.lead}>Lite covers one-time events and event publishing. Pro adds recurring events, calendar subscriptions, and bookings for appointments, rooms, and equipment.</p>
+
+<EditionComparisonLayout
+  product="Calendar"
+  editions={Object.values(calendarEditionPricing)}
+  purchaseUrl={calendarPurchaseUrl}
+  compatibility={<>Both editions require <a href="/craft/calendar/v6/setup/installing-updating/#requirements">Craft 5.12 or later in the 5.x series</a>.</>}
+>
+
+| <span>Feature</span> | <span>Lite</span> | <span>Pro</span> |
+| :--- | :---: | :---: |
+| <strong data-comparison-group>Events and calendars</strong> | | |
+| [Event calendars with custom field layouts and colors](/craft/calendar/v6/calendars/) | Unlimited | Unlimited |
+| [One-time, all-day, and multi-day events](/craft/calendar/v6/events/managing-events/#event-options) | {included} | {included} |
+| [Month, Week, Day, Agenda, and Year views](/craft/calendar/v6/events/managing-events/#calendar-views) | {included} | {included} |
+| [Quick creation, drag and drop, and resizing](/craft/calendar/v6/events/managing-events/#create-move-or-delete-from-a-view) | {included} | {included} |
+| [Craft drafts, post dates, and expiry dates](/craft/calendar/v6/events/managing-events/#drafts-and-publication) | {included} | {included} |
+| [Live Preview for events with front-end URLs](/craft/calendar/v6/events/managing-events/#event-options) | {included} | {included} |
+| [Calendar timezone defaults and per-event timezones](/craft/calendar/v6/calendars/#scheduling-and-sharing) | {included} | {included} |
+| [Recurring events with additional and excluded dates](/craft/calendar/v6/events/managing-events/#event-options) | {unavailable} | {included} |
+| [Edit an individual occurrence or split a series](/craft/calendar/v6/events/occurrences/) | {unavailable} | {included} |
+| [ICS downloads and site-specific subscriptions](/craft/calendar/v6/events/exporting/) | {unavailable} | {included} |
+| [Event dashboard widgets](/craft/calendar/v6/events/widgets/) | {unavailable} | {included} |
+| <strong data-comparison-group>Bookings and availability</strong> | | |
+| [Resource calendars for appointments, rooms, and equipment](/craft/calendar/v6/bookings/availability/) | {unavailable} | {included} |
+| [Weekly hours, availability exceptions, and resource timezones](/craft/calendar/v6/bookings/availability/#set-availability) | {unavailable} | {included} |
+| [Duration, slot interval, buffers, minimum notice, and booking windows](/craft/calendar/v6/bookings/availability/#set-availability) | {unavailable} | {included} |
+| [Staff reservations, request review, and rescheduling](/craft/calendar/v6/bookings/managing-bookings/) | {unavailable} | {included} |
+| [Guest booking forms and custom booking fields](/craft/calendar/v6/templates/bookings/forms/) | {unavailable} | {included} |
+| [Manual approval or immediate confirmation](/craft/calendar/v6/bookings/availability/#accept-and-manage-requests) | {unavailable} | {included} |
+| [Staff and customer notifications with delivery history](/craft/calendar/v6/bookings/notifications/) | {unavailable} | {included} |
+| [Provider delivery and bounce updates](/craft/calendar/v6/bookings/notifications/#check-delivery) | {unavailable} | SendGrid, Postmark, Mailgun |
+| [Private customer cancellation and rescheduling links](/craft/calendar/v6/templates/bookings/customer-management/) | {unavailable} | {included} |
+| [CAPTCHA and booking spam review](/craft/calendar/v6/bookings/spam/) | {unavailable} | {included} |
+| [Customer data export, erasure, and retention](/craft/calendar/v6/bookings/privacy/) | {unavailable} | {included} |
+| [Booking dashboard widgets](/craft/calendar/v6/bookings/widgets/) | {unavailable} | {included} |
+| <strong data-comparison-group>Templating and integrations</strong> | | |
+| [Twig event queries and calendar views](/craft/calendar/v6/templates/events/) | {included} | {included} |
+| [Event forms with optional guest access and CAPTCHA](/craft/calendar/v6/guides/templating/events-front-end/) | {included} | {included} |
+| [Calendar and event element fields](/craft/calendar/v6/events/fieldtype/) | {included} | {included} |
+| [Installable demo templates](/craft/calendar/v6/configuration/demo-templates/) | Events | Events and Bookings |
+| [Twig booking queries, objects, and forms](/craft/calendar/v6/templates/bookings/) | {unavailable} | {included} |
+| [GraphQL for event calendars, events, and drafts](/craft/calendar/v6/graphql/events/) | {included} | {included} |
+| [GraphQL for bookings and availability](/craft/calendar/v6/graphql/bookings/) | {unavailable} | {included} |
+| [Craft MCP tools for calendars and events](/craft/calendar/v6/mcp/events/) | {included} | {included} |
+| [Craft MCP tools for bookings and resources](/craft/calendar/v6/mcp/bookings/) | {unavailable} | {included} |
+| [SolspaceAI for events and calendars](/craft/calendar/v6/configuration/solspace-ai/) | {unavailable} | 1,000 credits included |
+| <strong data-comparison-group>Administration</strong> | | |
+| [Event permissions by user or group and calendar](/craft/calendar/v6/configuration/permissions/#events) | {included} | {included} |
+| [Booking permissions by resource](/craft/calendar/v6/configuration/permissions/#bookings) | {unavailable} | {included} |
+| [Multi-site support and translations](/craft/calendar/v6/configuration/translating/) | {included} | {included} |
+| [Project Config](/craft/calendar/v6/configuration/project-config/) | {included} | {included} |
+| [Custom plugin name and control panel icon](/craft/calendar/v6/configuration/settings/#general-settings) | {unavailable} | {included} |
+| | <EditionPurchaseLink edition="Lite" to={calendarPurchaseUrl} className={styles.purchaseAction} /> | <EditionPurchaseLink edition="Pro" to={calendarPurchaseUrl} className={styles.purchaseAction} /> |
+
+</EditionComparisonLayout>
+
+See [Installing & Updating](/craft/calendar/v6/setup/installing-updating/#purchasing) for trial and licensing details, or [change editions](/craft/calendar/v6/setup/installing-updating/#changing-editions) on an existing site.
+
+</div>
