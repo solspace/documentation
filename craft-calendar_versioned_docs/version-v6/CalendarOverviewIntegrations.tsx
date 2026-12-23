@@ -1,5 +1,6 @@
 import Link from '@docusaurus/Link';
 import styles from '@site/craft-freeform/intro.module.css';
+import directory from './CalendarOverviewIntegrations.module.css';
 
 const delivery = './bookings/notifications/#check-delivery';
 const spam = './configuration/settings/#spam-protection';
@@ -18,7 +19,7 @@ const groups = [
     ],
   },
   {
-    title: 'Front-end tools and calendar sharing',
+    title: 'Front-end tools and sharing',
     description: 'Start with bundled templates or share ICS feeds with Apple Calendar, Google Calendar, and Outlook.',
     items: [
       { label: 'Tailwind CSS', icon: 'integrations/tailwind.svg', to: demo },
@@ -49,22 +50,22 @@ const groups = [
 
 export default function CalendarOverviewIntegrations() {
   return (
-    <section className={styles.catalogs} id="integrations" aria-labelledby="calendar-integrations-heading">
+    <section className={`${styles.catalogs} ${directory.section}`} id="integrations" aria-labelledby="calendar-integrations-heading">
       <div className={styles.catalogHeader}>
         <h2 id="calendar-integrations-heading">Calendar <span>integrations.</span></h2>
       </div>
-      <div className={styles.catalogGroups}>
+      <div className={directory.groups}>
         {groups.map(({ title, description, items }) => (
-          <section key={title} className={styles.catalogGroup}>
-            <div className={styles.sectionIntro}>
+          <section key={title} className={directory.group}>
+            <div className={directory.intro}>
               <h3>{title}</h3>
               <p>{description}</p>
             </div>
-            <ul className={styles.calendarIntegrationLinks}>
+            <ul className={directory.tiles}>
               {items.map(({ label, icon, to }) => (
                 <li key={label}>
-                  <Link to={to} className={`${styles.textAction} ${styles.outlinedAction}`}>
-                    <img src={`/icons/${icon}`} alt="" width="20" height="20" loading="lazy" />
+                  <Link to={to} className={directory.tile}>
+                    <img src={`/icons/${icon}`} alt="" width="32" height="32" loading="lazy" />
                     <span>{label}</span>
                   </Link>
                 </li>

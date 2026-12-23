@@ -1,0 +1,92 @@
+.section {
+  --content-accent: var(--orange-text);
+  --integration-border: color-mix(in srgb, var(--content-line) 80%, var(--orange-text));
+  --integration-background: color-mix(in srgb, var(--ifm-background-color) 97%, var(--orange-text));
+  --integration-tile: color-mix(in srgb, var(--ifm-background-color) 98%, var(--orange-text));
+}
+
+.groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+  gap: clamp(0.9rem, 2vw, 1.5rem);
+  margin-bottom: clamp(1.85rem, 4.5vw, 3.8rem);
+}
+
+.group {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  gap: 1rem;
+  padding: clamp(1rem, 2.3vw, 1.6rem);
+  border: 1px solid var(--integration-border);
+  border-radius: 1rem;
+  background:
+    radial-gradient(ellipse at 100% 0%, color-mix(in srgb, var(--orange-text) 9%, transparent), transparent 70%),
+    var(--integration-background);
+}
+
+.intro h3 {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--content-ink);
+  font-size: clamp(1.2rem, 2vw, 1.45rem);
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.intro p {
+  max-width: 52ch;
+  margin: 0.4rem 0 0;
+  color: var(--content-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.group .tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.15rem), 1fr));
+  gap: 0.55rem;
+  align-self: end;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group .tiles > li {
+  display: grid;
+  min-width: 0;
+  margin: 0;
+}
+
+.tiles .tile {
+  display: grid;
+  grid-template-rows: 2rem 1fr;
+  justify-items: center;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 5.75rem;
+  padding: 0.65rem 0.35rem;
+  border: 1px solid var(--integration-border);
+  border-radius: 0.7rem;
+  background: var(--integration-tile);
+  color: var(--content-ink);
+  font-size: 0.8rem;
+  font-weight: 650;
+  line-height: 1.2;
+  text-align: center;
+  text-wrap: balance;
+  text-decoration: none;
+}
+
+.tile img {
+  display: block;
+  object-fit: contain;
+}
+
+.tiles .tile:is(:hover, :focus-visible) {
+  border-color: var(--orange-text);
+  background: color-mix(in srgb, var(--integration-tile) 93%, var(--orange-text));
+  color: var(--content-ink);
+  text-decoration: none;
+}
