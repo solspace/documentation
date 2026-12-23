@@ -23,7 +23,7 @@ const groups = [
     items: [
       { label: 'Tailwind CSS', icon: 'integrations/tailwind.svg', to: demo },
       { label: 'Bootstrap', icon: 'integrations/bootstrap.svg', to: demo },
-      { label: 'FullCalendar', icon: 'old/fullcal.png', to: './guides/templating/fullcalendar/' },
+      { label: 'FullCalendar', icon: 'integrations/fullcalendar.svg', to: './guides/templating/fullcalendar/' },
       { label: 'ICS feeds (Pro)', icon: 'old/ics.png', to: './events/exporting/#ics-subscriptions' },
     ],
   },
