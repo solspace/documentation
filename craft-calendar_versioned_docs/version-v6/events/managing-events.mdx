@@ -1,0 +1,59 @@
+---
+sidebar_position: 1.25
+title: Managing Events
+description: Create, publish, edit, and organize events in the Calendar control panel.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Managing Events
+
+An event publishes a schedule on an [event calendar](../calendars/index.mdx). Use **Calendar → Events** to work visually and **Event List** to find and manage event elements. The site selector changes the site you’re viewing. Use the calendar filters to narrow the results.
+
+<span id="month-week-day-views" aria-hidden="true" />
+
+## Calendar views<Badge type="feature" text="Improved in 6.0" />
+
+| View | Use it to |
+| --- | --- |
+| **Month** | Scan several weeks, open a day, and quickly move or add events. |
+| **Week** and **Day** | See timed events in an hourly grid, with overlaps side by side and all-day events in their own area. Switch to Agenda for a list. |
+| **Agenda** | Review upcoming events in date order. |
+| **Year** | Scan the year and navigate to a particular date. |
+
+Use the date navigation, **Today**, search, and calendar or site filters to focus the view. The time indicator shows the current time in the applicable hourly view. Under [Settings → Events → Views](../configuration/settings.mdx#event-views), choose the available views and the default. There you can also configure quick creation, drag and drop, and the visibility of disabled and cancelled items.
+
+## Managing events
+
+### Create, move, or delete from a view
+
+With **Quick Event Creation** enabled, click a day or time slot. In time grids, drag across the desired duration. Choose the event calendar, add a title, and use a repeat preset when available. Open the full editor for fields or recurrence options that require it. Fields needed for quick creation are controlled by the calendar’s field layout.
+
+Drag an event to move it, or resize a timed block in Week or Day. Use [Custom Occurrences](./occurrences.mdx) to change one date in a series. Calendar may ask what scope to edit. Use the event popover to open the editor and choose whether to remove a date or delete the series. Where available, **Undo** and **Redo** let you revisit supported calendar edits in the current view.
+
+### Event List
+
+Use **Event List** for Craft’s element-index search, filters, status, sorting, and bulk actions. Choose a calendar source or site to find records. When available, the **Trash** source shows deleted events that can still be restored. Calendar respects [event and site permissions](../configuration/permissions.mdx#events) in both views.
+
+### Event options
+
+- **Schedule** sets the start and end dates and times, all-day and multi-day behavior, and the event timezone. Switching to all-day hides time inputs. Use the date range to confirm which days the event occupies.
+- **Repeats**<Badge type="pro" text="Pro" /> supports daily, weekly, monthly, yearly, and selected dates. Set the interval and applicable weekdays or month days, then choose when to stop: on a date, after a count, or with no end date. Use **Additional Dates** and **Excluded Dates** to adjust the generated schedule. [Schedule Preview](./occurrences.mdx) shows what will occur.
+- **Fields** come from the selected calendar’s layout. Use the content tabs to edit site-specific values. When a calendar has front-end URLs, use Craft’s preview workflow before publishing.
+- **Overlap warnings**<Badge type="feature" text="New in 6.0" /> can flag intersecting schedules when enabled in [Event Settings](../configuration/settings.mdx#event-settings). Review warnings before saving; they are separate from booking availability rules.
+
+## Drafts and publication<Badge type="feature" text="New in 6.0" />
+
+Use Craft drafts to prepare an event and review its content before publishing. A draft is separate from the currently published event. Use **Post Date** and optional **Expiry Date** to manage when an enabled event is live. Pending, live, expired, and disabled states describe publication. Event start and end dates describe when it takes place. An event can therefore remain published after it has happened.
+
+## Move an event to another calendar<Badge type="feature" text="New in 6.0" />
+
+Use the calendar change action in the event editor and select the destination event calendar. Review the field mapping in the slideout, particularly when layouts or required fields differ. Save after confirming the destination supports the relevant sites. Your permissions must allow the move. Use **Save as a new event** when you want a separate copy.
+
+## Create & update with AI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Connect [SolspaceAI](../configuration/solspace-ai.mdx) to draft event details, schedules, recurrence, and occurrence edits from a prompt. Check the proposed values in the editor before saving.
+
+### Element field types
+
+Use [Calendar Events fields](./fieldtype.mdx) to relate events to Craft content. See [Event Queries](../templates/events/queries.mdx) and [Creating/Editing Events on the Front End](../guides/templating/events-front-end.mdx) for site templates.

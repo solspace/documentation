@@ -517,20 +517,48 @@ const config: Config = {
             to: '/craft/freeform/v5/configuration/console-commands/#repair-database-foreign-keys',
           },
           {
+            from: '/craft/calendar/v6/templates/queries/events/',
+            to: '/craft/calendar/v6/templates/events/queries/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/occurrences/',
+            to: '/craft/calendar/v6/templates/events/occurrences/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/month/',
+            to: '/craft/calendar/v6/templates/events/views/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/export/',
+            to: '/craft/calendar/v6/templates/events/export/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/booking-forms/',
+            to: '/craft/calendar/v6/templates/bookings/forms/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/bookings/',
+            to: '/craft/calendar/v6/templates/bookings/queries/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/booking/',
+            to: '/craft/calendar/v6/templates/bookings/objects/',
+          },
+          {
             from: '/craft/calendar/v6/templates/queries/event/',
-            to: '/craft/calendar/v6/templates/queries/events/#usage-in-templates',
+            to: '/craft/calendar/v6/templates/events/queries/#usage-in-templates',
           },
           {
             from: '/craft/calendar/v6/templates/objects/event/',
-            to: '/craft/calendar/v6/templates/queries/events/#event-object',
+            to: '/craft/calendar/v6/templates/events/queries/#event-object',
           },
           {
             from: '/craft/calendar/v6/templates/objects/date/',
-            to: '/craft/calendar/v6/templates/queries/events/#date-object',
+            to: '/craft/calendar/v6/templates/events/queries/#date-object',
           },
           {
             from: '/craft/calendar/v6/templates/objects/duration/',
-            to: '/craft/calendar/v6/templates/queries/events/#duration-object',
+            to: '/craft/calendar/v6/templates/events/queries/#duration-object',
           },
           {
             from: '/craft/calendar/v6/templates/queries/calendar/',
@@ -550,7 +578,7 @@ const config: Config = {
               '/craft/calendar/v6/templates/queries/day/',
               '/craft/calendar/v6/templates/queries/hour/',
             ],
-            to: '/craft/calendar/v6/templates/queries/month/#parameters',
+            to: '/craft/calendar/v6/templates/events/views/#parameters',
           },
           {
             from: [
@@ -559,7 +587,7 @@ const config: Config = {
               '/craft/calendar/v6/templates/objects/day/',
               '/craft/calendar/v6/templates/objects/hour/',
             ],
-            to: '/craft/calendar/v6/templates/queries/month/#properties',
+            to: '/craft/calendar/v6/templates/events/views/#properties',
           },
         ],
       },
