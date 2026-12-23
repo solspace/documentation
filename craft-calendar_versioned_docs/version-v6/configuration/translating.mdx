@@ -1,21 +1,19 @@
 ---
-sidebar_position: 8
 title: Translating
-description: Translate Solspace Calendar 6.x for Craft CMS, including control panel and front-end strings.
+sidebar_position: 8
+description: Localize Calendar’s control-panel labels, templates, dates, and multisite content.
 ---
 
-# Translating
+# Translating Calendar
 
-All of the Calendar control panel area and front end templates are translatable.
+Calendar uses Craft’s translation system. Follow [Craft’s localization guide](https://craftcms.com/docs/5.x/system/localization.html) and put project overrides in `translations/<language>/calendar.php`. Add only the messages you want to override. Find the shipped message keys in `vendor/solspace/craft-calendar/packages/plugin/src/translations/`. Existing personal names, event titles, and content fields use your Craft content and field-layout settings.
 
-To make a translation, follow Craft's instructions for [Translating Static Text](https://craftcms.com/docs/4.x/static-translations.html), and then check out the Calendar-specific guide below:
+Use the `calendar` translation category in your Twig templates:
 
-- Duplicate the _calendar.php_ file inside the Calendar plugin located at the **./vendor/solspace/craft-calendar/src/translations/en-US** folder, and add it into the language ID folder (e.g. `de`) of your Craft **./translations/** directory. If the _translations_ directory does not yet exist, you'll need to create it (e.g. `./translations/de/calendar.php`). You can then update those language keys inside your Calendar translation file.
-- Not all month and weekday name strings that are part of dates are translated through static translation files however:
-  - The CP Month/Week/Day views use the [FullCalendar JS library](http://fullcalendar.io) which contain their own translations. Calendar will detect the locale you're using and automatically load the corresponding translation file. If it's not, please [contact us](/support/) and let us know which translation and 2 or 4 letter language ID you're using (e.g. `fr-BE`).
-  - When using properties from the [Event object](../templates/objects/event.mdx) such as `startDate` and `endDate`, you'll want to be sure to use the `|date` filter instead of `.format` to allow Craft to automatically translate the date strings. Due to a conflict between how Craft and Calendar each work, you'll need to also append `Localized` to the date property (e.g. `startDateLocalized`) in order to see dates/times that aren't incorrectly localized to the user's timezone. Your final code might look something like: `event.startDateLocalized|date("l, F j, Y g:ia")`.
-  - If you're testing this in the [demo templates](./demo-templates.mdx) included with Calendar, you'll need to comb through the templates to switch any references of `.format` to `|date` instead.
+```twig
+{{ 'Book a time'|t('calendar') }}
+```
 
-Visit the Craft documentation for more information about [Setting Up a Localized Site](https://craftcms.com/docs/4.x/localization.html).
+In the control panel, Calendar uses the signed-in user’s language and formatting locale. [General Settings](./settings.mdx#general-settings) can set the time format and first day of the week. Public booking slot labels use the current site’s locale. This changes their formatting without changing the resource’s timezone or the saved time.
 
-If you'd like to share your translation with others, [send us an email](/support/) with a link to the translation file, and we'll consider including it in the main Solspace Calendar plugin package.
+Use event site settings to configure localized URLs and field translation. For booking terminology, set the [Bookings and resource labels](./settings.mdx#booking-settings) or leave them blank for Calendar’s translated defaults.

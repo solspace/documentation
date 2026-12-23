@@ -1,0 +1,26 @@
+---
+sidebar_position: 4
+title: Calendar MCP
+description: Discover Calendar tools for sites, event schedules, booking resources, and staff actions through authenticated Craft MCP.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Calendar MCP<Badge type="feature" text="New in 6.0" />
+
+Calendar registers tools with Craft CMS’s Model Context Protocol (MCP) server. Connect a client using Craft’s authenticated setup and sign in as a user with control-panel and Calendar access. Start by listing your sites and calendars. Calendar scopes results and actions to your account, sites, and [Calendar permissions](../configuration/permissions.mdx).
+
+## Find the right tool
+
+| Workflow | Tools |
+| --- | --- |
+| Find sites and calendars | `calendar.sites.list`, `calendar.calendars.list`, `calendar.calendars.create` |
+| Read and manage events | `calendar.events.list`, `calendar.events.get`, `calendar.events.field-schema`, `calendar.events.create`, `calendar.events.update`, `calendar.events.change-schedule`, `calendar.events.edit-following` |
+| Work with occurrences | `calendar.occurrences.list`, `calendar.occurrences.change` |
+| Check or edit booking resources (Pro) | `calendar.resources.get-rules`, `calendar.resources.change-rules`, `calendar.bookings.availability` |
+| Inspect bookings and field layouts (Pro) | `calendar.bookings.list`, `calendar.bookings.field-schema`, `calendar.bookings.activity`, `calendar.bookings.preview-notification` |
+| Manage and moderate bookings (Pro) | `calendar.bookings.create`, `calendar.bookings.change`, `calendar.bookings.set-status`, `calendar.bookings.trash`, `calendar.bookings.restore`, `calendar.bookings.spam`, `calendar.bookings.review-spam` |
+
+## Review changes
+
+Use the tool schemas for supported inputs. In event workflows, identify the site, calendar, event, and occurrence if applicable. For a booking, identify the site and resource, then check availability before proposing a new time. Where a tool returns a review before an action can take effect, inspect the proposed record and change, then continue through that tool’s review flow. The server checks current access and availability when applying changes. Use [SolspaceAI](../configuration/solspace-ai.mdx) for the separate in-editor AI workflow.

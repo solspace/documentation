@@ -1,0 +1,34 @@
+---
+sidebar_position: 3
+title: Booking Notifications
+description: Configure staff and requester emails and review delivery activity for bookings.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Booking Notifications<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+An administrator can open **Calendar → Settings → Bookings → Notifications** to edit the shared **Admin** and **Requester** templates. Requester emails go to the customer’s email address. Admin emails go to the **Staff Notification Emails** on the booking calendar. If the calendar has no staff recipients, the Admin template does not send.
+
+## Choose when to send
+
+Enable each audience separately. Its **Send When** options cover new submissions, confirmation, decline, cancellation, return to Requested, time or calendar changes, and restoration from Trash. If several selected triggers match the same saved change, Calendar sends one message to that audience. Changes to unrelated fields such as notes do not send mail. Use **Preview** and **Preview Status** to check each message with sample data before sending a live request.
+
+Customize the Twig subject and HTML body. Set an optional sender, reply-to, CC, or BCC for each audience. Empty sender and reply-to overrides use Craft’s mail settings. Enter CC and BCC as email addresses separated by commas or new lines. These delivery fields are plain text. Staff notes are excluded from email templates and previews.
+
+## Template variables
+
+| Variable | Value |
+| --- | --- |
+| `booking` | Booking data such as `booking.customerName`, `booking.customerEmail`, or a supported custom field value. |
+| `calendar` | Resource details, including name, handle, description, and color. |
+| `status`, `statusHandle` | Translated status and the stable value `requested`, `confirmed`, `declined`, or `cancelled`. |
+| `date`, `startTime`, `endTime`, `timezone` | The booking date, times, and resource timezone. |
+| `cpEditUrl` | The staff edit link in the Admin template. |
+| `manageUrl` | A requester’s private management link when the booking is eligible for cancellation or rescheduling. Check that it exists before displaying it. |
+
+Templates support standard Twig formatting and conditionals with the supplied values. Craft globals and site template includes are unavailable. Check the preview and then submit a test booking for messages that use custom fields, since sample data does not include them.
+
+## Check delivery
+
+Open **Activity** on the booking to check queued, sent, failed, or bounced notifications and the associated outcome. Delivery details depend on what the mail transport reports. Calendar sends notifications through Craft’s queue after saving the booking. A failed message leaves the booking in its saved status. Check Queue Manager and Craft’s mail settings if the booking records a failure. After fixing delivery, retry the failed job.

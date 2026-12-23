@@ -10,6 +10,9 @@ The _calendar.calendars_ template query fetches a list of calendars based on som
 
 ## Parameters
 
+- `type`
+  - Use `events` to select event calendars or `booking` to select booking calendars. For a public chooser, use [`schedulingCalendars()`](../booking-forms.mdx#build-a-custom-booking-interface) to apply guest and site rules.
+
 - `id`
   - The unique calendar ID
   - Can be passed as an array of ID's - `[1, 2, 3]`
@@ -32,6 +35,7 @@ The _calendar.calendars_ template query fetches a list of calendars based on som
 
 ```twig showLineNumbers
 {% set calendars = craft.calendar.calendars({
+  type: "events",
   orderBy: "name",
   sort: "asc"
 }) %}

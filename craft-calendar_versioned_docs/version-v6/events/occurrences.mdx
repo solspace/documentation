@@ -1,0 +1,27 @@
+---
+sidebar_position: 1.5
+title: Custom Occurrences
+description: Preview recurring dates and edit one occurrence, future dates, or the full event series.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Custom Occurrences<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+A recurring event is the series. An occurrence is one scheduled date from that series. Calendar saves generated occurrences separately and uses them for the control-panel views, Twig, GraphQL, and exports.
+
+## Preview the schedule
+
+Use **Schedule Preview** on a [repeating event](./index.mdx#event-options) to find the date you want to edit. If you change the repeat rule, the preview shows which custom occurrences are affected. Review those edits before saving. Schedules without an end are available up to ten years ahead.
+
+## Choose which dates to change
+
+| Scope | Use it when | Result |
+| --- | --- | --- |
+| **This occurrence** | One meeting moves, is cancelled, or needs different content. | Calendar stores an override on that occurrence. Other dates keep the parent event’s values. |
+| **This and following** | The series changes from a specific date forward. | Calendar splits the series. The later part retains the original event ID, URL, and relations. |
+| **Entire series** | The same change applies across the series. | Edit the parent event and review the effect on existing custom occurrences. |
+
+Open the occurrence from the calendar view or Schedule Preview. Use its editor to update timing, title, slug, or supported custom fields. Fields without an override continue to inherit from the series. A cancelled occurrence can be reviewed in the control panel when **Show Cancelled Events** is enabled. Pass `cancelled: false` to omit cancelled dates in public Twig or GraphQL queries.
+
+For a per-date listing or detail URL, use the [Occurrence object](../templates/objects/occurrences.mdx). For a split series in GraphQL, see [Series and Occurrence Content](../headless/graphql.mdx#series-and-occurrence-content).

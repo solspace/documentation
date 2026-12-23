@@ -4,7 +4,9 @@ sidebar_position: 3
 description: Create and edit Solspace Calendar 6.x events from front-end templates in Craft CMS.
 ---
 
-# Creating/Editing Events on the Front End
+import { Badge } from '@site/src/components/utils';
+
+# Creating/Editing Events on the Front End<Badge type="feature" text="Improved in 6.0" />
 
 Calendar 6 includes an updated front-end event creation flow. The demo templates are still the best starting point, but the request payload is more direct than Calendar 5 and aligns with the v6 event model, recurrence handling, and persisted occurrence generation.
 
@@ -28,7 +30,7 @@ A few important things to note are that:
 
 {% if routeEventId == 'new' %}
     {% set selectedCalendar = allowedCalendars|first %}
-    {% set event = craft.calendar.createEvent(currentSite.id, selectedCalendar.id) %}
+    {% set event = selectedCalendar ? craft.calendar.createEvent(currentSite.id, selectedCalendar.id) : null %}
 {% else %}
     {% set event = craft.calendar.events({
         id: routeEventId,
@@ -62,10 +64,15 @@ A few important things to note are that:
         <label for="event-end">Ends</label>
         <input id="event-end" type="datetime-local" name="end" value="{{ event.getEndDate().format('Y-m-d\\TH:i:s') }}" required>
 
+        {# Send date-only start and exclusive end dates when using an all-day picker. #}
         <label>
             <input type="checkbox" name="allDay" value="1" {{ event.allDay ? 'checked' }}>
             All day
         </label>
+
+        {% if not event.id %}
+            {{ craft.calendar.captcha('event') }}
+        {% endif %}
 
         <button type="submit">Save Event</button>
     </form>
@@ -91,12 +98,16 @@ RRULE:FREQ=WEEKLY;INTERVAL=1;COUNT=6
 EXDATE:20260728T090000
 ```
 
-For all-day events, use date-only values:
+For all-day recurrence, use date-only values. On submission, the all-day end date in the schedule is exclusive:
 
 ```text
 DTSTART:20260714
 RRULE:FREQ=DAILY;COUNT=3
 ```
+
+## Spam protection
+
+Enable [Protect Event Creation](../../configuration/settings.mdx#spam-protection) and configure a provider. Place `{{ craft.calendar.captcha('event') }}` inside custom public creation forms. Calendar renders nothing when event protection is off. The helper takes optional `theme` and `autoSubmit` settings. For custom providers or scripts, read the active configuration with `craft.calendar.spamProtection('event')` and submit the provider response with the form. Keep CSRF enabled. Update forms for authorized edits do not use the creation CAPTCHA.
 
 ## JSON Responses
 
@@ -114,7 +125,7 @@ If the request accepts JSON, Calendar returns a JSON response containing the sav
 
 ## Permissions
 
-Calendar checks the same permissions for front-end event management as it does in the control panel:
+Calendar checks access to the event calendar and site. Existing events require a signed-in editor with permission:
 
 - users need _Manage All Events_ or _Manage Events by Calendar_ access for the target calendar;
 - changing an event to another calendar requires create/manage access for the destination calendar;

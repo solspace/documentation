@@ -10,6 +10,12 @@ import Icons from '@site/static/icons/cards';
 
 The _Solspace Calendar_ add-on is very powerful and flexible, and therefore complex, and can require a bit of time to learn and understand how all things work. Included with _Solspace Calendar_ is a set of [Demo Templates](../configuration/demo-templates.mdx) that can be installed on your site, instantaneously giving you a real-world set of styled, working templates. To help you better understand each template query and their use, we've also included this resource.
 
+## Choose your workflow
+
+- **Publish events** with an [event calendar](../calendars/index.mdx#event-calendar-settings), then use [Events](../events/index.mdx) to create content and [Twig](../templates/queries/events.mdx) to render it.
+- **Take bookings** with a [booking calendar](../bookings/availability.mdx). Staff manage requests in [Bookings](../bookings/index.mdx), and visitors use a [booking form](../templates/booking-forms.mdx).
+- **Use both** by creating calendars of each type. Choose the visible workflows in [Settings → General](../configuration/settings.mdx#general-settings) and grant permissions for each workflow separately.
+
 ## Overview
 
 The document below serves as a templating guide. For information about creating events and adding them to other entries, view the [Managing Events](../events/index.mdx) documentation.
@@ -68,7 +74,7 @@ The [calendar.hour](../templates/queries/hour.mdx) template query lets you displ
 
 ### calendar.export
 
-The [calendar.export](../templates/queries/export.mdx) template query is available for event exporting purposes. It outputs an **ICS (RFC-2445)** compatible file, which can then be imported into other programs such as _Google Calendar_, _Apple Calendar_, _Microsoft Outlook_, etc.
+The [calendar.export](../templates/queries/export.mdx) template query is available for event exporting purposes. It outputs an **ICS** compatible file, which can then be imported into other programs such as _Google Calendar_, _Apple Calendar_, _Microsoft Outlook_, etc.
 
 This query contains pre-formatted info, so you just need to specify the template query and apply some parameters and link to it. When the template that contains this query is accessed, the browser will instantly provide users with a download dialog of an **ICS** file.
 
@@ -76,40 +82,11 @@ This query contains pre-formatted info, so you just need to specify the template
 
 Calendar 6 stores generated occurrences in dedicated occurrence tables and refreshes them when events are saved. This makes date-range queries more reliable and gives each occurrence a stable occurrence key while the event itself remains a single Craft element.
 
-Most template queries still return familiar Calendar Event objects in chronological order. If an event repeats, the original event is still the parent event and each occurrence points back to that same event ID. The occurrence date is what changes between results. This is important to understand because most users like to link events from their Month, Week or Day calendars to an event detail page that shows in-depth information about the event or its recurrence(s). There is [a way around this though](#getting-around-recurrence-date-limitations-on-event-detail-page) (see below)...
+Use an [event query](../templates/queries/events.mdx) when you want the parent Craft elements and an [occurrence query](../templates/queries/events.mdx#occurrence-query) when each result should represent one date. Occurrence content falls back to the parent event wherever a field has not been overridden.
 
-## Getting around Recurrence date limitations on Event Detail page
+## Getting around recurrence date limitations on event detail pages {#getting-around-recurrence-date-limitations-on-event-detail-page}
 
-Because all recurrences share the same ID, unfortunately there isn't an automatic way for your event detail page to know which dates to display (for example - if you have an event that starts on **February 6** and **repeats every week on Wednesday**, the recurrences on **February 13**, **20**, etc of course happen on different days). While you will likely want to display the date of the recurrence when clicked to, Calendar will generally only know how to display the very first start/end date of the parent event.
-
-A simple way around this is to **include date segments in the URI** when you link to your event detail page. So for example, if you have a full month view template, instead of just linking each recurrence to its parent entry ID, be sure to also include the date of the recurrence in the URI as segments as well.
-
-```twig showLineNumbers
-<a href="calendar/event/{{ event.id }}/{{ event.repeating ? event.startDate.format('Y/m/d') }}">
-  {{ event.title }}
-</a>
-```
-
-When using a Calendar template query such as [calendar.month](../templates/queries/month.mdx), each [Event object](../templates/objects/event.mdx) in the `month.events` list will have the correct date of each recurrence. So simply sneak that into your link to the event detail page, and you will now have some data to work with.
-
-In the event detail template, use [calendar.occurrences](../templates/queries/events.mdx#occurrence-query) to load the occurrence represented by the URL date segments.
-
-```twig showLineNumbers
-{% set occurrenceDate = null %}
-{% if seg3 and seg4 and seg5 %}
-  {% set occurrenceDate = seg3~"-"~seg4~"-"~seg5 %}
-{% endif %}
-
-{% set occurrenceEnd = occurrenceDate ? occurrenceDate|date_modify('+1 day')|date('Y-m-d') : null %}
-
-{% set occurrence = craft.calendar.occurrences({
-  event: seg2,
-  startsAfterOrAt: occurrenceDate,
-  startsBefore: occurrenceEnd,
-}).one() %}
-
-{{ occurrence.startDateLocalized|date('l, F j, Y') }}
-```
+For new links, [route by occurrence code](../templates/objects/occurrences.mdx#link-to-an-occurrence) and render that occurrence’s content and schedule. The stable code avoids ambiguity when a series has several dates or an occurrence moves. If you maintain existing date-based URLs, filter by parent event, site, and the requested date, and handle missing or cancelled dates before rendering the detail page.
 
 ## Preventing Endless Search Engine Crawling
 

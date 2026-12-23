@@ -10,24 +10,13 @@ Below are some common questions that are asked about how _Solspace Calendar_ wor
 
 ## Can I use Calendar as a Booking System?
 
-Calendar is best suited as an internal or editorial event system, not a booking or appointment system. It's designed for administrators to create and manage events, not for customers to make bookings through a front-end flow.
-
-While Calendar's features appear to get you most of the way there to a booking system, it does not support customer-facing booking features such as:
-
-- Availability or time-slot enforcement
-- Preventing double bookings
-- Booking rules or constraints
-- Payments or payment integrations
-
-Although it's possible to have users [submit events on the front end](./templating/events-front-end.mdx), extending this in a way that is intuitive for regular users and includes features not available in Calendar would require significant custom development to deliver a suitable end-user experience.
-
-If customer bookings, conflict prevention, or payments are required, we recommend using a dedicated booking or appointment solution rather than Calendar.
+Yes. In Calendar Pro, use a [booking calendar](../bookings/availability.mdx) for availability, time slots, staff decisions, and [public booking forms](../templates/booking-forms.mdx). Use an event calendar to publish a schedule or collect [guest event submissions](./templating/events-front-end.mdx). You can run either workflow independently or both together. Calendar 6 does not process payments or sell tickets.
 
 ## How does Calendar handle timezones?
 
-Calendar does not use Timezones. All event date data is stored as **UTC+0**, and retrieved as **UTC+0**. So, no matter where you are in the world, an event start date entered at **6pm** will be stored and displayed always as **6pm**. The [calendar.export](../templates/queries/export.mdx) template query compensates for this by setting the timezone as **[floating](https://tools.ietf.org/html/rfc5545#section-3.3.5)**, which (in the current example) means the event will show up at 6pm no matter what timezone the user is located in.
+Calendar retains the event’s timezone alongside its schedule. Use the event’s effective or localized dates to render it on your site. For recurring dates and overrides, use [occurrences](../templates/objects/occurrences.mdx). ICS exports can specify their own timezone, including floating time.
 
-The only place timezones are used is when it checks the current date/time of the currently logged in user, or logged out user. If a user is logged in, Calendar will show/consider **today** as whichever day it is for that user. If the user is not logged in, Calendar will use the site's current timezone to determine when **today** is. For example, this is used for highlighting the correct date in a month or week view calendar as **Today**, or determining which month to show (in the case of last or first day of the month).
+Booking calendars interpret opening hours, exceptions, and selected slots in the resource’s timezone. The [booking schedule](../bookings/index.mdx#work-from-the-schedule) can display several resources on one shared clock without changing their saved booking times.
 
 ## How do I have Calendar use a different first day of the week?
 
@@ -42,7 +31,7 @@ You can also override at the template level by using the `firstDay` parameter av
 
 ## Can I have different Field Layouts per Calendar?
 
-Yes, Calendar allows each calendar group to have its [own set of fields and unique field layout](../events/index.mdx).
+Event calendars can each have [their own field layout](../calendars/index.mdx#titles-and-field-layout). Booking calendars use a [shared booking field layout](../bookings/availability.mdx#collect-booking-fields).
 
 ## Are there User Group Permissions for Calendar, and how granular are they?
 

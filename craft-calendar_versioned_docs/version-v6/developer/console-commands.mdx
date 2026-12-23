@@ -24,7 +24,7 @@ If you need to resave all Calendar events, you can do so with the `calendar/even
 php craft calendar/events/resave --update-search-index
 ```
 
-## Migrate Craft 4 Element Titles<Badge type="feature" text="5.0.4+" />
+## Migrate Craft 4 Element Titles
 
 If you have upgraded your Craft 4 site to Craft 5, please note that the Craft migration process does not automatically migrate submission Element titles. In Craft 5, Element titles are now stored in the `elements_sites` table, and the `content` table which used to store Element titles is no longer used.
 
@@ -38,7 +38,7 @@ This CLI command is only applicable to sites that have migrated from Craft 4 to 
 php craft calendar/events/fix-titles
 ```
 
-## Migrate Craft 4 Event Content<Badge type="feature" text="5.0.15+" />
+## Migrate Craft 4 Event Content
 
 If you were running Calendar 5.x on Craft 4.x before upgrading to Craft 5.x, some of your event data may not automatically be carried over. In Craft 5, Calendar event Element data is no longer stored in the `content` table.
 
@@ -52,7 +52,7 @@ This CLI command is only applicable to sites that were running Calendar 5.x on C
 php craft calendar/events/fix-contents
 ```
 
-## Fix Field Layout Tabs Elements UIDs<Badge type="feature" text="5.0.10+" />
+## Fix Field Layout Tabs Elements UIDs
 
 There was a bug in Calendar 4.x and earlier versions of 5.0.x where unique UIDs were not being generated for field layout elements when duplicating calendars. The issue has been resolved in later versions of Calendar 4.x and 5.x, but the issue still needs to be resolved if your site is affected.
 
@@ -65,3 +65,9 @@ This CLI command is only applicable to sites on Craft 4 that may have duplicated
 ```sh
 php craft calendar/calendars/fix-field-layout-tabs-elements-uids --rebuildProjectConfig
 ```
+
+## Booking data and diagnostics<Badge type="feature" text="New in 6.0" />
+
+Use `php craft calendar/doctor` to check Calendar’s environment, configuration, calendars, and integrations from the terminal. The control-panel [Diagnostics](../configuration/settings.mdx#tools) page offers a copyable report.
+
+For [booking retention](../bookings/privacy.mdx#set-a-retention-period), preview records with `php craft calendar/booking-data/preview --cutoff=YYYY-MM-DD` or review the current saved policy with `php craft calendar/booking-data/prune --dryRun=1`. Both are read-only. The `prune` command without the dry-run option permanently removes records eligible under the saved policy. Calendar normally runs this cleanup through Craft’s queue.

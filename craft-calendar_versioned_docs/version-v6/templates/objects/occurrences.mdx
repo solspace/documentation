@@ -4,14 +4,26 @@ sidebar_position: 3
 description: Occurrence object for recurring events in Solspace Calendar 6.x templates.
 ---
 
-# Occurrence object
+import { Badge } from '@site/src/components/utils';
+
+# Occurrence object<Badge type="feature" text="New in 6.0" />
 
 The _occurrence_ object represents one generated occurrence of a Calendar event. Calendar 6 stores generated occurrences in dedicated occurrence tables, which gives recurrence-heavy sites more reliable date range filtering and a stable occurrence key for each event/date combination.
 
 ## Properties
 
 - `id`
-  - The stable occurrence key. Calendar builds this from the event ID and occurrence start date.
+  - The stable occurrence key. Calendar builds this from the parent event ID and the original scheduled date (`recurrenceId`), which stays fixed when an occurrence is moved.
+- `code` and `slug`
+  - The stable short code and the URL-friendly slug. The generated slug combines the date with the code. Editors can set a custom slug.
+- `recurrenceId`
+  - The original scheduled start for this occurrence, which can differ from its current `startDate`.
+- `cancelled`, `isEdited`, and `override`
+  - Cancellation state, whether the occurrence has an edit, and the optional underlying override element.
+- `content`
+  - Effective title and field values. Use `occurrence.content.title` or `occurrence.content.getFieldValue('description')` to read the override when present and fall back to the event otherwise.
+- `duration` and `multiDay`
+  - Effective duration and whether the occurrence spans multiple days.
 - `uid`
   - The occurrence UID.
 - `startDate`
@@ -44,11 +56,13 @@ The _occurrence_ object represents one generated occurrence of a Calendar event.
 
     <h3>Upcoming Recurrences</h3>
 
-    {% set occurrences = event.occurrences({
+    {% set occurrences = craft.calendar.occurrences({
+        event: event.id,
         rangeStart: 'today',
+        cancelled: false,
         rangeEnd: '+6 months',
         limit: 10,
-    }) %}
+    }).all() %}
 
     {% if occurrences %}
         <ul class="list-group">
@@ -78,14 +92,37 @@ The _occurrence_ object represents one generated occurrence of a Calendar event.
 You can also access the parent event or calendar from each occurrence:
 
 ```twig showLineNumbers
-{% for occurrence in event.occurrences({
+{% for occurrence in craft.calendar.occurrences({
+    event: event.id,
     rangeStart: 'today',
+    cancelled: false,
     rangeEnd: '+3 months',
-}) %}
+}).all() %}
     <article>
-        <h2>{{ occurrence.event.title }}</h2>
+        <h2>{{ occurrence.content.title }}</h2>
         <p>{{ occurrence.calendar.name }}</p>
         <time>{{ occurrence.startDateLocalized|date('M j, Y g:ia') }}</time>
     </article>
 {% endfor %}
 ```
+
+## Link to an occurrence
+
+Set up a Craft route that supplies the occurrence code to its template. Query the code on the current site before displaying dates or overridden fields.
+
+```twig
+{% set occurrence = craft.calendar.occurrences({
+    code: occurrenceCode,
+    siteId: craft.app.sites.currentSite.id,
+    cancelled: false,
+}).one() %}
+
+{% if occurrence %}
+    <h1>{{ occurrence.content.title }}</h1>
+    <time datetime="{{ occurrence.startDate.format('c') }}">
+        {{ occurrence.startDateLocalized|date('M j, Y g:ia') }}
+    </time>
+{% endif %}
+```
+
+A generated slug changes when a date moves. For a durable lookup use the code; use the slug when your route should match the exact current title or date. See [Custom Occurrences](../../events/occurrences.mdx) for the editor workflow.

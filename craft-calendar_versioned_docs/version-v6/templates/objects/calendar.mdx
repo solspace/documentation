@@ -20,14 +20,16 @@ description: Calendar object reference in Solspace Calendar 6.x templates for Cr
   - a hex color made darker by **20%**
 - `contrastColor`
   - either `black` or `white`, depending on the darkness or lightness of `color`
-- `icsUrl`
-  - displays the full ICS subscription URL that users can subscribe to in their calendaring system such as Apple Calendar or Google Calendar, if ICS sharing is enabled for this calendar (enabled inside _Calendars_ page of Calendar CP).
-- `icsHash`
-  - displays the ICS subscription hash (not the full ICS URL) that for users to subscribe to calendars.
-  - if you wish to specify a certain site's translated version, include `site=mySiteHandle` in the URL path, like this:
-  ```twig showLineNumbers
-  {{ siteUrl }}index.php?p=actions/calendar/api/ics&site=mySiteHandle&hash={{ calendar.icsHash }}
-  ```
+- `description`
+  - The calendar’s description.
+- `type`
+  - `events` for an event calendar or `booking` for a booking calendar.
+- `isScheduling`
+  - Whether this is a booking calendar. The public [booking helpers](../booking-forms.mdx) apply guest and site rules when displaying availability.
+
+## ICS subscriptions
+
+`icsUrl` is the signed, site-specific URL for an event calendar with ICS sharing enabled. Use this value as-is. For multisite accounts, get the link on the intended site or copy it from the control panel. Leave it out of templates that should not disclose the subscription link.
 
 ## Usage in Templates
 

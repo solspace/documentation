@@ -6,7 +6,7 @@ description: Caching strategies for Calendar 6.x templates in Craft CMS.
 
 # Cache tag
 
-Calendar event data and calendar data can be cached with the [Cache tag](https://craftcms.com/docs/4.x/dev/tags.html#cache). However, if you want the cache to refresh whenever you create, update or remove an event or calendar, you will need to specify a **cache key** when doing so.
+Calendar event data and calendar data can be cached with the [Cache tag](https://craftcms.com/docs/5.x/reference/twig/tags.html#cache). However, if you want the cache to refresh whenever you create, update or remove an event or calendar, you will need to specify a **cache key** when doing so.
 
 For example, caching a calendars list would look like this, and will refresh automatically whenever you create, update or delete a calendar:
 
@@ -17,7 +17,7 @@ For example, caching a calendars list would look like this, and will refresh aut
   <h2>Calendars</h2>
   {% for calendar in calendars %}
     <div>
-      {{ calendar.title }}
+      {{ calendar.name }}
     </div>
   {% endfor %}
 {% endcache %}
@@ -51,10 +51,14 @@ For example:
   <h2>Event calendars</h2>
   {% for event in events %}
     <div>
-      {{ calendar.title }} in {{ event.calendar.name }}
+      {{ event.title }} in {{ event.calendar.name }}
     </div>
   {% endfor %}
 {% endcache %}
 ```
 
 You can also clear your cache manually by going into Craft's Settings, and clicking the **Clear Caches** button (choose the **Template caches** option).
+
+## Availability and occurrence content
+
+Keep public booking forms, booking availability, and customer management pages outside long-lived template caches. Those pages depend on current availability, visitor state, and authorization. For event occurrence listings, account for site and date range in the cache key, and use an expiry appropriate for schedule edits and cancellations.

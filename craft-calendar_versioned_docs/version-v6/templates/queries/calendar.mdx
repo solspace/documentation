@@ -10,6 +10,9 @@ The _calendar.calendar_ template query fetches a single calendar by its unique I
 
 ## Parameters
 
+- `type`
+  - Use `events` to select event calendars or `booking` to select booking calendars. For a public chooser, use [`schedulingCalendars()`](../booking-forms.mdx#build-a-custom-booking-interface) to apply guest and site rules.
+
 - `id`
   - The unique calendar ID
 - `name`
@@ -23,7 +26,8 @@ The _calendar.calendar_ template query fetches a single calendar by its unique I
 
 ```twig showLineNumbers
 {% set calendar = craft.calendar.calendar({
-  handle: "holidays"
+  handle: "holidays",
+  type: "events"
 }) %}
 
 {% if calendar %}

@@ -1,96 +1,54 @@
 ---
-title: Managing Calendar
-description: Overview of calendars, events, and management features in Solspace Calendar 6.x for Craft CMS.
+sidebar_position: 1
+title: Managing Calendars
+description: Choose a calendar type and configure its identity, sites, and settings in Craft.
 ---
 
-import { Photo, Badge } from '@site/src/components/utils';
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
 
 # Managing Calendars
 
-Calendar allows you to group your events into calendars, very similar to popular calendaring apps like _Apple Calendar_ and _Google Calendar_. Calendars can be customized to have their own fields / field layouts and calendar color.
+Open **Calendar → Calendars** to add or configure calendars. A calendar groups events or represents a resource that customers and staff can book. Calendar Pro can use both types on the same site. Under [Settings → General](../configuration/settings.mdx#general-settings), show the areas your team needs.
 
-## Overview
+## Choose a calendar type<Badge type="feature" text="New in 6.0" />
 
-The calendar area in the control panel displays a list of all existing calendars. You can update or remove existing ones, as well as create new ones here.
-
-## Create with AI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0+" />
-
-Use **Create with AI** on the Calendars page to generate a new calendar from a short description (name, handle, color, and related settings). You then finish the field layout on the edit screen.
-
-See [SolspaceAI](../configuration/solspace-ai.mdx) for setup and [calendar prompt examples](../configuration/solspace-ai.mdx#create-calendars-with-ai).
-
-
-:::warning
-Removing calendar(s) will also permanently remove ALL associated events!
-:::
-
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_calendars.png')}
-  alt="Calendars List"
+<FlexCards
+  navCards
+  items={[
+    { title: 'Event calendars', description: 'Publish one-time and recurring events with their own fields and URLs.', icon: Icons.EventManagementIcon, fullCardLink: '../events/' },
+    { title: 'Booking calendars', description: 'Set availability and accept reservations for a room, service, or person.', icon: Icons.ClipboardIcon, fullCardLink: '../bookings/availability/' },
+  ]}
 />
 
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_calendar-create.png')}
-  alt="Create a New Calendar"
-/>
+Choose **Events** or **Bookings** when creating a calendar. Existing calendars keep the Events type after upgrading. You can change an empty calendar’s type. Once it contains records, including records in Trash, create a separate calendar for the new type. Changing a type does not convert the records.
 
-Calendars allow you to set the following data for each one:
+## Shared settings
 
-### Name
+- **Calendar Name, Handle, Description, and Color** identify the calendar in Craft and in templates. Use the handle in queries and integrations. Review those references before changing it.
+- **Site Settings** selects the sites the calendar supports. Enable the calendar on each intended site. Event calendars can define whether new events are enabled by default, whether they have URLs, the per-site URI format, and which Twig template renders them. Booking calendars share resource availability across their supported sites.
+- In the calendar list, use the row actions to open settings, clone a calendar, or delete it, subject to [Calendar permissions](../configuration/permissions.mdx#calendars). A clone copies the calendar’s setup without copying its events or bookings.
 
-The name of the calendar that will be visible everywhere.
+## Event calendar settings
 
-### Handle
+### Titles and field layout
 
-The name you'll use when referring to the calendar in your templates. Auto-generated from the _Name_ field.
+Use **Show Title Field** to let editors enter a title. On multisite projects, set a title translation method and an optional label. When the title field is hidden, configure **Automatic Title Format** using Craft object-template syntax.
 
-### Description
+Use the event **Field Layout** designer to add tabs and fields for that calendar. Keep the required Calendar Event element in the layout. The event schedule and custom field data can be used in [Twig](../templates/objects/event.mdx). Moving an event to another calendar can require [field mapping](../events/index.mdx#move-an-event-to-another-calendar).
 
-The description of the calendar. Can be accessed in your templates.
+### Scheduling and sharing
 
-### Color
+- **Allow Repeating Events** lets editors use recurrence on that calendar in Calendar Pro.
+- Under ICS settings, choose **ICS Export Timezone**, **Description Field**, and **Location Field**. Manage site-specific subscription links with **ICS feed**. See [Exporting Events](../events/exporting.mdx) for the difference between export and subscription links.
 
-The unique color for each calendar. Choose from picker (Calendar also automatically internally generates a lighter and darker version of this color for use in control panel and front end templates)
+## Booking calendar settings<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
-### Site Setting
+Set availability, duration, guest access, approval, and customer actions on each booking calendar. Booking fields and notification templates are shared. Follow [Booking Calendars & Availability](../bookings/availability.mdx) to set up the resource.
 
-Enable this to set up automatic routing of URL's for your events. Enabling this will also allow you to use the Live Preview feature.
+## Create with AI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
-:::info
-The templates will look for `event.`, not `entry.` (e.g. `event.title`, not `entry.title`).
-:::
+After [connecting SolspaceAI](../configuration/solspace-ai.mdx#setup-instructions), use **Create with AI** to populate an event calendar’s settings. Review the proposed fields before saving.
 
-- **Event URI Format** - what the event URLs should look like. You can include tags that output event properties, such as `{slug}` or `{postDate|date("Y")}`.
-- **Template** - the template to use when an event's URL is requested.
-
-### Show the Title field
-
-Uncheck this to set your own title format, auto-generated from other field(s).
-
-- **Title Format** - What the auto-generated event titles should look like. You can include tags that output entry properties, such as `{myCustomField}`.
-
-### Allow Repeating Events<Badge type="pro" text="Pro" />
-
-Disable this option to allow only single occurrence events for this calendar.
-
-### Forced ICS Event Timezone<Badge type="pro" text="Pro" />
-
-Choose a timezone that will be forced upon exported ICS event dates. Default is _Floating Timezone_ (recommended), which means no timezone.
-
-:::warning
-ICS subscriptions currently do not work correctly for Google Calendar when using _Floating Timezone_. The issue is that there's a "bug" or at least oddity in [the way Google Calendar handles events with floating dates](https://productforums.google.com/forum/#!topic/calendar/Xjxs5UjhsXI) compared to all other calendaring apps. Google does not to conform to [iCal standards](https://tools.ietf.org/html/rfc5545#section-3.3.5) for this. You can work around this by setting the **Forced ICS Event Timezone** setting to a real timezone.
-:::
-
-### ICS Description field<Badge type="pro" text="Pro" />
-
-Set the custom field which is used for event description in ICS exports.
-
-### ICS Location field<Badge type="pro" text="Pro" />
-
-Set the custom field which is used for event location in ICS exports.
-
-### Design Field Layout
-
-Works just like regular Craft field layouts. Simply create how you want your event publishing experience to be. Layouts are unique per Calendar.
-
-Calendars also include an option to share calendars with a publicly accessible ICS subscription URL (Pro), allowing users to subscribe (one way sync) their calendaring app to your sites' calendar(s). To enable this, click on the **Share this calendar** button next to the applicable calendar(s) on the list view of calendars. Once enabled, you can then copy the ICS URL and share it with whoever you wish (admins, show it publicly, etc).
+Use the [Calendars field type](./fieldtype.mdx) to relate calendars to Craft content. In Twig, filter [calendar queries](../templates/queries/calendars.mdx) by type when presenting event and booking resources separately.

@@ -1,24 +1,28 @@
 ---
 title: FullCalendar JS Library
 sidebar_position: 5
-description: Integrate FullCalendar.js with Solspace Calendar 6.x in Craft CMS.
+description: Display Calendar 6 event occurrences in FullCalendar from a Twig template.
 ---
 
-import { Photo } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 
-# FullCalendar JS Library for Front End
+# FullCalendar on the Front End<Badge type="feature" text="Improved in 6.0" />
 
-_Solspace Calendar_ allows you to implement the same [FullCalendar JS library](https://fullcalendar.io) that's used in the CP Month/Week/Day views inside your front end templates, giving you an even prettier and more powerful interface. Because this is a complex integration of the library with Calendar, there currently isn't any documentation for this. Instead, it's best to observe its functionality and example code in the [Demo Templates](../../configuration/demo-templates.mdx). Simply install the Demo Templates that come included with Calendar, and click to the **Create** tab.
+The [demo templates](../../configuration/demo-templates.mdx) include a FullCalendar 6 example in both Tailwind and Bootstrap. Open **Full Calendar** in the installed demo. Use its Twig, `assets/js/full-calendar.js`, and `assets/css/full-calendar.css` as the starting point for your own site.
 
-Users with administrative privileges for Calendar will also be able to edit and drag and drop events through the front end.
+Use [occurrence queries](../../templates/queries/events.mdx#occurrence-query) to supply one entry per date, including custom schedules. Query the current site, omit cancelled dates for ordinary listings, and limit the results to the visible calendar range. The `toFullcalendar()` method formats occurrences for FullCalendar:
 
-It's important to note that this is a fairly limited method for handling the display of your events. Any adjustments needed for this will need to be done by yourself by editing CSS or modifying the code that comes included. We do not provide help/support for this.
+```twig
+{% header "Content-Type: application/json" %}
+{% set occurrences = craft.calendar.occurrences({
+    calendar: 'workshops',
+    rangeStart: 'today',
+    rangeEnd: '+1 month',
+    cancelled: false,
+    limit: 100,
+}) %}
 
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/templates_fullcal-month.png')}
-  alt="FullCalendar JS library - Month view"
-/>
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/templates_fullcal-week.png')}
-  alt="FullCalendar JS library - Month view"
-/>
+{{ occurrences.toFullcalendar()|json_encode|raw }}
+```
+
+When fetching ranges dynamically, validate the range and scope requests to the calendars you intend to publish. For drag and drop or editing, use the [front-end event API](./events-front-end.mdx) with the appropriate staff permissions. Displaying a calendar does not give visitors edit access. Use a separate [booking form](../../templates/booking-forms.mdx) for reservable slots.

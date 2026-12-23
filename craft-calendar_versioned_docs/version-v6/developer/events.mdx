@@ -4,6 +4,8 @@ sidebar_position: 1
 description: Developer events available for extending Solspace Calendar 6.x in Craft CMS.
 ---
 
+import { Badge } from '@site/src/components/utils';
+
 # Developer Events
 
 If you wish to extend the capabilities of Calendar, you can use any of the events below:
@@ -64,6 +66,9 @@ In your plugin's `::init()` method, subscribe to any of these events by using th
 namespace Your\Plugin\Namespace;
 
 use Solspace\Calendar\Events\SaveElementEvent;
+use Solspace\Calendar\Services\EventsService;
+use craft\base\Plugin as BasePlugin;
+use yii\base\Event;
 
 class YourPlugin extends BasePlugin
 {
@@ -71,12 +76,11 @@ class YourPlugin extends BasePlugin
   {
     parent::init();
 
-    // Forms
     Event::on(
       EventsService::class,
       EventsService::EVENT_BEFORE_SAVE,
       function (SaveElementEvent $event) {
-		$isNew = $event->isNew();
+        $isNew = $event->isNew();
         $event = $event->getElement();
         // Do something with this data
       }
@@ -84,3 +88,11 @@ class YourPlugin extends BasePlugin
   }
 }
 ```
+
+## Occurrences and series services<Badge type="feature" text="New in 6.0" />
+
+Use the plugin’s `occurrences` service to work with a single date and the `series` service to split a recurring event. Identify the occurrence by its original `recurrenceId` and supply the parent event in the intended site. Use `describeOccurrence()` to inspect effective values, `getOrCreateOverride()` and `saveOverride()` for overrides, or `reschedule()`, `cancel()`, `uncancel()`, and `resetOverride()` for their dedicated operations. Use `previewSchedule()` when showing users the impact of a proposed repeat-rule change. `series->previewFollowing()` prepares a preview, and `series->split()` applies the series change. See [Custom Occurrences](../events/occurrences.mdx).
+
+## Booking elements<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Bookings are Craft elements. In custom modules, use the booking element and Craft’s element service so Calendar applies validation, notifications, and the deletion or restoration lifecycle. Check action permissions for staff-facing integrations and keep contact and notes fields scoped. Use [Booking GraphQL](../headless/bookings-graphql.mdx) or [Calendar MCP](./mcp.mdx) when integrating outside the PHP application.

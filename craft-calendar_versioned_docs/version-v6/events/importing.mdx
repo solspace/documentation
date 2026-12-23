@@ -4,47 +4,19 @@ title: Importing Events
 description: Import events and calendars into Solspace Calendar 6.x for Craft CMS.
 ---
 
-import { Photo } from '@site/src/components/utils';
+import { Badge } from '@site/src/components/utils';
 
-# Importing Events
+# Importing Events<Badge type="feature" text="Improved in 6.0" />
 
-Calendar now has an official integration for the Craft [Feed Me](https://docs.craftcms.com/feed-me/v4/) plugin, which allows you to import and/or update existing Calendar events. When using **Feed Me**, please be sure to look for the _Solspace Calendar Events (official)_ option for the **Element Type** type option when setting up a new feed. To get the Craft [Feed Me](https://plugins.craftcms.com/feed-me) plugin, search for `feed me` in the Craft Plugin Store.
+Install Craft’s [Feed Me](https://plugins.craftcms.com/feed-me) plugin. In a new feed, choose **Solspace Calendar Events (official)** as the element type and select the destination event calendar and site.
 
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_calendar-feed-me.png')}
-  alt="Create Feed"
-/>
+## Map and test the feed
 
-## Overview
-
-Currently, there are 5 different feed types available to choose from:
-
-- **ATOM**
-- **CSV**
-- **JSON**
-- **RSS**
-- **XML**
-
-You can select which calendar to check against, and decide from any of the following behaviors:
-
-- **Create new events**: Adds new events if they do not already exist.
-- **Update existing events**: Updates events that match the Unique Identifier (next step).
-- **Disable missing events**: Disables any events that are missing from the feed.
-- **Delete missing events**: Deletes any events that are missing from the feed. Be careful.
-
-The most important fields to import on the **Event Fields** mapping page are:
-
-- **Title**
-- **Start Date** (e.g. `2021-02-14 07:00:00`)
-- **End Date** (e.g. `2021-02-14 13:00:00`)
-- **All Day** (e.g. `1` for all-day, `0` for non all-day events)
-- **Repeat Rule** (e.g. `RRULE:FREQ=MONTHLY;UNTIL=20211016T235959Z;BYMONTHDAY=14;INTERVAL=1`)
-  - This is only necessary when you have repeating events.
-  - If you have a valid _RRULE_ mapped to the **Repeat Rule** setting, Calendar will automatically map the necessary parts over to the other fields/columns in the database. By default, if `INTERVAL` is not included in the _RRULE_ value, Calendar will assume and default it to `1`.
-  - The other remaining **Recurrence Fields** options are all optional and likely not necessary for most setups if you have a valid _RRULE_ value.
-  - If you have repeating events but do not have a valid _RRULE_ value to map, you can map the other **Recurrence Fields** options individually. However, without a value _RRULE_ passed off to the Calendar event's **RRULE** column in the database, Calendar will not be able to properly display recurrences until the event is resaved manually.
-
-See the [example JSON file](#example-json-file) below.
+1. Set the source and primary element. Feed Me supports JSON, CSV, XML, RSS, and Atom.
+2. Choose whether to create new events or update existing events. Use a stable unique identifier for updates. Calendar skips items with ambiguous matches instead of updating an arbitrary event.
+3. Map **Title**, **Start Date**, **End Date**, and **All Day**. Set explicit defaults where your data omits a value. For a timed event, use consistent timestamps or offsets. For an all-day event, verify occupied dates in Schedule Preview.
+4. In the recurrence section, map a valid **Repeat Rule** or use the advanced recurrence fields. For **Select Dates**, map the selected dates. Calendar normalizes the rules and materializes occurrences on save. Map a replacement rule explicitly when a source record changes how it repeats.
+5. Run the feed on a test site, then confirm titles, date ranges, and recurrence in the [Event List](./index.mdx#event-list). Enable **Disable missing events** or **Delete missing events** only after verifying the feed covers the intended calendar. A row validation failure prevents missing-item cleanup for that run.
 
 ## Example JSON file
 
@@ -96,3 +68,7 @@ See the [example JSON file](#example-json-file) below.
   }
 }
 ```
+
+## Create events from Freeform submissions
+
+Use Freeform’s **Calendar Events** element integration to create an event from a form submission. In Freeform, add the integration, choose a default event calendar, then enable it on the form’s **Integrations** tab. Confirm the calendar and map the event attributes and custom fields. Submit a test entry and verify its schedule and content in Event List. See [Freeform’s mapping guidelines](/craft/freeform/v5/integrations/elements/#mapping-guidelines).

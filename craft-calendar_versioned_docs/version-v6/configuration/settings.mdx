@@ -1,169 +1,55 @@
 ---
 sidebar_position: 3
 title: Settings
-description: Configure global settings for Solspace Calendar 6.x in Craft CMS.
+description: Configure Calendar’s control-panel views, event and booking defaults, guest access, and support tools.
 ---
 
-import { Photo, Badge } from '@site/src/components/utils';
-import { FlexCards } from '@site/src/components/docs';
-
-import Icons from '@site/static/icons/cards';
+import { Badge } from '@site/src/components/utils';
 
 # Plugin Settings
 
-Calendar includes a wide variety of settings that allow you to customize your event management experience. To adjust your settings, click the **Settings** menu item while in the Calendar plugin, or go to **Settings → Plugins → Calendar** and click the settings link. These can also be configured within your Craft [Project Config](./project-config.mdx) file.
+Open **Calendar → Settings** in Craft. **General** and **Spam Protection** apply across Calendar. **Events**, **Bookings**, and **Tools** group related settings. Use [Project Config](./project-config.mdx) to deploy changes. On environments with admin changes disabled, authorized staff can still open Diagnostics.
 
-<FlexCards
-  navCards
-  items={[
-    {
-      title: 'General Settings',
-      description: "Configure Calendar's overall behavior.",
-      icon: Icons.ConfigPageIcon,
-      fullCardLink: '#general-settings',
-    },
-    {
-      title: 'Event Settings',
-      description: 'Configure Event-related settings for your site.',
-      icon: Icons.EventManagementIcon,
-      fullCardLink: '#event-settings',
-    },
-    {
-      title: 'Guest Access',
-      description: "Enable and set up Guest Access for your site.",
-      icon: Icons.UserCheckIcon,
-      fullCardLink: '#guest-access',
-    },
-    {
-      title: 'Demo Templates',
-      description:
-        'Install the demo templates to get up and running in seconds.',
-      icon: Icons.StarterTemplatesIcon,
-      fullCardLink: '#demo-templates',
-    },
-    {
-      title: 'SolspaceAI',
-      description: 'Enable AI event and calendar creation, view usage, and buy credits.',
-      icon: Icons.SolspaceAiIcon,
-      fullCardLink: '../solspace-ai/',
-    },
+## General settings
 
-]}
-/>
+| Setting | What it controls |
+| --- | --- |
+| **Plugin Name** and control-panel icon | Customize how Calendar appears in the Craft navigation in Pro. |
+| **First Day of Week** | Choose the week start for Calendar views and date pickers, or use the signed-in user’s Craft preference. |
+| **Time Format** | Use the formatting locale, 12-hour time, or 24-hour time. |
+| **Calendar Features** | Show Events, Bookings (Pro), or both. The choice adjusts the control-panel workflow without converting or deleting calendars. |
+| **Default Page** | Choose Events, Event List, Bookings, or Calendars, based on the enabled areas. |
+| **Calendar Navigation Badge** | Choose a supported count for today’s events, pending requests, spam, both booking counts, or none. Counts respect the relevant scopes. |
 
-## General Settings
+<span id="week-starting-day" aria-hidden="true" />
 
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_settings-general.png')}
-  alt="General Settings"
-/>
+## Event views<Badge type="feature" text="Improved in 6.0" />
 
-### Custom Plugin Name<Badge type="pro" text="Pro" />
+Under **Events → Views**, choose which views are available and set the **Default Event View**. Options include Month, Week, Day, Agenda, and Year. Configure **Show Disabled Events**, **Show Cancelled Events**, **Drag and Drop**, and **Quick Event Creation**. See [Managing Events](../events/index.mdx#calendar-views) for how editors use the views.
 
-Override the plugin name by specifying your own here.
+## Event settings
 
-### Week Starting Day
+Set **Default Event Duration**, **Time Picker Interval**, and **Default to All-Day Events** for new events. **Overnight Display Cutoff** determines when an after-midnight continuation still displays with the previous day. **Show Overlap Warnings** flags intersecting event schedules. **Limit Changes to Own Events** limits non-admin editors to changing events they authored while keeping their granted read access.
 
-The starting day of the week when viewing front end and control panel Month and Week views as well as datepickers. Default is _Current user's Locale_, meaning that Calendar will display the first day of the week depending on the currently logged in user.
+## Guest access
 
-Options are:
+Under **Events → Guest Access**, turn on **Allow Guest Event Submissions** and select **Guest Submission Calendars**. These choices apply to [front-end event creation](../guides/templating/events-front-end.mdx). Booking calendars use their own [guest booking settings](../bookings/availability.mdx#accept-and-manage-requests).
 
-- Current user's locale
-- Sunday
-- Monday
-- Tuesday
-- Wednesday
-- Thursday
-- Friday
-- Saturday
+## Booking settings<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
-### Time Format
+- **Settings** controls the bookings and resource labels, where clicking Bookings opens, the default Schedule layout, decline and cancellation reasons, and retention. Resource labels change the booking interface without renaming calendars, template handles, or API fields.
+- **Defaults** applies initial rules and weekly hours to new booking calendars. [Availability](../bookings/availability.mdx) explains which settings are resource-specific.
+- **Fields** configures the shared staff layout and fields available on public forms. **Notifications** configures the [Admin and Requester messages](../bookings/notifications.mdx). Both pages require a Craft administrator and administrative changes enabled.
+- **Booking Retention** previews and schedules removal of expired records. See [Booking Spam, Privacy & Retention](../bookings/privacy.mdx#set-a-retention-period).
 
-Time format for dates and date pickers throughout the control panel. This allows you to override what all users see instead of it varying between each user's locale.
+## Spam protection<Badge type="feature" text="Improved in 6.0" />
 
-Options are:
+Choose no CAPTCHA, Cloudflare Turnstile, hCaptcha, or reCAPTCHA. Use matching keys and authorized domains from your provider. For reCAPTCHA, choose Legacy verification or Google Cloud, and use the settings shown for that mode. Choose score or checkbox where supported. Configure external keys or environment variables as appropriate for your deployment.
 
-- Current user's locale
-- 12-hour format
-- 24-hour format
+Enable **Protect Booking Requests**, **Protect Event Creation**, or both. Booking submissions can display a configured error message or, where supported, go to [Spam](../bookings/privacy.mdx#review-spam). Event edits by permitted editors and staff booking actions follow their respective control-panel checks. The bundled booking form includes the widget automatically. Use [the Twig CAPTCHA helper](../guides/templating/events-front-end.mdx#spam-protection) on custom public event forms.
 
-### Display Mini Calendar & Calendars list in Month/Week/Day views?
+## Tools
 
-Displays a side menu with mini calendar and list of calendars, allowing you to filter your event results.
-
-### Include Disabled Events in Month/Week/Day views?
-
-Events that are disabled will be displayed in the views with faded styles.
-
-### Allow new events to be created in Month/Week/Day views?
-
-Allows all users with event creation privileges to use the Quick Create event feature.
-
-### Restrict users to editing their own events only?
-
-Users (excluding Admins) with event creation privileges will only be able to edit or delete their own events.
-
-### Default View
-
-The default page to go to when clicking the Calendar nav item. Options are:
-
-- Month view
-- Week view
-- Day view
-- Events
-- Calendars
-
-### Hide "Install Demo" alert message?
-
-Hides the alert message suggesting to install demo templates when this setting is enabled.
-
-## Event Settings
-
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_settings-events.png')}
-  alt="Event Settings"
-/>
-
-### Default Event Duration
-
-The default event time duration for fieldtype, in minutes. When event Start Time is selected, this number of minutes will automatically be added to that time for End Time field.
-
-### Time Interval
-
-The time picker interval for fieldtype, in minutes. The Start Time and End Time field time pickers will contain a list of times of the day by this interval.
-
-### Select 'All Day' by default?
-
-When enabled, when creating new events the 'All Day' option will be selected by default.
-
-### Date Overlap Threshold
-
-Specify the amount of hours in the next day which are still considered as those of the previous day. This prevents late night events from showing up the next day for calendars in control panel and front end.
-
-### Timezones and Occurrences
-
-Calendar 6 stores event timezones and generated occurrences more explicitly than Calendar 5. When events are saved, Calendar normalizes the event schedule and updates the persisted occurrence records used by template queries, the control panel, and GraphQL.
-
-## Guest Access
-
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_settings-guest.png')}
-  alt="Guest Access Settings"
-/>
-
-### Allow Guest Access on Front End?
-
-Enable this to allow guests to post events to specific calendars on the front end.
-
-### Allowed Calendars
-
-Select which calendars Guests should have access to create events for on the front end.
-
-## Demo Templates
-
-<Photo
-  img={require('@site/static/img/craft/calendar/v5/cp_demo.png')}
-  alt="Demo Templates"
-/>
-
-Allows you to install the [Demo Templates](./demo-templates.mdx) to get Calendar up and running on the front end with just a couple clicks!
+- **SolspaceAI** connects the service and shows credits, recent usage, and request history. See [SolspaceAI](./solspace-ai.mdx).
+- **Demo Templates** installs example Twig and assets. See [Demo Templates](./demo-templates.mdx).
+- **Diagnostics**<Badge type="feature" text="New in 6.0" /> checks plugin and Craft configuration, compatibility, sites and timezones, queue and email readiness, and event or booking calendar details. Review warnings and use **Copy Support Report** when sharing the details needed for a support request. See also [Calendar Doctor](../developer/console-commands.mdx#booking-data-and-diagnostics).
