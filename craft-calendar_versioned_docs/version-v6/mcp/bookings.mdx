@@ -2,39 +2,58 @@
 title: Booking MCP Workflows
 sidebar_label: Bookings
 sidebar_position: 3
+toc_max_heading_level: 3
 description: Inspect staff availability, preview booking changes, and review scheduling rules and notifications through Calendar MCP.
 ---
 
-import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { FlexCards } from '@site/src/components/docs';
 import { Badge } from '@site/src/components/utils';
-import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
+import ExamplePrompt, { PromptExplanation } from '@site/src/components/docs/ExamplePrompt';
 import Icons from '@site/static/icons/cards';
 
 # Booking MCP Workflows<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
-Use booking tools to inspect a resource’s staff availability and manage reservations with the permissions of the connected Craft account. Discovery returns the resource’s calendar handle. Use that handle with the site handle in tool calls. Replace `yourSiteHandle` in the examples with a handle returned by `calendar.sites.list`.
+Paste an example prompt into your connected client and replace `yourSiteHandle` with the Craft site handle returned by `calendar.sites.list`. Use your own resource, booking IDs, and dates. The notes name the tools your client can call, and the JSON examples show their arguments. [Set up Calendar MCP](/craft/calendar/v6/mcp/setup/) · [Tools Reference](/craft/calendar/v6/mcp/tools-reference/#bookings-and-resources)
 
 <FlexCards
   navCards
   items={[
-    { title: 'Check availability', description: 'Read staff time slots and find existing bookings by date and status.', icon: Icons.DateTimeIcon, fullCardLink: '#check-staff-availability' },
-    { title: 'Review a reservation', description: 'Preview a creation or reschedule and check expected notifications.', icon: Icons.ClipboardIcon, fullCardLink: '#review-a-booking-change' },
-    { title: 'Review booking records', description: 'Inspect activity and use the appropriate status, Trash, or spam workflow.', icon: Icons.ReviewIcon, fullCardLink: '#review-booking-records' },
-    { title: 'Update resource hours', description: 'Compare the existing schedule with proposed hours or exceptions.', icon: Icons.SettingsIcon, fullCardLink: '#update-resource-hours' },
+    { title: 'Check availability', description: 'Find resources and read staff slots, booking rules, and existing reservations.', icon: Icons.DateTimeIcon, fullCardLink: '#check-staff-availability' },
+    { title: 'Preview booking changes', description: 'Create a request, reschedule a booking, or move it to another resource.', icon: Icons.ClipboardIcon, fullCardLink: '#review-a-booking-change' },
+    { title: 'Manage booking records', description: 'Confirm requests, change statuses, and review Trash and restore actions.', icon: Icons.ReviewIcon, fullCardLink: '#review-booking-records' },
+    { title: 'Check notifications', description: 'Inspect delivery activity and preview a saved email with sample data.', icon: Icons.EmailIcon, fullCardLink: '#check-notifications' },
+    { title: 'Review booking spam', description: 'Inspect quarantined requests and preview restoring or discarding them.', icon: Icons.SpamIcon, fullCardLink: '#review-booking-spam' },
+    { title: 'Update resource hours', description: 'Review changes to weekly hours or dated exceptions before saving.', icon: Icons.SettingsIcon, fullCardLink: '#update-resource-hours' },
   ]}
 />
 
 ## Check staff availability
 
-Use `calendar.resources.get-rules` for the timezone, weekly hours, booking duration, and exceptions. Use `calendar.bookings.availability` for staff slots on one date in that resource’s timezone. Public guests use the separate rules of the [booking form](../templates/bookings/forms.mdx).
+### Discover resources and rules
 
 <ExamplePrompt>
 
-Find the Meeting Room resource on `yourSiteHandle`. Show its timezone and staff availability for June 15, 2027. Give me the open slots in the resource’s local time and make no changes.
+List the Craft sites I can edit. On `yourSiteHandle`, show the booking resources I can access and their handles. For Meeting Room, give me the timezone, default duration, weekly hours, and date exceptions. Make no changes.
 
 </ExamplePrompt>
 
-Example arguments for `calendar.bookings.availability`
+<PromptExplanation>
+
+Use `calendar.sites.list` and `calendar.calendars.list` to find the site and resource handles. Then use `calendar.resources.get-rules` to inspect the chosen resource’s timezone, weekly hours, and exceptions.
+
+</PromptExplanation>
+
+### Find a time on one or more resources
+
+<ExamplePrompt>
+
+Find the Meeting Room resource on `yourSiteHandle`. Show the available staff time slots for June 15, 2027, in the resource’s timezone. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.availability` for one date in the resource’s timezone. The results follow staff scheduling rules. Guests see the times allowed by the [public booking form](../templates/bookings/forms.mdx).
 
 ```json
 {
@@ -44,49 +63,248 @@ Example arguments for `calendar.bookings.availability`
 }
 ```
 
-If you need existing reservations, use `calendar.bookings.list` with an inclusive `from` and `through` range and optionally a status. Its results include booking IDs, times, and statuses. Customer contact details, notes, and custom field values are excluded from the list.
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, compare staff availability on June 15, 2027, for Meeting Room and Training Room. Show the first afternoon option for each and include the timezone. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Call `calendar.bookings.availability` separately for each resource. Compare the returned start and end times with their offsets and label each result with its resource and timezone.
+
+</PromptExplanation>
+
+### List existing reservations
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, list the Meeting Room bookings in Requested status from June 15 through June 21, 2027. Show the booking IDs and scheduled times. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.list` with an inclusive `from` and `through` range and `status: "requested"`. Continue with `offset` set to the returned `nextOffset` when more records are available. The list returns IDs, times, and statuses. Customer contact details, notes, and custom field values are excluded.
+
+</PromptExplanation>
 
 ## Review a booking change
 
-<VerticalStepWrapper>
-  <StepMarkdown stepTitle="Identify the record and time">
-    Check availability for the destination resource. For a new booking, use `calendar.bookings.field-schema` to inspect writable custom fields. For a reschedule or move, verify the booking ID from the list and check that the account can work on both resources.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Preview the change">
-    Use `calendar.bookings.create` or `calendar.bookings.change` and keep the seconds and timezone offset from the selected slot. Check the proposed time, resource, and status, along with any notification triggers and audiences.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Apply and verify">
-    After accepting the preview, repeat the proposal with its confirmation token. Calendar rechecks permissions and availability. Verify the resulting booking or its activity timeline before scheduling further changes.
-  </StepMarkdown>
-</VerticalStepWrapper>
+### Check the fields and preview a request
 
 <ExamplePrompt>
 
-Find booking 123 on Meeting Room and preview moving it to the first available time on June 15, 2027. Keep its current duration if that time is available, and show the proposed status and who may receive a notification. Wait for my approval.
+On `yourSiteHandle`, show the required and optional custom fields I can fill when creating a staff booking for Meeting Room. Include field handles and supported inputs. Make no changes.
 
 </ExamplePrompt>
 
-Creating a booking takes the customer’s name and email as inputs. Those inputs go through your MCP client. The tool returns booking details such as the time and status, with contact details and submitted field values omitted. Use the [Craft booking editor](../bookings/managing-bookings.mdx) to inspect customer details within its access controls.
+<PromptExplanation>
+
+Use `calendar.bookings.field-schema` with the site and resource handles. The connected account needs **Create Bookings** for that resource to inspect the writable field schema.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, find an available slot for Meeting Room at 2 p.m. on June 15, 2027. If it’s available, preview a booking in Requested status for Example Customer at booking-demo@example.com, using the resource’s default duration. Check for missing required fields, show the proposed times and notification audiences, and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Check the staff slot with `calendar.bookings.availability` and any required fields with `calendar.bookings.field-schema`. Pass the slot’s `start` to `calendar.bookings.create` with its seconds and offset intact. Omit `end` to use the resource’s default duration. The example below assumes the resource is in a timezone with a `-05:00` offset on that date and the field schema requires no extra values.
+
+```json
+{
+  "site": "yourSiteHandle",
+  "calendar": "meetingRoom",
+  "start": "2027-06-15T14:00:00-05:00",
+  "customerName": "Example Customer",
+  "customerEmail": "booking-demo@example.com",
+  "status": "requested"
+}
+```
+
+The name, email, and any custom fields you supply go through your client. The preview returns proposed booking details and expected notification audiences, with customer contact details and submitted field values omitted. [Review and apply the proposal](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change)
+
+</PromptExplanation>
+
+### Reschedule on the same resource
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, find booking 123 for Meeting Room on June 15, 2027. Preview moving it to the first later time that can fit its current duration. Show the new times, proposed status, and any notification audiences. Wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.list` to verify the ID and current duration. Check `calendar.bookings.availability` and preview the new `start` with `calendar.bookings.change`. Omit `end` to preserve the booking’s current duration. The preview checks whether the actual duration fits the proposed slot. Calendar checks availability again when applying the proposal.
+
+</PromptExplanation>
+
+### Move to another resource
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, find booking 123 for Meeting Room on June 15, 2027. Check whether Training Room can take it at the same time and for the same duration. Preview the move if available, show the destination and any notifications, and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Check availability on Training Room. In `calendar.bookings.change`, pass the original resource as `calendar` and Training Room’s handle as `targetCalendar`. Omit `start` and `end` to retain the existing times. The account needs access to both resources and the relevant rescheduling permission.
+
+</PromptExplanation>
 
 ## Review booking records
 
-| Task | Tool and behavior |
-| --- | --- |
-| Check delivery or status history | `calendar.bookings.activity` reads the booking’s timeline. `calendar.bookings.preview-notification` renders a saved template with sample data for an administrator and sends no email. |
-| Confirm, decline, cancel, or return to Requested | `calendar.bookings.set-status` previews the affected records. Configured status notifications apply. |
-| Move records to Trash or restore them | `calendar.bookings.trash` and `calendar.bookings.restore` both require a preview. Trashing sends email only when requested. |
-| Review quarantined requests | `calendar.bookings.spam` lists requests and why they were flagged. `calendar.bookings.review-spam` previews restoring them to Requests or permanently discarding them. |
-
-For batch tools, check `completedIds` and `errors` after applying a preview. Review any remaining records before retrying. See [Managing Bookings](../bookings/managing-bookings.mdx), [Spam](../bookings/spam.mdx), and [Notifications](../bookings/notifications.mdx) for the corresponding control-panel workflows.
-
-## Update resource hours
-
-Use `calendar.resources.change-rules` for weekly hours or dated exceptions. The supplied `hours` or `exceptions` list replaces the entire corresponding list. Omit a list to keep it as-is. An empty list clears it.
+### Confirm, decline, or cancel bookings
 
 <ExamplePrompt>
 
-Read the Meeting Room’s current rules. Preview adding a closure on June 18, 2027, while retaining all other dated exceptions and weekly hours. Show me the before and after lists and wait for my approval.
+On `yourSiteHandle`, check that Meeting Room bookings 123 and 124 are still Requested. Preview confirming them without changing their times. Show each proposed status and which notification audiences may receive email. Wait for my approval.
 
 </ExamplePrompt>
 
-Check the complete before and after lists, especially one-off closures and custom hours, before applying the change. Calendar writes resource rules to Project Config, so the account needs permission to manage that calendar and edit all its configured sites in an environment that allows admin changes.
+<PromptExplanation>
+
+Use `calendar.bookings.list` to check the current records, then `calendar.bookings.set-status` to preview the batch. Configured status notifications apply. Use `status: "requested"` to return a booking to the request queue, or `declined` or `cancelled` with an optional configured reason key for those actions.
+
+```json
+{
+  "site": "yourSiteHandle",
+  "calendar": "meetingRoom",
+  "bookingIds": [123, 124],
+  "status": "confirmed"
+}
+```
+
+</PromptExplanation>
+
+### Move bookings to Trash
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, preview moving Meeting Room bookings 125 and 126 to Trash with email disabled. Show the resulting status for each and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.trash` with `bookingIds` and `sendEmail: false`. Moving a Confirmed booking to Trash cancels it, and moving a Requested booking to Trash declines it. The preview shows the proposed status for each record.
+
+</PromptExplanation>
+
+### Restore bookings from Trash
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, list Meeting Room bookings in Trash for June 2027 and find booking 125. Preview restoring it, show the status it will retain and any notification audiences, and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.list` with `trashed: true` to find the record, then `calendar.bookings.restore` to preview restoring it. Restoration retains the stored status, which can be Cancelled or Declined after the Trash action.
+
+</PromptExplanation>
+
+After applying a batch, check `completedIds` and `errors` to see which records changed. Review any remaining records before retrying. [Managing Bookings](../bookings/managing-bookings.mdx)
+
+## Check notifications
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, show the recent activity for Meeting Room booking 123. Tell me when its status or times changed and whether any notification was sent or failed. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.activity` with the resource handle and booking ID. Set `trashed: true` if the booking is in Trash. Use the recorded audience and outcome to check what happened after a change.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+Preview the saved requester email for a Confirmed booking using sample data. Show me the subject and email body.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.preview-notification` with `audience: "requester"` and `status: "confirmed"`. It renders sample data and sends no email. The tool requires a Craft administrator, admin changes enabled, and Full access for an authenticated HTTP connection. [Booking Notifications](../bookings/notifications.mdx)
+
+</PromptExplanation>
+
+## Review booking spam
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, list the quarantined requests for Meeting Room. Show each request ID, proposed time, and the reason it was flagged. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.spam` with the site and resource handle, and use `page` for additional results. The list excludes customer contact details, notes, and submitted values.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, preview restoring quarantined Meeting Room request 77 to the Requests queue. If its original time has become unavailable, show me a replacement option to review. Wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.bookings.review-spam` with `action: "restore"` and the quarantine ID in `spamIds`. When restoring one request, you can include a `replacementStart` from a staff availability result. Request a fresh preview if you change the proposed time.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, find quarantined Meeting Room requests 78 and 79. Show why they were flagged and preview permanently discarding just those two IDs. Wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Read the quarantine entries first with `calendar.bookings.spam`, then use `calendar.bookings.review-spam` with `action: "discard"` and the exact `spamIds`. Applying the preview permanently discards the selected requests. [Booking Spam](../bookings/spam.mdx)
+
+</PromptExplanation>
+
+## Update resource hours
+
+### Add a dated closure
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, read Meeting Room’s current rules. Preview adding a closure on June 18, 2027, while retaining all other dated exceptions and weekly hours. Show the before and after lists and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Read `calendar.resources.get-rules`, then use `calendar.resources.change-rules` with the complete proposed `exceptions` list. Keep the existing exceptions and add a row with `type: "closed"`, `dateFrom: "2027-06-18"`, and `dateTo: "2027-06-18"`. Leave `hours` out to retain the weekly schedule.
+
+</PromptExplanation>
+
+### Extend weekly hours
+
+<ExamplePrompt>
+
+On `yourSiteHandle`, read Meeting Room’s weekly hours. Preview extending the last Friday opening period to 6 p.m. if it currently ends earlier. Keep the other opening periods and date exceptions. Show me the complete proposed Friday hours and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Read the current schedule with `calendar.resources.get-rules`. Use `calendar.resources.change-rules` with the full `hours` list and only the intended Friday row changed. Omit `exceptions` to keep the saved exceptions. Each supplied list replaces that part of the schedule, so review the full before and after values. Calendar applies resource changes through Project Config and requires calendar management permission and edit access to all configured sites in an environment that allows admin changes.
+
+</PromptExplanation>
