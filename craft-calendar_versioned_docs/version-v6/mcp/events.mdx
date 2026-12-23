@@ -1,0 +1,94 @@
+---
+title: Event MCP Workflows
+sidebar_label: Events
+sidebar_position: 2
+description: Inspect event calendars, create events, and review recurrence and occurrence changes through Calendar MCP.
+---
+
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
+import Icons from '@site/static/icons/cards';
+
+# Event MCP Workflows<Badge type="feature" text="New in 6.0" />
+
+Use event tools for parent records, and use occurrence tools when a specific date matters. Start with the site and calendar handles from [discovery](/craft/calendar/v6/mcp/tools-reference/#sites-and-calendars).
+
+<FlexCards
+  navCards
+  items={[
+    { title: 'Inspect a schedule', description: 'List scheduled dates with edited titles and times.', icon: Icons.DateTimeIcon, fullCardLink: '#inspect-an-event-schedule' },
+    { title: 'Create an event', description: 'Check required fields and save a disabled event for review.', icon: Icons.EditIcon, fullCardLink: '#create-a-disabled-event' },
+    { title: 'Edit a recurring event', description: 'Choose between one date, the entire schedule, and this and following.', icon: Icons.EventManagementIcon, fullCardLink: '#edit-a-recurring-event' },
+  ]}
+/>
+
+## Inspect an event schedule
+
+`calendar.events.list` returns parent records, including disabled records visible to the account. `calendar.occurrences.list` returns dates for live events with occurrence edits applied. It omits cancelled dates by default. Each result includes the parent’s `eventId`, the original `recurrenceId`, effective start and end times, and the event timezone.
+
+<ExamplePrompt>
+
+On the main site, list the scheduled dates on the Workshops calendar from June 1 through June 30, 2027. For each date, show the effective title, local start time, and timezone. Make no changes.
+
+</ExamplePrompt>
+
+Example arguments for `calendar.occurrences.list`
+
+```json
+{
+  "site": "main",
+  "calendar": "workshops",
+  "from": "2027-06-01",
+  "through": "2027-06-30",
+  "limit": 25
+}
+```
+
+Use `nextOffset` to fetch the next page with the same filters. Set `includeCancelled: true` to include cancelled dates in a schedule audit. Use `calendar.events.get` for parent details, and pass `fieldHandles` if you need particular readable custom fields.
+
+## Create a disabled event
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Read the field layout">
+    Run `calendar.events.field-schema` for the target site and calendar. Use it to discover required custom fields and the supported inputs for each writable field. Supply an `eventId` when checking fields on an existing event.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Create the event">
+    Use `calendar.events.create` with a start, end, and timezone. Include a title if the calendar has a title field and provide any required custom fields. New events are disabled by default. Creation saves the record immediately.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Verify the saved record">
+    Read it back with `calendar.events.get`. Make basic changes with `calendar.events.update` and inspect the returned global and site enabled states and status.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+Example arguments for `calendar.events.create` on a calendar with a manual title and no other required fields
+
+```json
+{
+  "site": "main",
+  "calendar": "workshops",
+  "title": "Woodworking Basics",
+  "start": "2027-06-15T18:00:00",
+  "end": "2027-06-15T20:00:00",
+  "timezone": "America/Winnipeg",
+  "enabled": false
+}
+```
+
+Timed event inputs use local time without an offset and an IANA timezone. For all-day events, use `YYYY-MM-DD` dates, set `allDay: true`, and provide an end date after the start date. See [Managing Events](../events/managing-events.mdx) for statuses and the control-panel editing workflow.
+
+## Edit a recurring event
+
+| Scope | Tool | What to review |
+| --- | --- | --- |
+| One date | `calendar.occurrences.change` | Move, cancel, or uncancel the occurrence selected by the parent ID and original `recurrenceId`. |
+| The parent schedule | `calendar.events.change-schedule` | Compare the current and proposed recurrence and check the effect on edited occurrences. |
+| This date and later dates | `calendar.events.edit-following` | Verify the split boundary and the new segment’s title, fields, or schedule. Earlier occurrences stay with the original segment. |
+
+<ExamplePrompt>
+
+Find the June 15 Woodworking Basics occurrence. Preview moving just that date to 7–9 p.m. in the event’s timezone. Show me its original recurrence ID and the before and after times, then wait for my approval.
+
+</ExamplePrompt>
+
+For a moved date, use the `recurrenceId` from the listing even when it differs from the current `start`. Review the first tool response, then [apply the same proposal](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change) with its confirmation token. Recurrence creation requires Pro and a calendar that allows repeats. Use the [Custom Occurrences guide](../events/occurrences.mdx) for the editor workflow.

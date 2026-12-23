@@ -585,6 +585,10 @@ const config: Config = {
             to: '/craft/calendar/v6/graphql/bookings/',
           },
           {
+            from: '/craft/calendar/v6/developer/mcp/',
+            to: '/craft/calendar/v6/mcp/',
+          },
+          {
             from: [
               '/craft/calendar/v6/templates/queries/week/',
               '/craft/calendar/v6/templates/queries/day/',

@@ -1,0 +1,92 @@
+---
+title: Booking MCP Workflows
+sidebar_label: Bookings
+sidebar_position: 3
+description: Inspect staff availability, preview booking changes, and review scheduling rules and notifications through Calendar MCP.
+---
+
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
+import Icons from '@site/static/icons/cards';
+
+# Booking MCP Workflows<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Use booking tools to inspect a resource’s staff availability and manage reservations with the permissions of the connected Craft account. Discovery returns the resource’s calendar handle. Use that handle with the site handle in tool calls.
+
+<FlexCards
+  navCards
+  items={[
+    { title: 'Check availability', description: 'Read staff time slots and find existing bookings by date and status.', icon: Icons.DateTimeIcon, fullCardLink: '#check-staff-availability' },
+    { title: 'Review a reservation', description: 'Preview a creation or reschedule and check expected notifications.', icon: Icons.ClipboardIcon, fullCardLink: '#review-a-booking-change' },
+    { title: 'Review booking records', description: 'Inspect activity and use the appropriate status, Trash, or spam workflow.', icon: Icons.ReviewIcon, fullCardLink: '#review-booking-records' },
+    { title: 'Update resource hours', description: 'Compare the existing schedule with proposed hours or exceptions.', icon: Icons.SettingsIcon, fullCardLink: '#update-resource-hours' },
+  ]}
+/>
+
+## Check staff availability
+
+Use `calendar.resources.get-rules` for the timezone, weekly hours, booking duration, and exceptions. Use `calendar.bookings.availability` for staff slots on one date in that resource’s timezone. Public guests use the separate rules of the [booking form](../templates/bookings/forms.mdx).
+
+<ExamplePrompt>
+
+Find the Meeting Room resource on the main site. Show its timezone and staff availability for June 15, 2027. Give me the open slots in the resource’s local time and make no changes.
+
+</ExamplePrompt>
+
+Example arguments for `calendar.bookings.availability`
+
+```json
+{
+  "site": "main",
+  "calendar": "meetingRoom",
+  "date": "2027-06-15"
+}
+```
+
+If you need existing reservations, use `calendar.bookings.list` with an inclusive `from` and `through` range and optionally a status. Its results include booking IDs, times, and statuses. Customer contact details, notes, and custom field values are excluded from the list.
+
+## Review a booking change
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Identify the record and time">
+    Check availability for the destination resource. For a new booking, use `calendar.bookings.field-schema` to inspect writable custom fields. For a reschedule or move, verify the booking ID from the list and check that the account can work on both resources.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Preview the change">
+    Use `calendar.bookings.create` or `calendar.bookings.change` and keep the seconds and timezone offset from the selected slot. Check the proposed time, resource, and status, along with any notification triggers and audiences.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Apply and verify">
+    After accepting the preview, repeat the proposal with its confirmation token. Calendar rechecks permissions and availability. Verify the resulting booking or its activity timeline before scheduling further changes.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+<ExamplePrompt>
+
+Find booking 123 on Meeting Room and preview moving it to the first available time on June 15, 2027. Keep its current duration if that time is available, and show the proposed status and who may receive a notification. Wait for my approval.
+
+</ExamplePrompt>
+
+Creating a booking takes the customer’s name and email as inputs. Those inputs go through your MCP client. The tool returns booking details such as the time and status, with contact details and submitted field values omitted. Use the [Craft booking editor](../bookings/managing-bookings.mdx) to inspect customer details within its access controls.
+
+## Review booking records
+
+| Task | Tool and behavior |
+| --- | --- |
+| Check delivery or status history | `calendar.bookings.activity` reads the booking’s timeline. `calendar.bookings.preview-notification` renders a saved template with sample data for an administrator and sends no email. |
+| Confirm, decline, cancel, or return to Requested | `calendar.bookings.set-status` previews the affected records. Configured status notifications apply. |
+| Move records to Trash or restore them | `calendar.bookings.trash` and `calendar.bookings.restore` both require a preview. Trashing sends email only when requested. |
+| Review quarantined requests | `calendar.bookings.spam` lists requests and why they were flagged. `calendar.bookings.review-spam` previews restoring them to Requests or permanently discarding them. |
+
+For batch tools, check `completedIds` and `errors` after applying a preview. Review any remaining records before retrying. See [Managing Bookings](../bookings/managing-bookings.mdx), [Spam](../bookings/spam.mdx), and [Notifications](../bookings/notifications.mdx) for the corresponding control-panel workflows.
+
+## Update resource hours
+
+Use `calendar.resources.change-rules` for weekly hours or dated exceptions. The supplied `hours` or `exceptions` list replaces the entire corresponding list. Omit a list to keep it as-is. An empty list clears it.
+
+<ExamplePrompt>
+
+Read the Meeting Room’s current rules. Preview adding a closure on June 18, 2027, while retaining all other dated exceptions and weekly hours. Show me the before and after lists and wait for my approval.
+
+</ExamplePrompt>
+
+Check the complete before and after lists, especially one-off closures and custom hours, before applying the change. Calendar writes resource rules to Project Config, so the account needs permission to manage that calendar and edit all its configured sites in an environment that allows admin changes.
