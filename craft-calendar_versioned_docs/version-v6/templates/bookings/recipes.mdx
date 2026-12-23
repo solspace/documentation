@@ -2,12 +2,38 @@
 title: Booking Recipes
 sidebar_label: Recipes
 sidebar_position: 4
-description: Build a Twig booking availability preview and link visitors to the booking form.
+description: Preview booking availability in Twig, load times for a selected date, and show next steps after a booking.
 ---
 
+import { FlexCards } from '@site/src/components/docs';
 import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
 
 # Booking Recipes<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Preview a week',
+      description: 'Show a resource’s next seven days and link to the form for a selected date.',
+      icon: Icons.TableIcon,
+      fullCardLink: '#preview-a-week-of-availability',
+    },
+    {
+      title: 'Load times for a date',
+      description: 'Update an availability preview when the visitor chooses a day.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#load-times-for-a-chosen-date',
+    },
+    {
+      title: 'Show the next step',
+      description: 'Respond to a successful booking submission in your own page layout.',
+      icon: Icons.ClipboardIcon,
+      fullCardLink: '#show-next-steps-after-submission',
+    },
+  ]}
+/>
 
 ## Preview a week of availability
 
@@ -83,5 +109,105 @@ The preview shows up to three times per day. On `book-a-time`, resolve the resou
     <p><a href="{{ url('booking-availability') }}">See available resources</a></p>
 {% endif %}
 ```
+
+## Load times for a chosen date
+
+If visitors can choose any date on a resource page, use the [public slots action](./queries.mdx#load-slots-from-the-browser) to refresh the preview without reloading the page. The example looks up one public resource by handle and assumes the `book-a-time` template above handles the form. It discards older responses when visitors change dates rapidly.
+
+```twig
+{% set resource = craft.calendar.schedulingCalendars()
+    |filter(item => item.handle == 'meetingRoom')
+    |first %}
+
+{% if resource %}
+    <section id="availability-preview"
+        data-slots-url="{{ actionUrl('calendar/bookings/slots', {calendarId: resource.id}) }}"
+        data-booking-url="{{ url('book-a-time', {calendarId: resource.id}) }}">
+        <label for="availability-date">Date for {{ resource.name }}</label>
+        <input id="availability-date" type="date">
+        <p>Times shown in {{ resource.schedulingSettings.timezone|calendarTimezoneName }}.</p>
+        <p role="status"></p>
+        <ul></ul>
+        <a data-booking-link hidden>Choose a time for this date</a>
+    </section>
+
+    {% js %}
+    const preview = document.querySelector('#availability-preview');
+    const dateInput = preview.querySelector('input');
+    const status = preview.querySelector('[role="status"]');
+    const list = preview.querySelector('ul');
+    const bookingLink = preview.querySelector('[data-booking-link]');
+    let currentRequest = null;
+
+    dateInput.addEventListener('change', async () => {
+        currentRequest?.abort();
+        list.replaceChildren();
+        bookingLink.hidden = true;
+        status.textContent = '';
+        if (!dateInput.value) return;
+
+        const day = dateInput.value;
+        const request = new AbortController();
+        currentRequest = request;
+        const slotsUrl = new URL(preview.dataset.slotsUrl, document.baseURI);
+        slotsUrl.searchParams.set('date', day);
+        status.textContent = 'Checking available times…';
+
+        try {
+            const response = await fetch(slotsUrl, {signal: request.signal});
+            if (!response.ok) throw new Error('Could not load slots');
+            const {slots} = await response.json();
+            if (request.signal.aborted) return;
+
+            status.textContent = slots.length ? 'Available times' : 'No times available.';
+            for (const slot of slots) {
+                const item = document.createElement('li');
+                const time = document.createElement('time');
+                time.dateTime = slot.start;
+                time.textContent = slot.label;
+                item.append(time);
+                list.append(item);
+            }
+
+            if (slots.length) {
+                const target = new URL(preview.dataset.bookingUrl, document.baseURI);
+                target.searchParams.set('date', day);
+                bookingLink.href = target.href;
+                bookingLink.hidden = false;
+            }
+        } catch (error) {
+            if (!request.signal.aborted) {
+                status.textContent = 'Could not load times. Choose another date or reload the page.';
+            }
+        }
+    });
+    {% endjs %}
+{% else %}
+    <p>This resource is not accepting online booking requests.</p>
+{% endif %}
+```
+
+## Show next steps after submission
+
+The built-in booking form already shows a receipt and any available [customer management link](./customer-management.mdx). Use its `calendar:booking-success` event to reveal extra content in your layout, such as arrival information for a confirmed reservation. Listen on a wrapper around the form so another form on the same page does not trigger these instructions.
+
+```twig
+<section id="room-booking">
+    {{ craft.calendar.bookingForm('meetingRoom') }}
+    <aside data-confirmed-next-step hidden>
+        <h2>Before you arrive</h2>
+        <p>Check in at the front desk on the day of your reservation.</p>
+    </aside>
+</section>
+
+{% js %}
+const roomBooking = document.querySelector('#room-booking');
+roomBooking.addEventListener('calendar:booking-success', (event) => {
+    roomBooking.querySelector('[data-confirmed-next-step]').hidden = !event.detail.confirmed;
+});
+{% endjs %}
+```
+
+`event.detail.confirmed` is false when the submission is awaiting approval. Keep arrival instructions tied to confirmation because a request alone does not reserve the time.
 
 See [Booking Queries](./queries.mdx) for the availability helpers, [Booking Objects](./objects.mdx) for the returned values, and [Booking Forms](./forms.mdx) for the form options.
