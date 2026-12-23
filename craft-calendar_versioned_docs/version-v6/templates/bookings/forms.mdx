@@ -1,6 +1,8 @@
 ---
 sidebar_position: 1
+slug: /templates/booking-forms
 title: Booking Forms & Customer Management
+sidebar_label: Booking Forms
 description: Render booking forms and customer management in Twig or build against availability and request actions.
 ---
 
@@ -8,7 +10,7 @@ import { Badge } from '@site/src/components/utils';
 
 # Booking Forms & Customer Management<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
-Enable **Allow Guest Booking Requests** on an active [booking calendar](../bookings/availability.mdx) supported by the current site. The public form applies the resource’s availability, booking window, and approval rules. For examples you can copy into a project, install the [demo templates](../configuration/demo-templates.mdx) and open **Book a Time**.
+Enable **Allow Guest Booking Requests** on an active [booking calendar](../../bookings/availability.mdx) supported by the current site. The public form applies the resource’s availability, booking window, and approval rules. For examples you can copy into a project, install the [demo templates](../../configuration/demo-templates.mdx) and open **Book a Time**.
 
 ## Render a booking form
 
@@ -61,7 +63,7 @@ Use `craft.calendar.schedulingCalendars()` to list resources that accept guest r
 
 ### Load availability
 
-Use [Booking Queries](./queries/bookings.mdx) to load times in Twig or through the public availability action. See [Booking Objects](./objects/booking.mdx) for the fields on resources and slots.
+Use [Booking Queries](./queries.mdx) to load times in Twig or through the public availability action. See [Booking Objects](./objects.mdx) for the fields on resources and slots.
 
 ### Submit a request
 
@@ -69,7 +71,7 @@ Send a CSRF-protected POST to `calendar/bookings/request`. In a Craft form, use 
 
 For a JavaScript submission, request JSON with `Accept: application/json`. A successful response includes `confirmed` and can include `manageUrl` when a management link is available. If a slot is no longer available, refresh the choices and preserve what the visitor entered. Validation responses include an `errors` object. Public custom field errors use the key `field:handle`.
 
-When [spam protection](../configuration/settings.mdx#spam-protection) is on, the bundled form renders and submits CAPTCHA automatically. For a custom form, render `{{ craft.calendar.captcha('booking') }}` or use `craft.calendar.bookingCaptcha()` to read the public provider configuration and integrate the provider widget yourself. Keep CSRF enabled in either case.
+When [spam protection](../../configuration/settings.mdx#spam-protection) is on, the bundled form renders and submits CAPTCHA automatically. For a custom form, render `{{ craft.calendar.captcha('booking') }}` or use `craft.calendar.bookingCaptcha()` to read the public provider configuration and integrate the provider widget yourself. Keep CSRF enabled in either case.
 
 ## Customer booking management
 
@@ -97,6 +99,6 @@ Use the resource timezone for labels and keep ISO 8601 offsets on values you sub
 
 ## Notification templates and staff integrations
 
-[Booking notifications](../bookings/notifications.mdx#template-variables) have their own Twig variables for the booking, resource, status, and available management link. Edit those templates in Craft.
+[Booking notifications](../../bookings/notifications.mdx#template-variables) have their own Twig variables for the booking, resource, status, and available management link. Edit those templates in Craft.
 
-The public Twig helpers expose bookable calendars, available times, and the form for a customer’s own booking. Staff integrations that need to query or manage booking records can use [Booking GraphQL](../headless/bookings-graphql.mdx) with an authorized schema.
+The public Twig helpers expose bookable calendars, available times, and the form for a customer’s own booking. Staff integrations that need to query or manage booking records can use [Booking GraphQL](../../headless/bookings-graphql.mdx) with an authorized schema.
