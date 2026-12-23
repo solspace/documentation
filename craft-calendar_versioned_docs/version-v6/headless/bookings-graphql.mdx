@@ -1,12 +1,44 @@
 ---
 sidebar_position: 2
 title: Booking GraphQL
+sidebar_label: Bookings
+slug: /graphql/bookings
 description: Query booking availability and manage booking records through Craft GraphQL schemas.
 ---
 
+import { FlexCards } from '@site/src/components/docs';
 import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
 
 # Booking GraphQL<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Use the booking API for staff scheduling and service integrations that need to look up availability or work with existing reservations. See the [GraphQL overview](./index.mdx#set-up-a-schema) to set up the schema.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Schema permissions',
+      description: 'Choose allowed actions and grant access to customer details separately.',
+      icon: Icons.LockIcon,
+      fullCardLink: '#permissions',
+    },
+    {
+      title: 'Bookings and availability',
+      description: 'Look up reservation records or check open times for a resource and date.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#query-bookings-and-availability',
+    },
+    {
+      title: 'Booking mutations',
+      description: 'Create, update, trash, or restore reservations.',
+      icon: Icons.EditIcon,
+      fullCardLink: '#save-or-manage-bookings',
+    },
+  ]}
+/>
+
+## Permissions
 
 Use a private Craft GraphQL schema for staff or service integrations. The Bookings group in the schema settings has global and per-calendar permissions. Grant **View Bookings** for availability and booking reads. Grant **View Booking Customer Details** only when the client should receive names, email addresses, or notes. Grant create, update, delete, or restore independently as needed. Authenticated Craft users also need the corresponding Calendar and site permissions.
 

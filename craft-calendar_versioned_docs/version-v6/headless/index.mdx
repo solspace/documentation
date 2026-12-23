@@ -1,0 +1,46 @@
+---
+title: GraphQL
+slug: /graphql
+description: Connect Calendar 6 events and bookings to apps and headless sites through Craft’s GraphQL API.
+---
+
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
+
+# GraphQL
+
+Use Craft’s GraphQL API to connect Calendar to a headless site, app, or service. Choose the reference for the kind of data you need. Events include parent elements and individual scheduled occurrences. Bookings use a separate set of queries and permissions for resource availability and reservations.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Events',
+      description: 'Query calendars, events, and occurrences. Create and update events, save drafts, and publish them.',
+      icon: Icons.EventManagementIcon,
+      fullCardLink: './events/',
+    },
+    {
+      title: 'Bookings',
+      description: 'Use Calendar Pro to check resource availability and manage bookings with a private schema.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: './bookings/',
+    },
+  ]}
+/>
+
+## Set up a schema
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Choose the data your client needs">
+    In **GraphQL → Schemas** in Craft, enable the [event permissions](./graphql.mdx#permissions) or [booking permissions](./bookings-graphql.mdx#permissions) for the relevant calendars. Grant read access for a client that only displays data. Enable mutations for clients that need to change it.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Connect the client">
+    Use a private schema and a server-side token for booking data or write operations. In **GraphQL → Tokens**, create a token for that schema and keep it in the server integration. For endpoint setup and authentication, see Craft’s [Fetch content with GraphQL](https://craftcms.com/docs/getting-started-tutorial/build/graphql.html) guide.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Test with the client’s schema">
+    Run a query with the same schema and site settings the client will use. For a public event schedule, query [occurrences](./graphql.mdx#querying-occurrences) to include the effective date and edited content. For staff scheduling, query [booking availability](./bookings-graphql.mdx#query-bookings-and-availability).
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+Calendar 6 adds top-level event and occurrence queries. Existing integrations can still use the deprecated `solspace_calendar` wrapper. See the [Events reference](./graphql.mdx#querying-calendar-data) for the current query names and migration details.

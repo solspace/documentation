@@ -573,6 +573,18 @@ const config: Config = {
             to: '/craft/calendar/v6/templates/calendars/',
           },
           {
+            from: '/craft/calendar/v6/headless/',
+            to: '/craft/calendar/v6/graphql/',
+          },
+          {
+            from: '/craft/calendar/v6/headless/graphql/',
+            to: '/craft/calendar/v6/graphql/events/',
+          },
+          {
+            from: '/craft/calendar/v6/headless/bookings-graphql/',
+            to: '/craft/calendar/v6/graphql/bookings/',
+          },
+          {
             from: [
               '/craft/calendar/v6/templates/queries/week/',
               '/craft/calendar/v6/templates/queries/day/',
