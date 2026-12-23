@@ -1,0 +1,107 @@
+.categoryCards nav > ul {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.categoryCards nav a {
+  padding: 0.875rem 0.75rem;
+  gap: 0.5rem;
+}
+
+@container (min-width: 27rem) {
+  .categoryCards nav > ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 48rem) {
+  .categoryCards nav > ul {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+.fieldTypeHandles {
+  white-space: nowrap;
+}
+
+.surveyDisclosure {
+  scroll-margin-block-start: calc(var(--ifm-navbar-height) + 1rem);
+}
+
+.surveySteps {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: survey-step;
+}
+
+.surveySteps > li {
+  position: relative;
+  margin: 0;
+  padding-inline-start: 1.625rem;
+  line-height: 1.5;
+  counter-increment: survey-step;
+}
+
+.surveySteps > li::before {
+  content: counter(survey-step) / '';
+  position: absolute;
+  inset-block-start: calc((1lh - 1.125rem) / 2);
+  inset-inline-start: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  border-radius: 0.3125rem;
+  background: color-mix(in srgb, var(--docs-sidebar-active) 12%, transparent);
+  color: var(--docs-sidebar-active);
+  font-size: 0.75em;
+  font-weight: 700;
+  /* Match the list item's line height at the smaller badge font size. */
+  line-height: 2;
+}
+
+.impact {
+  color: var(--docs-sidebar-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+.impact::after {
+  content: '';
+  display: block;
+  inline-size: 3.75rem;
+  max-inline-size: 100%;
+  block-size: 0.25rem;
+  margin-block-start: 0.25rem;
+  border-radius: 1rem;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--impact-ink) 70%, var(--docs-sidebar-rule)) var(--impact-fill),
+    var(--docs-sidebar-rule) var(--impact-fill)
+  );
+}
+
+.impact[data-impact='all'] {
+  --impact-fill: 100%;
+  --impact-ink: var(--table-unavailable-mark-color);
+}
+
+.impact[data-impact='most'] {
+  --impact-fill: 70%;
+  --impact-ink: var(--orange-text);
+}
+
+.impact[data-impact='some'] {
+  --impact-fill: 30%;
+  --impact-ink: var(--table-checkmark-color);
+}
+
+.impact[data-impact='few'] {
+  --impact-fill: 10%;
+  --impact-ink: var(--ifm-link-color);
+}

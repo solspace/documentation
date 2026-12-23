@@ -1,0 +1,162 @@
+---
+title: Release Notes
+sidebar_position: 1.5
+description: Review behavior changes by Calendar 5.x release and find any steps to take before updating.
+---
+
+import { TitleDate } from '@site/src/components/docs';
+import ReleaseNotesSearch, { ReleaseNotesChecklist, ReleaseNotesTable } from '@site/src/components/docs/ReleaseNotes/ReleaseNotesSearch';
+import { UpgradeReassurance } from '@site/src/components/docs/ReleaseNotes/UpgradeChangeTable';
+
+# Release Notes
+
+Review the upgrade steps between your installed version and the version you plan to install. See the [Changelog](./changelog.mdx) for the full list of fixes and additions.
+
+<ReleaseNotesSearch searchPlaceholder="For example, GraphQL or 5.1.0">
+
+## Calendar 5.1.x {#v5-1}
+
+<ReleaseNotesChecklist title="Craft 4">
+
+If security advisories block installation or updates, see [Composer troubleshooting](./installing-updating.mdx#craft-4-composer-security-advisories).
+
+</ReleaseNotesChecklist>
+
+<span id="next-release" aria-hidden="true" />
+
+### 5.1.0<TitleDate date="2026-12-16" /> {#v5-1-0}
+
+<ReleaseNotesChecklist headingId="before-deploying">
+
+Calendar 5.1 requires **PHP 8.1+ on Craft 4** or **PHP 8.2+ on Craft 5**. If your project pins Carbon, allow **3.15.2 or later in the 3.x series**. On Craft 4, run `composer update --dry-run` with your planned 5.1 dependency constraints before deploying.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-1-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Staff permissions</span> | Calendar users with edit access could clone calendars. | Cloning requires **Create Calendars**. Editing events also checks site and calendar permissions. | <UpgradeReassurance>Existing permissions carry over.</UpgradeReassurance> Grant **Create Calendars** only to staff who need to clone calendars and don’t already have it. If staff edit events across sites, verify their [calendar and site permissions](../configuration/permissions.mdx). |
+| <span data-change="standard">Guest event forms</span> | Guest forms could set an event’s status and author. | New guest submissions use the calendar’s publication default for the selected site. Calendar assigns the author. | Check the publication default for each site that accepts guest submissions. You can keep your [existing form markup](../guides/templating/events-front-end.mdx). |
+| <span data-change="standard">Installed demo templates</span> | The installer could overwrite existing templates. | Calendar verifies the existing demo before reinstalling it at the same path. | If you use the bundled demo, [refresh it at its existing path](../configuration/demo-templates.mdx#reinstalling-or-updating-the-demo). For a customized copy, merge the updates or install a fresh copy elsewhere. |
+| <span data-change="standard">GraphQL and ICS feeds</span> | GraphQL exposed the ICS feed hash through `icsHash`. | Calendar fields honor schema permissions. The deprecated `icsHash` field returns `null`. | <UpgradeReassurance>Existing ICS subscriptions keep working.</UpgradeReassurance> If you use Calendar through GraphQL, check your [schema grants](../headless/graphql.mdx). If you read `icsHash`, use `icsSharingEnabled` for status or copy the feed URL from **Calendar → Calendars**. If a hash was exposed, turn sharing off and back on, then give subscribers the new URL. |
+| <span data-change="standard">Shared event previews</span> | Old preview creation URLs could generate a share link immediately. | Those URLs now open a confirmation form for authorized editors. | <UpgradeReassurance>Existing preview links work until they expire.</UpgradeReassurance> If your code creates preview links automatically, send a POST request with a Craft CSRF token. |
+| <span data-change="partial">Custom calendar JSON</span> | Calendar responses could include custom field values. Month requests accepted more filter options. | Month and quick-create return display fields. Recurrence requests return the readable repeat rule. | <UpgradeReassurance>Calendar’s built-in views need no changes.</UpgradeReassurance> If your integration reads fields that were removed or uses other month filters, check the [supported fields and filters](https://github.com/solspace/craft-calendar/blob/v5/CHANGELOG.md#security). |
+
+</ReleaseNotesTable>
+
+## Calendar 5.0.x {#v5-0}
+
+### 5.0.34<TitleDate date="2026-11-13" /> {#v5-0-34}
+
+<ReleaseNotesTable headingId="v5-0-34">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">GraphQL calendar sorting</span> | The `calendar` and `calendars` queries accepted a broader range of `orderBy` values. | Calendar limits sorting to supported calendar columns. | If a custom GraphQL client passes `orderBy` to `calendar` or `calendars`, check that it uses [supported calendar columns](../headless/graphql.mdx#calendar-query-arguments). |
+
+</ReleaseNotesTable>
+
+### 5.0.33<TitleDate date="2026-10-29" /> {#v5-0-33}
+
+<ReleaseNotesTable headingId="v5-0-33">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Carbon dependency</span> | Calendar allowed older Carbon versions. | The minimum is now 2.72.6 for Carbon 2 and 3.8.4 for Carbon 3. | If your project pins Carbon below the new minimum, update the version constraint. |
+| <span data-change="standard">Feed Me and recurring events</span> | Imports could lose Select Dates or retain recurrence rules from an earlier item. Multisite saves and overlapping selected dates could also change or duplicate occurrences. | Imports keep their own date and recurrence settings. Multisite saves preserve recurring event dates, and overlapping selected dates produce a single occurrence. | If earlier imports saved the wrong dates or repeat rules, check the affected events and correct them against the original feed. |
+
+</ReleaseNotesTable>
+
+### 5.0.30<TitleDate date="2026-08-27" /> {#v5-0-30}
+
+<ReleaseNotesTable headingId="v5-0-30">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">GraphQL event ordering</span> | A query could trim event results before applying a non-date `orderBy`. Sorting with multiple criteria could mishandle Carbon dates. | Calendar applies the requested sort before limiting results and handles Carbon dates in multi-criteria sorts. | Check clients that combine a result limit with custom sorting. If you added a workaround to order or trim the results, verify that it still gives the results you expect. |
+
+</ReleaseNotesTable>
+
+### 5.0.29<TitleDate date="2026-07-03" /> {#v5-0-29}
+
+<ReleaseNotesTable headingId="v5-0-29">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Freeform event mappings</span> | Calendar field mappings in Freeform could use a numeric ID as the mapping source. | The integration uses the field handle. | If you map Freeform submissions to Calendar events, send a test submission and verify the mapped event fields. |
+
+</ReleaseNotesTable>
+
+### 5.0.28<TitleDate date="2026-05-08" /> {#v5-0-28}
+
+<ReleaseNotesTable headingId="v5-0-28">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Calendar popups</span> | The control panel Month, Week, and Day views used qTip for event popups. | Those views use Tippy for popups. | <UpgradeReassurance>Built-in calendar views use the new popups automatically.</UpgradeReassurance> If you customized these popups with qTip styles or scripts, check those customizations against Tippy. |
+| <span data-change="standard">Craft 5 migration commands</span> | The event title and content migration commands could mishandle calendars with different field layouts. | The commands handle multiple calendar field layouts. | If an earlier migration left event titles or field values missing, check the affected calendars and run the applicable [migration command](../developer/console-commands.mdx). |
+
+</ReleaseNotesTable>
+
+### 5.0.26<TitleDate date="2026-01-14" /> {#v5-0-26}
+
+<ReleaseNotesTable headingId="v5-0-26">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Calendar settings on Craft 5.8.22 and later</span> | Saving one settings page could drop values stored by another page. | Calendar preserves values from the other settings pages. | If earlier settings saves dropped values, check the affected settings pages and re-enter any missing values. |
+
+</ReleaseNotesTable>
+
+### 5.0.15<TitleDate date="2025-02-19" /> {#v5-0-15}
+
+<ReleaseNotesTable headingId="v5-0-15">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Craft 4 event content migration</span> | Some event field values could be missing after upgrading a site that ran Calendar 5 on Craft 4 to Craft 5. | Calendar adds `calendar/events/fix-contents` to recover affected field values. | If event field values are missing after upgrading from Craft 4, follow [Migrate Craft 4 Event Content](../developer/console-commands.mdx#migrate-craft-4-event-content) and verify the affected events. |
+
+</ReleaseNotesTable>
+
+### 5.0.10<TitleDate date="2024-10-09" /> {#v5-0-10}
+
+<ReleaseNotesTable headingId="v5-0-10">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Craft 4 field layout repair</span> | An earlier migration attempted to repair duplicate UIDs after calendar duplication. | Calendar replaces that migration with the optional `calendar/calendars/fix-field-layout-tabs-elements-uids` command for affected Craft 4 installs. | If older duplicated calendars left conflicting field-layout UIDs, follow the [repair instructions](../developer/console-commands.mdx#fix-field-layout-tabs-elements-uids) while the site is still on Craft 4. Use Calendar 5.0.11 or later if orphaned Calendar Event tabs also need repair. |
+
+</ReleaseNotesTable>
+
+### 5.0.9<TitleDate date="2024-10-07" /> {#v5-0-9}
+
+<ReleaseNotesTable headingId="v5-0-9">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Reused fields in Craft 5</span> | Multiple instances of a field in one calendar layout could lose values or be missing from the ICS field selectors. | Calendar saves the field instances and lists them in the ICS description and location selectors. | If your calendar layout reuses a field, check the affected values and the ICS description and location field selections. |
+
+</ReleaseNotesTable>
+
+### 5.0.4<TitleDate date="2024-05-09" /> {#v5-0-4}
+
+<ReleaseNotesTable headingId="v5-0-4">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Craft 4 event title migration</span> | Existing event titles could be missing after upgrading from Craft 4 to Craft 5 with Calendar installed. | Calendar provides `calendar/events/fix-titles` to migrate those titles. | If you upgraded to Craft 5 with Calendar installed, follow [Migrate Craft 4 Element Titles](../developer/console-commands.mdx#migrate-craft-4-element-titles) to run the command once after upgrading. |
+
+</ReleaseNotesTable>
+
+### 5.0.0<TitleDate date="2024-03-26" /> {#v5-0-0}
+
+<ReleaseNotesTable headingId="v5-0-0">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Craft 5 compatibility</span> | Calendar 4 supported Craft 4. | Calendar 5 adds Craft 5 compatibility and continues to support Craft 4. | <UpgradeReassurance>Calendar 5 also runs on Craft 4.</UpgradeReassurance> If you’re moving to Craft 5, check which [event migrations](./installing-updating.mdx#migrating-from-craft-4-to-craft-5) apply to your site. |
+
+</ReleaseNotesTable>
+
+</ReleaseNotesSearch>

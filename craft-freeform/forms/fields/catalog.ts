@@ -191,6 +191,17 @@ export const fieldCatalog = [
     filterIcon: true,
   },
   {
+    link: './repeater/',
+    proOnly: true,
+    titleBadge: 'New!',
+    title: 'Repeater',
+    category: 'Advanced fields',
+    description: 'Groups of fields visitors can repeat',
+    icon: 'repeater',
+    color: 'bg-green-500/50',
+    filterIcon: true,
+  },
+  {
     link: './location/',
     proOnly: true,
     titleBadge: 'New!',

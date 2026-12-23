@@ -3,85 +3,129 @@ title: 'Integrations'
 description: Browse Freeform integrations for CRM, email marketing, payments, AI, spam protection, Craft Elements, and more.
 ---
 
+import Link from '@docusaurus/Link';
+import useBaseUrl from '@docusaurus/useBaseUrl';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
-import { Photo } from '@site/src/components/utils';
-import { IntegrationCards } from '@site/src/components/docs';
-import cardStyles from '@site/src/components/docs/FieldCards.module.css';
+import { Badge, Photo } from '@site/src/components/utils';
+import { IntegrationCatalogGroup, SearchableIntegrationCatalog } from '@site/src/components/docs';
 import { integrationGroups, alphabeticalIntegrations, customIntegrations } from './catalog';
+import styles from './integrations.module.css';
 
 # Integrations
 
 Connect your forms to the services you use. Browse by type or alphabetically, then choose an integration for setup instructions and available options.
 
-Integrations marked **Pro** require Freeform Pro.
+<Link className={styles.updatesCallout} to="/craft/freeform/v5/integrations/provider-updates/">
+  <span className={styles.calloutIcon} aria-hidden="true">
+    <img src={useBaseUrl('/icons/cards/megaphone.svg')} alt="" width="22" height="22" />
+  </span>
+  <span className={styles.calloutCopy}>
+    <strong>Provider Updates</strong>
+    <span>See which provider API changes affect Freeform and what to do about them.</span>
+  </span>
+  <span className={styles.calloutArrow} aria-hidden="true">→</span>
+</Link>
 
-<div className={cardStyles.integrationLanding}>
+<SearchableIntegrationCatalog items={[...alphabeticalIntegrations, ...customIntegrations]}>
 
 <Tabs>
   <TabItem value="integrations-type" label="By Type" default>
 
-    ## CRM
+    <IntegrationCatalogGroup items={integrationGroups.crm}>
 
-    <IntegrationCards layout="catalog" items={integrationGroups.crm} />
+      ## CRM
 
-    ## Email Marketing
+    </IntegrationCatalogGroup>
 
-    <IntegrationCards layout="catalog" items={integrationGroups.emailMarketing} />
+    <IntegrationCatalogGroup items={integrationGroups.emailMarketing}>
 
-    ## Craft Elements
+      ## Email Marketing
 
-    <IntegrationCards layout="catalog" items={integrationGroups.elements} />
+    </IntegrationCatalogGroup>
 
-    ## Captchas / Spam Protection
+    <IntegrationCatalogGroup items={integrationGroups.elements}>
 
-    <IntegrationCards layout="catalog" items={integrationGroups.spam} />
+      ## Craft Elements
 
-    ## Webhooks
+    </IntegrationCatalogGroup>
 
-    <IntegrationCards layout="catalog" items={integrationGroups.webhooks} />
+    <IntegrationCatalogGroup items={integrationGroups.spam}>
 
-    ## AI
+      ## Captchas / Spam Protection
 
-    <IntegrationCards layout="catalog" items={integrationGroups.ai} />
+    </IntegrationCatalogGroup>
 
-    ## Payments
+    <IntegrationCatalogGroup items={integrationGroups.webhooks}>
 
-    <IntegrationCards layout="catalog" items={integrationGroups.payments} />
+      ## Webhooks
 
-    ## Form Processing
+    </IntegrationCatalogGroup>
 
-    <IntegrationCards layout="catalog" items={integrationGroups.processing} />
+    <IntegrationCatalogGroup items={integrationGroups.ai}>
 
-    ## Other
+      ## AI
 
-    <IntegrationCards layout="catalog" items={integrationGroups.other} />
+    </IntegrationCatalogGroup>
+
+    <IntegrationCatalogGroup items={integrationGroups.payments}>
+
+      ## Payments
+
+    </IntegrationCatalogGroup>
+
+    <IntegrationCatalogGroup items={integrationGroups.processing}>
+
+      ## Form Processing
+
+    </IntegrationCatalogGroup>
+
+    <IntegrationCatalogGroup items={integrationGroups.other}>
+
+      ## Other
+
+    </IntegrationCatalogGroup>
 
   </TabItem>
   <TabItem value="integrations-alpha" label="Alphabetically">
 
-    <IntegrationCards layout="catalog" items={alphabeticalIntegrations} />
+    <IntegrationCatalogGroup items={alphabeticalIntegrations} />
 
   </TabItem>
 </Tabs>
+
+<IntegrationCatalogGroup items={customIntegrations}>
 
 ## Custom Integrations
 
 Need a connection that is not listed? Build your own integration or [hire us](/support/custom-development/) to create one for your project.
 
-<IntegrationCards layout="catalog" items={customIntegrations} />
+</IntegrationCatalogGroup>
 
-</div>
+</SearchableIntegrationCatalog>
 
 ## Control Panel Settings
 
 Enable and configure integrations in **Freeform → Settings → Integrations**, then save your changes. Use the `+` button to create another connection of the same integration type when needed.
 
+For CAPTCHA and spam blocking integrations with **Enabled by default**, that setting applies to forms that have no saved override. Open a form’s **Integrations** tab to review or change its setting.
+
 Integration settings remain accessible when Craft's `allowAdminChanges` setting is `false`.
 
-<details>
-<summary>View the Integrations settings page</summary>
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/integrations.jpg')}
+  alt="Authorized Salesforce connection in Orbit Studio, with a fictional OAuth callback URL and environment variable placeholders for credentials"
+/>
 
-<Photo img={require('@site/static/img/craft/freeform/v5/configuration/integrations.jpg')} alt="Integrations settings" />
+## Integration Status<Badge type="feature" text="New in 5.19.5+" /> {#integration-status}
 
-</details>
+Open **Freeform → Settings → Integrations → Integration Status** to review configured connections, connection errors, provider changes, and the forms affected. Select **Review** to open a connection or **Notice** to see the provider update and any migration steps.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/integration-status-dashboard.png')}
+  alt="Orbit Studio’s Integration Status dashboard showing one connection that needs attention, two upcoming changes with affected forms, and the Recent Provider Updates feed"
+/>
+
+Freeform runs background checks for eligible connections through Craft's queue. To check a connection immediately, open it and select **Check connection** where available. If a check fails, review the error and use **Retry check**, **Reconnect**, or **Verify credentials** as offered. With Activity Logging enabled, you can review connection failures and recoveries in the [Activity Log](../configuration/settings/logs.mdx).
+
+In Pro, add the [Integration Status widget](../submissions/widgets.mdx#integration-status-widget) to the Forms dashboard. You can also show integration notices in the [Plugin Badge](../configuration/settings/general.mdx#badge-type).

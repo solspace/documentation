@@ -1,4 +1,5 @@
 import Link from '@docusaurus/Link';
+import Icons from '@site/static/icons/cards';
 import styles from './Footer.module.css';
 
 const footerMenu = {
@@ -21,40 +22,34 @@ const footerMenu = {
   copyright: `© ${new Date().getFullYear()} Solspace, Inc.`,
 };
 
+function DeveloperSupport({ className }: { className?: string }) {
+  return (
+    <Link
+      className={[styles.support, className].filter(Boolean).join(' ')}
+      to="https://solspace.com/services/developer-support/"
+    >
+      <span className={styles.supportTitle}>
+        <span
+          aria-hidden="true"
+          className={styles.supportIcon}
+          style={{ maskImage: `url('/icons/cards/${Icons.DeveloperIcon}.svg')` }}
+        />
+        <strong>Developer support</strong>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d="M4 10h12m-5-5 5 5-5 5" />
+        </svg>
+      </span>
+      <span className={styles.supportDescription}>Keep your project moving with on-demand help for complex upgrades, tricky bugs, integrations, and custom plugins.</span>
+    </Link>
+  );
+}
+
 const Footer: React.FC<{ showDeveloperSupport?: boolean }> = ({ showDeveloperSupport = true }) => {
   const { links, copyright } = footerMenu;
 
   return (
     <div className={styles.footer}>
-      {showDeveloperSupport && (
-        <section className={styles.support}>
-          <div className={styles.supportCopy}>
-            <h2>Developer support</h2>
-            <p>
-              Get one-off or ongoing help with Craft CMS and ExpressionEngine.
-              Solspace developers can troubleshoot bugs, improve site performance,
-              connect APIs and CRMs, and build custom plugins or add-ons.
-            </p>
-          </div>
-          <Link
-            className={styles.supportLink}
-            to="https://solspace.com/services/developer-support/"
-          >
-            View support services
-            <svg
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M4 10h12m-5-5 5 5-5 5" />
-            </svg>
-          </Link>
-        </section>
-      )}
+      {showDeveloperSupport && <DeveloperSupport className={styles.footerSupport} />}
       <div className={styles.body}>
         <div className={styles.navigation}>
           <nav className={styles.links} aria-label="Footer">
@@ -194,4 +189,4 @@ const Footer: React.FC<{ showDeveloperSupport?: boolean }> = ({ showDeveloperSup
   );
 };
 
-export { Footer };
+export { DeveloperSupport, Footer };

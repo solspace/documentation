@@ -6,12 +6,13 @@ description: "Regex field settings, behavior, customization, and templating for 
 ---
 
 import { Photo, Badge } from '@site/src/components/utils';
+import RegexBuilder from '@site/src/components/docs/RegexBuilder';
 
 # Regex<Badge type="pro" text="Pro" /> {#regex}
 
 
 <span id="regex" />
-An input field that is validated based on the specified regex pattern (e.g. `/^[a-zA-Z0-9]*$/`). The `field.type` property value is `regex` (for conditionals).
+Use a Regex field when a value must follow a pattern, such as an order reference or a five-digit code. The Twig field type is `regex`.
 
 <Photo
   scale={50}
@@ -21,15 +22,37 @@ An input field that is validated based on the specified regex pattern (e.g. `/^[
 
 ## Settings
 
-- Specify a required pattern for values to match, e.g. `/^[a-zA-Z0-9]*$/`.
-  - When needing to use `{}` for attributes in **Regex** fields (such as `pattern`), you will need to specify them differently, as Freeform is built to allow Twig rendering and it'll choke. So for example, if you need to use `[0-9]{4,5}`, change it to:
-    ```twig
-    [0-9]{{ '{' }}4,5{{ '}' }}
-    ```
-- Set the error message a user will see if an incorrect value is supplied.
-  - Any occurrences of `{pattern}` will be replaced with specified regex pattern inside the error message, if any are found.
+- **Pattern** uses PHP regular expression syntax. Use `^` and `$` to match the whole input. Turn on **Required** to reject blanks.
+- **Error Message** explains what to enter, such as “Enter a five-digit code.” Use `{{pattern}}` to include the expression in the message.
+
+## Build a pattern
+
+Choose a preset or set the allowed characters and length. Add a maximum for a length range. If you add a required prefix, the length applies to the characters after it. Test a sample, then paste the generated pattern into the field’s **Pattern** setting.
+
+<RegexBuilder />
+
+### Examples
+
+| Format | Pattern | Matches |
+| --- | --- | --- |
+| Five-digit code | `/^[0-9]{5}$/` | `04215` |
+| Three capital letters, a hyphen, and four digits | `/^[A-Z]{3}-[0-9]{4}$/` | `ORD-0421` |
+| US ZIP code with an optional four-digit extension | `/^[0-9]{5}(?:-[0-9]{4})?$/` | `02115` or `02115-1234` |
+
+### Advanced pattern testing
+
+The built-in tester uses JavaScript for the patterns it generates. Freeform validates values with PHP’s `preg_match`. Use a PHP-compatible tester for custom patterns such as lookarounds or backreferences.
+
+- Choose **PCRE2 (PHP)** to test your pattern and inspect its matches. [regex101](https://regex101.com/)
+- Select **preg_match** to see how PHP evaluates your sample values. [PHP Live Regex](https://www.phpliveregex.com/)
 
 ## Templating
+
+For an HTML `pattern` attribute in the **Attribute Editor**, omit the slash delimiters. Output literal braces through Twig when needed. For example, enter the following attribute value to accept four or five digits.
+
+```twig
+[0-9]{{ '{' }}4,5{{ '}' }}
+```
 
 <div className="field-properties">
 

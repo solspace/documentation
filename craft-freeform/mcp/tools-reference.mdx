@@ -1,0 +1,173 @@
+---
+title: Freeform MCP Tools Reference
+sidebar_label: Tools Reference
+sidebar_position: 3
+description: Look up Freeform MCP tools, what each tool does, and the permissions, access levels, and settings it requires.
+---
+
+import { Badge } from '@site/src/components/utils';
+import { FlexCards } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
+
+# Freeform MCP <span className="whitespace-nowrap">Tools Reference<Badge type="feature" text="New in 5.19+" /></span>
+
+Use this reference to look up a tool your MCP client calls or to check which permissions it needs. For prompts and example arguments, see the [MCP workflows](/craft/freeform/v5/guides/mcp/).
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Site and Form Discovery',
+      description: 'Sites, form layouts, field types, and choice sources',
+      icon: Icons.GlobeIcon,
+      fullCardLink: '#site-and-form-discovery',
+    },
+    {
+      title: 'Form Building and Editing',
+      description: 'Forms, pages, fields, rules, and success behavior',
+      icon: Icons.PagesIcon,
+      fullCardLink: '#form-building-and-editing',
+    },
+    {
+      title: 'Destructive Field Changes',
+      description: 'Impact previews, review, and approval',
+      icon: Icons.ShieldIcon,
+      fullCardLink: '#destructive-field-changes',
+    },
+    {
+      title: 'Translations',
+      description: 'Find missing strings and save translations by site',
+      icon: Icons.TranslationIcon,
+      fullCardLink: '#translations',
+    },
+    {
+      title: 'Launch Checks and Delivery',
+      description: 'Audits, notifications, mappings, and recent activity',
+      icon: Icons.PaperPlaneIcon,
+      fullCardLink: '#launch-checks-and-delivery',
+    },
+    {
+      title: 'Submissions',
+      description: 'Counts, summaries, metadata, and selected answers',
+      icon: Icons.DatabaseIcon,
+      fullCardLink: '#submissions',
+    },
+  ]}
+/>
+
+## How Access Works
+
+- Every tool requires Craft's **Access the control panel** permission and Freeform's **Access Freeform** permission. The tables list the additional requirements.
+- With authenticated HTTP, **Read** tools work with a **Read only** grant. **Write** tools require **Read and write** or a higher grant. Requesting an impact preview for a destructive field change or notification delivery change counts as a write because Freeform creates a review request.
+- **Manage the form** means **Access Forms** plus **Manage All Forms** or permission to manage that form individually. **Read its submissions** means **Access Submissions** plus permission to read or manage submissions for that form.
+- Where a tool takes a site, use a site the Craft account can edit. The form must be available on that site and active. With [Site-Aware Forms](../configuration/sites.mdx) disabled, use the primary site. **All form sites** means the account must be able to edit every site using the form when Site-Aware Forms is enabled.
+- [Limited Users profiles](../configuration/limited-users.mdx) can restrict otherwise authorized operations, such as changing field types, using choice sources, or editing builder tabs. Edition and configuration requirements are listed alongside the tools.
+
+See [MCP access in Freeform permissions](../configuration/permissions.mdx#mcp-access) and [Verify the Connection](/craft/freeform/v5/setup/mcp/#verify-the-connection).
+
+## Site and Form Discovery
+
+| Tool | What it does | Additional requirements |
+| --- | --- | --- |
+| `freeform.sites.list` | Lists editable sites and languages and indicates whether Site-Aware Forms is enabled. | **Read.** The base permissions above are sufficient. |
+| `freeform.forms.list` | Lists active forms the account can manage on the selected site. | **Read.** **Access Forms**. Results are limited to manageable forms. |
+| `freeform.forms.get` | Shows a form's pages, rows, field settings, and saved custom choices. | **Read.** Manage the form. |
+| `freeform.forms.creation-options` | Lists available field types, settings, widths, edition limits, and permitted asset volumes. | **Read.** **Create New Forms** and permission to add fields under any Limited Users profile. The account must have Craft permission to save assets in a volume for it to appear. |
+| `freeform.fields.option-sources` | Lists available Craft element sources and Freeform predefined lists for supported choice fields on the selected site. | **Read.** **Access Forms** and permission to work with fields under any Limited Users profile. Source availability follows the account's allowed choice sources. |
+
+## Form Building and Editing
+
+| Tool | What it does | Additional requirements |
+| --- | --- | --- |
+| `freeform.forms.create` | Creates a form and its initial fields, with optional additional pages or sites. | **Write.** **Create New Forms**, permission to set the handle and add the selected field types, and access to any additional sites. Multiple pages require **Lite or Pro**. File fields require an [allowed upload volume](../configuration/settings/general.mdx#allowed-upload-volumes) in which the account can save assets. |
+| `freeform.forms.duplicate` | Creates a test copy of a form's layout and rules with notifications, delivery integrations, and public HTML embeds disabled. | **Write.** **Create New Forms**, manage the source form, and access to all its sites. Requires **Lite or Pro** and permission to work with fields and set the new handle. |
+| `freeform.pages.add` | Appends an empty page to an existing form. | **Write.** Manage the form and access all form sites. Requires **Lite or Pro** and permission to use multiple pages. |
+| `freeform.pages.update` | Changes a page label or the label of an existing submit, back, or save button. | **Write.** Manage the form and access all form sites. Requires permission to edit page or button settings, depending on what's changed. |
+| `freeform.fields.add` | Adds a field in a new row at the end of an existing page. | **Write.** Manage the form and access all form sites. Requires permission to add the field type and set its handle. File fields require a permitted asset volume where the account can save assets. |
+| `freeform.fields.move` | Moves a standard field within or between rows or pages, preserving its identity and stored values. | **Write.** Manage the form and access all form sites. Requires access to the field and its type. Moving between pages requires permission to use multiple pages. |
+| `freeform.fields.update` | Changes supported base settings such as label, instructions, placeholder, required status, character limit, or rating stars. | **Write.** Manage the form and access all form sites. Requires access to the field and its type. |
+| `freeform.rules.set-field` | Creates or replaces a field's show or hide rule. | **Write.** Manage the form and access all form sites. Requires **Pro** and access to field rules and the fields involved. |
+| `freeform.forms.update-success` | Updates the success message or redirect after submission. | **Write.** Manage the form and access all form sites. Requires access to the builder's Success & Errors settings. |
+
+## Destructive Field Changes
+
+All four tools require permission to manage the form, access all its sites, and edit the field and its type. Changes to choices, sources, or field types may require additional builder permissions for that operation. Impact previews include submission counts only when the account can read the form's submissions.
+
+| Tool | What it does | Additional requirements |
+| --- | --- | --- |
+| `freeform.fields.request-removal` | Previews removal of a supported field and creates a Craft review link. | **Write.** The field and form must support the removal. |
+| `freeform.fields.remove` | Removes the field identified by a current removal preview. | **Write.** Requires a current `reviewId` from `freeform.fields.request-removal` and Craft confirmation turned off. |
+| `freeform.fields.request-change` | Previews custom choice removal, a source switch, or a supported field type change and creates a Craft review link. | **Write.** The field and form must support the requested operation. |
+| `freeform.fields.apply-change` | Applies the exact change identified by a current change preview. | **Write.** Requires a current `reviewId` from `freeform.fields.request-change` and Craft confirmation turned off. |
+
+Craft confirmation is on by default. See [Review Field Changes](/craft/freeform/v5/guides/mcp/#review-field-changes) for the preview and approval flow, and [Turn Off Craft Confirmation](/craft/freeform/v5/guides/mcp/#turn-off-craft-confirmation) for the administrator setting.
+
+## Translations
+
+All translation tools require **Pro** with [Site-Aware Forms](../configuration/sites.mdx) enabled.
+
+| Tool | What it does | Additional requirements |
+| --- | --- | --- |
+| `freeform.translations.missing` | Lists manageable forms with missing editable translations for a site. | **Read.** **Access Forms**. Results are limited to manageable forms. |
+| `freeform.translations.get` | Returns the source text, saved translations, missing keys, and current revision for a form and site. | **Read.** Manage the form. |
+| `freeform.translations.save` | Saves selected strings for one site using the current revision and catalog keys. | **Write.** Manage the form. Enabling translations also requires access to all form sites and permission to change the form's translations setting. |
+
+## Launch Checks and Delivery
+
+| Tool | What it does | Additional requirements |
+| --- | --- | --- |
+| `freeform.forms.audit` | Checks required fields, rules, translations, notification setup, and after-submit behavior. | **Read.** Manage the form. Notification findings also require **Access Email Templates** and access to the Notifications tab. |
+| `freeform.notifications.preview` | Renders inline plain-text notification text with synthetic sample values and shows the current success behavior, without sending email. | **Read.** Manage the form and have **Access Email Templates** and access to the Notifications tab and selected notification type. |
+| `freeform.notifications.templates`<Badge type="feature" text="New in 5.19.10+" /> | Lists available email template IDs and names, without exposing their contents. | **Read.** Manage the form, access all form sites, and have **Access Email Templates** and access to the Notifications tab. |
+| `freeform.notifications.list`<Badge type="feature" text="New in 5.19.10+" /> | Lists accessible notifications, including their UIDs, template IDs, delivery status, recipients or Email fields, and applicable routing conditions. | **Read.** Manage the form, access all form sites, and have **Access Email Templates** and access to the Notifications tab. Results are limited by allowed notification types. |
+| `freeform.notifications.draft` | Creates a disabled notification. In 5.19.10+, it can reuse an existing file or database template and update a disabled notification of the same type. | **Write.** Manage the form, access all form sites, and have the same notification permissions as preview (for the selected notification type). Inline templates require builder template creation and database template storage; inline global templates also require **Manage Email Templates**. Conditional drafts require **Pro** and access to the fields and field types used in the conditions. |
+| `freeform.notifications.request-delivery`<Badge type="feature" text="New in 5.19.10+" /> | Previews enabling or disabling a notification by UID and creates a private review link. Does not change delivery. | **Write.** Manage the form, access all form sites, and have **Access Email Templates** and access to the Notifications tab and selected notification type. Supports team, Email field, and (in **Pro**) conditional notifications. |
+| `freeform.notifications.apply-delivery`<Badge type="feature" text="New in 5.19.10+" /> | Applies a confirmed delivery change by review ID when Craft confirmation is off. | **Write.** Same permissions and edition requirements as the request, a current `reviewId` from that request, and Craft confirmation turned off. |
+| `freeform.integrations.mappings` | Shows delivery integrations, effective enabled status, and field mappings. | **Read.** Manage the form and have **Access Integrations** and access to the Integrations tab. |
+| `freeform.delivery.diagnostics` | Reads sanitized recent email and integration events across the form's sites. | **Read.** Manage the form, access all form sites, and have **Access Activity**. |
+
+### Notification Arguments<Badge type="feature" text="Updated in 5.19.10+" />
+
+The following arguments apply to Freeform 5.19.10 and later in the 5.x series.
+
+| Tool | Required arguments | Optional arguments |
+| --- | --- | --- |
+| `freeform.notifications.preview` | `form`, `site`, `subject`, `body` | `recipient`, `emailField`, `sample` |
+| `freeform.notifications.templates` | `form`, `site` | — |
+| `freeform.notifications.list` | `form`, `site` | — |
+| `freeform.notifications.draft` | `form`, `site`, `name` | `subject`, `body`, `recipient`, `emailField`, `templateId`, `conditions`, `combinator`, `notification` |
+| `freeform.notifications.request-delivery` | `form`, `site`, `notification`, `enabled` | — |
+| `freeform.notifications.apply-delivery` | `reviewId` | — |
+
+Use form and site handles. For preview and draft, supply exactly one fixed `recipient` email address or one top-level `emailField` handle. A preview accepts up to 30 synthetic sample values keyed by field handle, with string values of up to 500 characters. It does not render existing templates or evaluate routing conditions.
+
+For drafts, choose exactly one of these template options:
+
+- Pass the string `templateId` returned by `freeform.notifications.templates`. Available templates depend on the configured template scope and storage settings, and the tool does not modify the existing template. Builder template creation and **Manage Email Templates** are not required to reuse a template.
+- Pass both `subject` (up to 200 characters before placeholder compilation and no line breaks) and `body` (up to 5,000 characters) as plain text, with optional placeholders such as `{formName}` or `{firstName}`. Inline creation requires database template storage and the template creation permissions listed above. Do not supply `templateId` with inline text.
+
+A draft name can contain up to 100 characters. The result includes the saved `notification` UID and `enabled: false`. To update a disabled notification, pass that UID in `notification` along with its desired configuration. Its notification type must remain unchanged. For a conditional notification, supply the replacement conditions; use the builder to change notification types or edit existing rules that cannot be replaced through MCP.
+
+#### Conditional Routing<Badge type="pro" text="Pro" /> {#conditional-routing}
+
+Supply between one and 50 `conditions` for a conditional team notification, with `combinator: "and"` (the default) or `"or"`. Omit conditions for an unconditional draft. Conditional drafts cannot use `emailField`.
+
+Each condition takes a top-level `field` handle (not a group or nested field), an `operator`, and a string `value` (up to 500 characters). Use the actual stored field value, not its display label. Omit `value` for `isEmpty` and `isNotEmpty`. MCP-created routes send when their conditions match.
+
+| Operator | Drafting conditions | Reviewing existing Builder conditions |
+| --- | --- | --- |
+| `equals`, `notEquals`, `contains`, `notContains`, `isEmpty`, `isNotEmpty` | Supported | Supported |
+| `greaterThan`, `greaterThanOrEquals`, `lessThan`, `lessThanOrEquals`, `startsWith`, `endsWith`, `isOneOf`, `isNotOneOf` | Use the builder | Supported |
+
+To request a delivery change, pass the notification UID (not its name) and the boolean `enabled` (`true` to enable or `false` to disable). When Craft confirmation is enabled, the result includes a private review URL and no `reviewId`. Otherwise it also returns a `reviewId`, which the same authorized account can use after confirmation. Reviews expire after 10 minutes and must be refreshed if the relevant settings change. See [Route Notifications Based on Form Answers](/craft/freeform/v5/guides/mcp/#route-notifications-based-on-form-answers) and [Review Notification Delivery](/craft/freeform/v5/guides/mcp/#review-notification-delivery).
+
+## Submissions
+
+All four tools read stored, non-spam submissions within the account's form and site permissions.
+
+| Tool | What it does | Additional requirements |
+| --- | --- | --- |
+| `freeform.submissions.forms` | Lists forms available for submission reporting and, if answer access is enabled, the eligible field handles. | **Read.** **Access Submissions**. Results are limited to forms whose submissions the account can read. |
+| `freeform.submissions.count` | Counts submissions for a form and site within a date range. | **Read.** Read the form's submissions. |
+| `freeform.submissions.summarize` | Groups counts by day, week, month, status, site, or a configured custom choice. | **Read.** Read the form's submissions on the selected sites. Choice grouping requires an eligible, unencrypted field with custom choices. |
+| `freeform.submissions.list` | Pages through submission metadata and can return explicitly selected answers from eligible fields. | **Read.** Read the form's submissions. Returning answers also requires [Allow MCP clients to read submission answers](../configuration/settings/general.mdx#allow-mcp-clients-to-read-submission-answers). |

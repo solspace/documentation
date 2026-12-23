@@ -126,7 +126,7 @@ Create a brand new template that contains something along the lines of this:
 
 ### Create a 'Continue' Template
 
-It's entirely possible to resuse the existing template structure and path, but to make this as clear as possible, we'll create an extra page template to handle this. This form will contain a new parameter called `saveSession` to handle the _Save & Continue Later_ feature. It'll be located at `/apply/form-save` and contain something like this:
+It's entirely possible to resuse the existing template structure and path, but to make this as clear as possible, we'll create an extra page template to handle this. This form will contain a new parameter called `savedSession` to handle the _Save & Continue Later_ feature. It'll be located at `/apply/form-save` and contain something like this:
 
 ```twig {5-8} showLineNumbers
 {% set submissionToken = craft.app.request.getQueryParam('session-token') %}
@@ -158,7 +158,7 @@ If you wish to conditionally display an error message and/or display the form on
 }) %}
 
 {% do form.registerContext %}
-{% if form.propertyBag.get('savedSessionLoaded') %}
+{% if form.properties.get('savedSessionLoaded') %}
     {{ form.render() }}
 {% else %}
     <div class="warning">

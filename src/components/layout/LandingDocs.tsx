@@ -17,8 +17,10 @@ const calendarDocs: [label: string, path: string][] = [
 
 const landingDocs: Record<string, [label: string, path: string][]> = {
   '/craft/freeform/v5': [
+    ["What's New", 'whats-new/'],
     ['Installing & Updating', 'setup/'],
     ['User Guides', 'guides/'],
+    ['MCP', 'mcp/'],
     ['Configuration', 'configuration/'],
     ['Forms & Fields', 'forms/'],
     ['Submission Data', 'submissions/'],

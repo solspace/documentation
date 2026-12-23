@@ -3,6 +3,7 @@ import Link from '@docusaurus/Link';
 interface PrimaryButtonWithLink {
   to: string;
   label?: string;
+  iconSrc?: string;
   outline?: boolean;
   arrowDown?: boolean;
   classes?: string;
@@ -17,6 +18,7 @@ interface ButtonProps {
 const PrimaryButtonWithLink: React.FC<PrimaryButtonWithLink> = ({
   to,
   label,
+  iconSrc,
   outline = false,
   arrowDown = false,
   classes,
@@ -28,10 +30,23 @@ const PrimaryButtonWithLink: React.FC<PrimaryButtonWithLink> = ({
       to={to}
       className={`primary-btn ${classes || ''} ${
         size === 'sm' ? 'text-sm py-2 px-2' : 'text-md py-2 px-4'
-      } ${outline ? 'outline-btn' : ''} ${mobileHidden ? 'mobile-hidden' : ''}`}
+      } ${outline ? 'outline-btn' : ''} ${mobileHidden ? 'mobile-hidden' : ''} ${iconSrc ? 'primary-btn--with-icon' : ''}`}
     >
-      <span className={arrowDown ? 'arrow-down' : ''}>
+      <span className={iconSrc ? 'gap-2' : undefined}>
+        {iconSrc && <img src={iconSrc} alt="" width={20} height={20} className="shrink-0" />}
         {label || 'Learn more'}
+        <svg
+          className="primary-btn__arrow"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          aria-hidden="true"
+        >
+          <path d={arrowDown ? 'M8 3v10m-4-4 4 4 4-4' : 'M3 8h10m-4-4 4 4-4 4'} />
+        </svg>
       </span>
     </Link>
   );
@@ -46,6 +61,7 @@ const FlexButton: React.FC<ButtonProps> = ({ items }) => {
             key={`${item.to}-${item.label ?? 'btn'}-${index}`}
             to={item.to}
             label={item.label || 'Learn more'}
+            iconSrc={item.iconSrc}
             outline={item?.outline || false}
             arrowDown={item?.arrowDown || false}
             mobileHidden={item?.mobileHidden || false}

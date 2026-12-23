@@ -3,12 +3,15 @@ import styles from './DocSectionIcons.module.css';
 
 const iconsByLabel: Readonly<Partial<Record<string, string>>> = {
   overview: styles.overview,
+  "what's new": styles.whatsNew,
   'how to buy': styles.purchase,
   'installing & updating': styles.install,
   'installation & updates': styles.install,
+  'setup & upgrades': styles.install,
   'getting started': styles.guides,
   guides: styles.guides,
   'user guides': styles.guides,
+  mcp: styles.mcp,
   'using darkmode': styles.guides,
   setup: styles.configuration,
   configuration: styles.configuration,

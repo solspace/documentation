@@ -1,10 +1,6 @@
-import { ThemedIdealImage } from '@site/src/components/utils';
+import CalendarWordmark from './CalendarWordmark';
 
-import CalendarIntroLight from '@site/static/img/intro/calendar-light.png';
-import CalendarIntroDark from '@site/static/img/intro/calendar-dark.png';
-
-import FreeformIntroLight from '@site/static/img/intro/freeform-light.png';
-import FreeformIntroDark from '@site/static/img/intro/freeform-dark.png';
+import FreeformWordmark from './FreeformWordmark';
 
 import { SimpleTextLink, FlexButton } from '@site/src/components/utils';
 
@@ -13,14 +9,7 @@ export function CraftCalendarPageHeader() {
     <section className="landing-header bg-[#1a3e6f]">
       <div className="container">
         <div className="flex flex-col px-4 m-auto items-center gap-6 mt-10 max-w-7xl">
-          <ThemedIdealImage
-            sources={{
-              light: CalendarIntroLight,
-              dark: CalendarIntroDark,
-            }}
-            className="max-w-3xl"
-            alt="Calendar for Craft CMS"
-          />
+          <CalendarWordmark alt="Calendar for Craft CMS" />
           <p className="text-center">
             Craft CMS users can rely on the Calendar plugin for efficient event
             management and calendaring. With its own element type, you can
@@ -57,14 +46,7 @@ export function EECalendarPageHeader() {
     <section className="landing-header bg-[#1a3e6f]">
       <div className="container">
         <div className="flex flex-col px-4 m-auto items-center gap-6 mt-10 max-w-7xl">
-          <ThemedIdealImage
-            sources={{
-              light: CalendarIntroLight,
-              dark: CalendarIntroDark,
-            }}
-            className="max-w-3xl"
-            alt="Calendar for ExpressionEngine CMS"
-          />
+          <CalendarWordmark alt="Calendar for ExpressionEngine CMS" />
           <p className="text-center">
             ExpressionEngine users can rely on the Calendar addon for efficient
             event management and calendaring. With its own field type, you can
@@ -104,11 +86,7 @@ export function EEFreeformPageHeader() {
     <section className="landing-header bg-[#1a3e6f]">
       <div className="container">
         <div className="flex flex-col px-4 m-auto items-center gap-6 mt-10 max-w-7xl">
-          <ThemedIdealImage
-            sources={{
-              light: FreeformIntroLight,
-              dark: FreeformIntroDark,
-            }}
+          <FreeformWordmark
             className="max-w-3xl"
             alt="Freeform for ExpressionEngine CMS"
           />

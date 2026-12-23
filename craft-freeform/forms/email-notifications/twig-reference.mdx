@@ -4,6 +4,8 @@ sidebar_position: 2
 description: Reference the variables available in notification templates, field values, file metadata, and template-based recipients.
 ---
 
+import { Badge } from '@site/src/components/utils';
+
 # Notification Twig Reference
 
 Use this reference when adding Twig to an email body, configuring a global template file, or supplying recipients from the Twig template that displays a form. For visual editing and token insertion, see [Notification Templates](./templates.mdx).
@@ -17,10 +19,12 @@ Use this reference when adding Twig to an email body, configuring a global templ
 | `allFields` | Fields eligible for automated email output. |
 | `allFieldsAndBlocks` | The same email fields, plus HTML and Rich Text blocks. |
 | `dateCreated` | The date/time provided to the notification template; format it with Twig's `date` filter. |
-| `submission` | Submission data, when available. Check for a non-null value before using it. |
+| `submission` | Submission metadata, when available. See [Submission & Elements Data](#submission--elements-data). |
+| `loops.uploadLinks` | Ready-to-use list of uploaded filenames and download links, grouped by field. |
+| `loops.uploads` | Uploaded files grouped by field handle for custom layouts. |
 | `element` | Data added by an Elements integration, when available. |
 
-See the [Form object](../../templates/objects/form.mdx) and [Submission object](../../templates/objects/submission.mdx) for their full references.
+The form-specific notification sandbox exposes a limited set of form, field, and submission properties. Global database and file-based templates can also use the full [Form object](../../templates/objects/form.mdx) and [Submission object](../../templates/objects/submission.mdx).
 
 ### Field Values & Labels
 
@@ -65,15 +69,29 @@ Fields hidden by conditional rules are excluded. File Upload and Signature field
 
 HTML and Rich Text blocks require `allFieldsAndBlocks`. Use `field.content` for their markup, as shown in the [blocks recipe](./examples.mdx#include-html-and-rich-text-blocks).
 
-### Submission & Elements Data
+### Submission & Elements Data {#submission--elements-data}
 
-Use `submission` for stored submission data and guard against it being unavailable:
+Check for a submission before reading its metadata. In form-specific notifications, `submission` exposes `id`, `incrementalId`, `token`, `title`, `dateCreated`, `status`, `cpEditUrl`, `userId`, `ip`, and `sourceUrl`. Migrate loops over `submission.fieldCollection` to `allFields` for ordinary fields and `loops.uploads` for file uploads.
 
 ```twig
 {% if submission is not null %}
   <p>Submission: {{ submission.id }}</p>
 {% endif %}
 ```
+
+#### Uploaded Files<Badge type="feature" text="New in 5.19.4+" /> {#uploaded-files}
+
+Print `{{ loops.uploadLinks }}` for a ready-made list in HTML or plain text. To customize the list, loop over `loops.uploads`. Each group has a `handle`, `label`, and `files` list. Use `loops.uploads.documents.files` to select a field with the handle `documents`.
+
+| File property | Value |
+| --- | --- |
+| `filename` | The filename, including its extension. |
+| `url` | The public asset URL, or `null` if unavailable. Use this for inline images. |
+| `downloadUrl` | The public asset URL or a permission-checked control panel download URL for a private file on a saved submission. This is `null` when the file has neither link. |
+
+Empty or conditionally hidden upload fields are omitted. See [Including File Upload Data](./examples.mdx#including-file-upload-data) for examples.
+
+#### Elements Integrations
 
 An [Elements integration](../../integrations/elements.mdx) can expose properties of the created element through `element`, such as `element.id`, `element.title`, or `element.username`. When the form creates several elements, iterate over the collection or access a specific item, such as `element[0].id`.
 

@@ -1,5 +1,6 @@
 import Link from '@docusaurus/Link';
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
+import McpMark from '@site/static/icons/cards/mcp.svg';
 import VideoPreview from './VideoPreview';
 import styles from './intro.module.css';
 
@@ -16,6 +17,16 @@ const features = [
       <Link to="./configuration/limited-users/">set editor permissions</Link> in Craft.
     </>,
     link: './forms/builder/', linkLabel: 'Explore the builder',
+  },
+  {
+    id: 'powerful-fields-demo', headingId: 'powerful-fields-heading', tone: 'fields', title: 'Powerful fields', navLabel: 'Fields',
+    video: '/videos/craft/freeform/v5/repeater-builder-demo.mp4',
+    poster: '/img/craft/freeform/v5/feature/repeater-builder-layout.png',
+    width: 1600, height: 1000,
+    alt: 'Freeform Repeater demo. Phone is added beside Dietary preference in the Attendees group, the maximum is set to six, and Preview shows a second attendee being added.',
+    description: 'Build forms with text inputs, dropdowns, file uploads, ratings, signatures, and more. Use Repeater to collect the same details for multiple attendees in one submission.',
+    link: './forms/fields/', linkLabel: 'Explore field types',
+    secondaryLink: { to: './forms/fields/repeater/', label: 'See the Repeater field' },
   },
   {
     id: 'notifications', headingId: 'notifications-heading', tone: 'warm', title: 'Send the right email', navLabel: 'Notifications',
@@ -36,6 +47,15 @@ const features = [
     link: './forms/conditional-rules/', linkLabel: 'Set up conditional rules',
   },
   {
+    id: 'translations', headingId: 'translations-heading', tone: 'translation', title: 'Build multilingual forms', navLabel: 'Translations',
+    video: '/videos/craft/freeform/v5/builder-translations.mp4',
+    poster: '/img/craft/freeform/v5/feature/builder-translations-poster.jpg',
+    width: 1600, height: 1000,
+    alt: 'Freeform demo switching to the French site and translating a dropdown’s label, instructions, and choices.',
+    description: 'Use Freeform’s control panel in English, French, Dutch, German, or Italian. With Pro, translate field labels, choices, buttons, and messages for each Craft site directly in the builder.',
+    link: './configuration/sites/#translations', linkLabel: 'Explore form translations',
+  },
+  {
     id: 'ai', headingId: 'builder-ai-heading', tone: 'purple', title: 'Create forms with AI', navLabel: 'AI',
     video: '/videos/craft/freeform/v5/ai-form-demo.mp4',
     poster: '/img/craft/freeform/v5/feature/ai-form-demo-poster.webp',
@@ -43,6 +63,15 @@ const features = [
     alt: 'Freeform AI demo. From the Forms list, a workshop registration screenshot and a prompt are added. The draft opens in the builder with Dietary requirements and Photo consent fields.',
     description: 'With Freeform Pro and a compatible AI integration, turn a description, PDF, or screenshot into an editable draft.',
     link: './forms/builder/create-with-ai/', linkLabel: 'Explore AI form creation',
+  },
+  {
+    id: 'mcp', headingId: 'mcp-overview-heading', tone: 'teal', title: 'Work with Freeform from an AI client', navLabel: 'MCP',
+    video: '/videos/craft/freeform/v5/mcp-demo.mp4',
+    poster: '/img/craft/freeform/v5/feature/mcp-demo-poster.webp',
+    width: 1600, height: 1000,
+    alt: 'Simulated Freeform MCP conversation. The agent adds a required Session dropdown with Morning and Afternoon choices, then reports 28 non-spam registrations last week.',
+    description: 'Connect an AI client through Craft MCP to inspect forms, make permitted changes, and report on submissions.',
+    link: './mcp/', linkLabel: 'Explore Freeform MCP',
   },
   {
     id: 'reliability', headingId: 'ab-testing-heading', tone: 'purple', title: 'Find the form that converts', navLabel: 'A/B testing',
@@ -62,12 +91,34 @@ const illustrationViewBoxes = {
   blue: '28 0 200 80',
   warm: '16 0 200 80',
   purple: '16 0 272 80',
+  translation: '10 0 200 80',
+  fields: '21 0 185 80',
 };
 
 function BuilderIllustration({ tone }: { tone: typeof features[number]['tone'] }) {
   return (
     <svg className={styles.builderArt} viewBox={illustrationViewBoxes[tone]} fill="none" stroke="currentColor"
       strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {tone === 'fields' && <>
+        <rect x="22" y="10" width="163" height="60" rx="9" className={styles.builderArtSurface} opacity=".65" />
+        <path d="M35 22h32" strokeWidth="3" opacity=".65" />
+        <g className={styles.fieldShape}>
+          <rect x="35" y="32" width="60" height="12" rx="3" />
+          <path d="M42 38h22" />
+        </g>
+        <g className={styles.fieldShape}>
+          <rect x="103" y="32" width="68" height="12" rx="3" />
+          <path d="M111 38h16m34-2 3 3 3-3" />
+        </g>
+        <g className={styles.fieldShape}>
+          <path d="M35 56h16m10 0h34" />
+          <circle cx="56" cy="56" r="5" className={styles.builderArtSurface} />
+        </g>
+        <g className={styles.fieldShape}>
+          <rect x="103" y="50" width="68" height="13" rx="3" strokeDasharray="3 3" />
+          <path d="M111 55h27m-27 3h18m26-2h10m-5-2.5v5" />
+        </g>
+      </>}
       {tone === 'teal' && <>
         <g opacity=".25" strokeWidth="1.35">
           <rect x="16" y="23" width="55" height="10" rx="3" />
@@ -110,6 +161,17 @@ function BuilderIllustration({ tone }: { tone: typeof features[number]['tone'] }
         <circle cx="163" cy="41" r="16" className={styles.builderArtSurface} />
         <path d="m155 41 5 5 10-10" strokeWidth="2" />
         <circle className={styles.notificationSignal} cx="90" cy="41" r="3" fill="currentColor" stroke="none" />
+      </>}
+      {tone === 'translation' && <>
+        <rect x="17" y="17" width="71" height="46" rx="8" className={styles.builderArtSurface} />
+        <path d="m35 51 9-22 9 22m-15-7h12m11-9h13m-13 9h10" />
+        <path d="M96 40h22m-6-6 6 6-6 6" opacity=".52" />
+        <circle cx="97" cy="40" r="2.7" className={styles.translationSignal} fill="currentColor" stroke="none" />
+        <rect x="126" y="17" width="71" height="46" rx="8" className={styles.translationSurface} />
+        <circle cx="147" cy="40" r="11" />
+        <ellipse cx="147" cy="40" rx="4.5" ry="11" />
+        <path d="M136 40h22" />
+        <path d="M167 36h16m-16 9h12" pathLength="1" className={styles.translationLines} />
       </>}
       {tone === 'purple' && <>
         <g>
@@ -284,6 +346,7 @@ export default function OverviewTour() {
         {features.map((feature, index) => (
           <section key={feature.id} id={feature.id} aria-labelledby={feature.headingId}
             className={styles.featureStory} data-tone={feature.tone}
+            data-active={index === activeIndex && inView && pageVisible || undefined}
             onPointerMoveCapture={event => {
               // Start a hover pause only when the mouse moves onto or within the card.
               if (event.pointerType === 'mouse' && (event.movementX !== 0 || event.movementY !== 0)) {
@@ -296,13 +359,18 @@ export default function OverviewTour() {
           >
             <div className={styles.featureCopy}>
               <div className={styles.featureIllustration}>
-                {feature.id === 'reliability' ? <TestIllustration /> : <BuilderIllustration tone={feature.tone} />}
+                {feature.id === 'reliability' ? <TestIllustration /> : feature.id === 'mcp' ? (
+                  <McpMark className={styles.mcpArt} data-tracing={index === activeIndex && inView && pageVisible || undefined} aria-hidden="true" />
+                ) : <BuilderIllustration tone={feature.tone} />}
               </div>
               <div className={styles.storyCopy}>
                 <h3 id={feature.headingId}>{feature.title}</h3>
                 <p>{feature.description}</p>
                 <div className={styles.storyActions}>
                   <Link to={feature.link} className={styles.textAction}><span>{feature.linkLabel}</span><span aria-hidden="true">→</span></Link>
+                  {'secondaryLink' in feature && (
+                    <Link to={feature.secondaryLink.to} className={styles.textAction}><span>{feature.secondaryLink.label}</span><span aria-hidden="true">→</span></Link>
+                  )}
                   {feature.id === 'build-and-publish' && (
                     <Link to="#available-field-types" className={styles.textAction} id="powerful-fields"><span>Explore field types</span><span aria-hidden="true">→</span></Link>
                   )}

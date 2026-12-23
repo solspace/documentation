@@ -1,0 +1,92 @@
+@property --photo-frame-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 30deg;
+}
+
+.frame {
+  --photo-edge: color-mix(in srgb, var(--docs-sidebar-rule) 72%, #758ec7);
+  --photo-glow: #8faadd;
+  --photo-warm: #e0a58e;
+  --photo-frame-radius: 0.85rem;
+  --photo-sweep: conic-gradient(
+    from var(--photo-frame-angle, 30deg),
+    transparent 30%,
+    var(--photo-glow),
+    var(--photo-warm),
+    transparent 76%
+  );
+  position: relative;
+  isolation: isolate;
+  border: 1px solid transparent;
+  border-radius: var(--photo-frame-radius);
+}
+
+/* Paint the glow behind the frame so its blur extends past the media. */
+.frame::before,
+.frame::after {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+}
+
+.frame::before {
+  z-index: -2;
+  inset: -3px;
+  border-radius: calc(var(--photo-frame-radius) + 2px);
+  background: var(--photo-sweep);
+  filter: blur(8px);
+  opacity: 0.36;
+}
+
+.frame::after {
+  z-index: -1;
+  inset: -1px;
+  border: 1px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(var(--ifm-background-color), var(--ifm-background-color)) padding-box,
+    var(--photo-sweep) border-box,
+    linear-gradient(var(--photo-edge), var(--photo-edge)) border-box;
+}
+
+.frame > :first-child {
+  overflow: hidden;
+  border-radius: calc(var(--photo-frame-radius) - 1px);
+}
+
+:global([data-theme='dark']) .frame {
+  --photo-glow: #6f8dcc;
+  --photo-warm: #a96f84;
+}
+
+.frame :is(img, video) {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  border-radius: 0;
+}
+
+.frame:global(.docs-video) > video {
+  border: 0;
+  transition: none;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .frame::before {
+    transition: opacity 180ms ease;
+  }
+
+  .frame:hover {
+    animation: frameSweep 2.8s ease-in-out;
+  }
+
+  .frame:hover::before {
+    opacity: 0.68;
+  }
+}
+
+@keyframes frameSweep {
+  to { --photo-frame-angle: 390deg; }
+}

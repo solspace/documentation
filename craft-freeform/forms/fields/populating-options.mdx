@@ -5,9 +5,9 @@ toc_max_heading_level: 3
 description: "Populating Field Options for Freeform fields in Craft CMS."
 ---
 
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 import { Badge, BadgeGroup } from '@site/src/components/utils';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
+import Icons from '@site/static/icons/cards';
 
 # Populating Field Options<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup><Badge type="feature" text="Improved in 5.0+, 5.17+" /> {#populating-field-options}
 
@@ -16,31 +16,55 @@ import { Badge, BadgeGroup } from '@site/src/components/utils';
 All multi-option field types (such as Dropdown, Checkboxes, etc) can have their option labels and values automatically populated with Craft Elements or Pre-defined list options. This allows you to quickly build forms by having fields auto-generated.
 
 :::tip
-[Need more control over populating field options dynamically at template level, such as from a Craft Entry or some other Twig code in your template? Check out how to populate field options at template level.](../../guides/guide/populate-field-options-at-template-level.mdx)
+To use a Craft entry or Twig logic as your source, [populate field options in your template](../../guides/guide/populate-field-options-at-template-level.mdx).
 :::
 
 ## Applicable Field Types {#applicable-field-types}
 
 The following field types can be auto-populated:
 
-- [Dropdown](./dropdown.mdx#dropdown)
-  - Optional **Empty Option Label** to have first option be something like `Please select...`
-- [Multiple Select](./multiple-select.mdx#multiple-select)
-- [Checkboxes](./checkboxes.mdx#checkboxes)
-- [Radios](./radios.mdx#radios)
+<CompactJumpCards
+  label="Applicable field types"
+  themeIcons
+  items={[
+    ['Dropdown', 'dropdown'],
+    ['Multiple Select', 'multiple-select', 'multi-select'],
+    ['Checkboxes', 'checkboxes'],
+    ['Radios', 'radios'],
+  ].map(([label, slug, icon = slug]) => ({
+    label,
+    to: `../${slug}/#${slug}`,
+    icon: `/icons/fields/${icon}.svg`,
+    monochrome: true,
+  }))}
+/>
+
+For Dropdown fields, set the optional **Empty Option Label** to show a first option such as `Please select...`.
 
 ## Available Options<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup> {#available-options}
 
 The following Freeform _Predefined Options_ and _Craft Elements_ can be fed to the above [field types](#applicable-field-types):
 
+<CompactJumpCards
+  label="Available option categories"
+  themeIcons
+  items={[
+    { label: 'Dates/Times', to: '#dates-times', icon: `/icons/cards/${Icons.DateTimeIcon}.svg` },
+    { label: 'Ranges', to: '#ranges', icon: `/icons/cards/${Icons.NumbersIcon}.svg` },
+    { label: 'Regions', to: '#regions', icon: `/icons/cards/${Icons.GlobeIcon}.svg` },
+    { label: 'Languages', to: '#languages', icon: `/icons/cards/${Icons.TranslationIcon}.svg` },
+    { label: 'Demographics', to: '#demographics', icon: `/icons/cards/${Icons.UserIcon}.svg` },
+    { label: 'Craft Elements', to: '#craft-elements', icon: `/icons/cards/${Icons.CraftCMSIcon}.svg`, preserveIconColor: true },
+  ]}
+/>
+
 :::tip
-[Need to build your own custom Predefined Options list? Check out the guide.](../../developer/predefined-options.mdx)
+You can also [build your own predefined options list](../../developer/predefined-options.mdx).
 :::
 
-<Tabs>
-<TabItem value="predefined-options-Dates" label="Dates/Times" default>
+### Dates/Times {#dates-times}
 
-### Months {#months}
+#### Months {#months}
 
 - All 12 months of the year.
 - **Option Label** and **Option Value** choices:
@@ -50,14 +74,14 @@ The following Freeform _Predefined Options_ and _Craft Elements_ can be fed to t
   - Single Number, e.g. `9`
   - 2-digit Number, e.g. `09`
 
-### Days {#days}
+#### Days {#days}
 
 - List of days `1` to `31`.
 - **Option Label** and **Option Value** choices:
   - Single Number, e.g. `3`
   - 2-digit Number, e.g. `03`
 
-### Days of Week {#days-of-week}
+#### Days of Week {#days-of-week}
 
 - List of all days of week.
 - **Option Label** and **Option Value** choices:
@@ -66,14 +90,14 @@ The following Freeform _Predefined Options_ and _Craft Elements_ can be fed to t
   - Abbreviated (Capitalized 3 letters), e.g. `Thu`
   - Single Number, e.g. `4`
 
-### Timezones<Badge type="feature" text="New in 5.15.17+" /> {#timezones}
+#### Timezones<Badge type="feature" text="New in 5.15.17+" /> {#timezones}
 
 - All world timezones
 - **Option Label** and **Option Value** choices:
   - UTC Label, e.g. `(UTC-04:00) New York`
   - Identifier, e.g. `America/New_York`
 
-### Time Intervals<Badge type="feature" text="New in 5.17+" /> {#time-intervals}
+#### Time Intervals<Badge type="feature" text="New in 5.17+" /> {#time-intervals}
 
 Generates a list of times using these settings:
 
@@ -86,16 +110,17 @@ For example, `09:00` to `10:00` at 30-minute intervals produces `09:00`, `09:30`
 
 Stored values always use 24-hour `HH:MM` format, regardless of the label format. These options provide a time list; they do not check availability or prevent duplicate bookings.
 
-</TabItem>
-<TabItem value="predefined-options-Ranges" label="Ranges">
+---
 
-### Numbers <span>(range)</span> {#numbers-range}
+### Ranges
+
+#### Numbers <span>(range)</span> {#numbers-range}
 
 - A custom range of numbers
 - **Range Start** and **Range End**
   - E.g. `60` - `65` would return list: `60, 61, 62, 63, 64, 65`
 
-### Years <span>(range)</span> {#years-range}
+#### Years <span>(range)</span> {#years-range}
 
 - A custom range of years
 - **Range Start** - number of years in PAST from current year
@@ -105,10 +130,11 @@ Stored values always use 24-hour `HH:MM` format, regardless of the label format.
   - Ascending
   - Descending
 
-</TabItem>
-<TabItem value="predefined-options-Regions" label="Regions">
+---
 
-### States {#states}
+### Regions
+
+#### States {#states}
 
 - Official USA states
 - **Option Label** and **Option Value** choices:
@@ -116,7 +142,7 @@ Stored values always use 24-hour `HH:MM` format, regardless of the label format.
   - Full (translated), e.g. `Californië`<Badge type="feature" text="New in 5.14.12+" />
   - Abbreviated (upper case 2 letters)
 
-### States & Territories {#states--territories}
+#### States & Territories {#states--territories}
 
 - Official USA states and territories
 - **Option Label** and **Option Value** choices:
@@ -124,7 +150,7 @@ Stored values always use 24-hour `HH:MM` format, regardless of the label format.
   - Full (translated), e.g. `Californië`<Badge type="feature" text="New in 5.14.12+" />
   - Abbreviated (upper case 2 letters)
 
-### Canadian Provinces {#canadian-provinces}
+#### Canadian Provinces {#canadian-provinces}
 
 - Official Canadian provinces and territories
 - **Provinces - English**
@@ -138,7 +164,7 @@ Stored values always use 24-hour `HH:MM` format, regardless of the label format.
     - Full (translated), e.g. `Colombie-Britannique`<Badge type="feature" text="New in 5.14.12+" />
     - Abbreviated (upper case 2 letters)
 
-### Countries {#countries}
+#### Countries {#countries}
 
 - All world countries
 - **Option Label** and **Option Value** choices:
@@ -146,7 +172,7 @@ Stored values always use 24-hour `HH:MM` format, regardless of the label format.
   - Full (translated), e.g. `Frankrijk`<Badge type="feature" text="New in 5.14.12+" />
   - Abbreviated (upper case 2 letters)
 
-### Regional Subdivisions<Badge type="feature" text="New in 5.17+" /> {#regional-subdivisions}
+#### Regional Subdivisions<Badge type="feature" text="New in 5.17+" /> {#regional-subdivisions}
 
 Generates options for the subdivisions of a selected country. Choose from:
 - **Australia**: States and territories
@@ -158,7 +184,7 @@ Generates options for the subdivisions of a selected country. Choose from:
 
 The **Country** setting determines which list is displayed. When **Option Value** is set to **Identifier**, values include the country prefix, such as `AU-NSW` for _New South Wales_ or `GB-ENG` for _England_.
 
-### Continents<Badge type="feature" text="New in 5.17+" /> {#continents}
+#### Continents<Badge type="feature" text="New in 5.17+" /> {#continents}
 
 Provides seven continent options with these identifiers:
 
@@ -170,10 +196,11 @@ Provides seven continent options with these identifiers:
 - **Oceania** / `OC`
 - **South America** / `SA`
 
-</TabItem>
-<TabItem value="predefined-options-Languages" label="Languages">
+---
 
-### World Languages {#world-languages}
+### Languages
+
+#### World Languages {#world-languages}
 
 - All world languages
 - **Option Label** and **Option Value** choices:
@@ -181,10 +208,11 @@ Provides seven continent options with these identifiers:
   - Full (translated), e.g. `Español`<Badge type="feature" text="New in 5.14.12+" />
   - Abbreviated (lower case 2 letters)
 
-</TabItem>
-<TabItem value="predefined-options-Demographics" label="Demographics">
+---
 
-### Age Ranges<Badge type="feature" text="New in 5.17+" /> {#age-ranges}
+### Demographics
+
+#### Age Ranges<Badge type="feature" text="New in 5.17+" /> {#age-ranges}
 Provides these age groups for surveys and demographic questions:
 
 - **Under 18** / `under-18`
@@ -196,7 +224,7 @@ Provides these age groups for surveys and demographic questions:
 - **65 or older** / `65-plus`
 - **Prefer not to say** / `prefer-not-to-say`
 
-### Company Sizes<Badge type="feature" text="New in 5.17+" /> {#company-sizes}
+#### Company Sizes<Badge type="feature" text="New in 5.17+" /> {#company-sizes}
 Useful for business inquiries, lead qualification, and organizational surveys. Groups companies by employee count:
 
 - **1 employee** / `1`
@@ -208,7 +236,7 @@ Useful for business inquiries, lead qualification, and organizational surveys. G
 - **1,001-5,000** / `1,001-5,000`
 - **5,001 or more employees** / `5001-plus`
 
-### Industries<Badge type="feature" text="New in 5.17+" /> {#industries}
+#### Industries<Badge type="feature" text="New in 5.17+" /> {#industries}
 Provides 20 broad industry categories:
 
 - **Agriculture, Forestry and Fishing**
@@ -231,7 +259,7 @@ Provides 20 broad industry categories:
 - **Wholesale**
 - **Other** / `other`
 
-### Employment Statuses<Badge type="feature" text="New in 5.17+" /> {#employment-statuses}
+#### Employment Statuses<Badge type="feature" text="New in 5.17+" /> {#employment-statuses}
 Useful for demographic and registration forms. Provides these employment categories:
 
 - **Employed full-time** / `full-time`
@@ -245,7 +273,7 @@ Useful for demographic and registration forms. Provides these employment categor
 - **Other** / `other`
 - **Prefer not to say** / `prefer-not-to-say`
 
-### Survey Scales<Badge type="feature" text="New in 5.17+" /> {#survey-scales}
+#### Survey Scales<Badge type="feature" text="New in 5.17+" /> {#survey-scales}
 Provides five-point response scales for surveys and feedback forms. Use the **Survey Scale** setting to choose:
 
 - **Agreement** / _Strongly disagree_, _Disagree_, _Neither agree nor disagree_, _Agree_, _Strongly agree_
@@ -256,10 +284,11 @@ Provides five-point response scales for surveys and feedback forms. Use the **Su
 
 With **Option Value** set to **Identifier**, responses are stored as scores from `1` to `5`.
 
-</TabItem>
-<TabItem value="predefined-options-Elements" label="Craft Elements">
+---
 
-### [Craft Entries](https://craftcms.com/docs/5.x/reference/element-types/entries.html) {#craft-entries}
+### Craft Elements
+
+#### [Craft Entries](https://craftcms.com/docs/5.x/reference/element-types/entries.html) {#craft-entries}
 
 - Filter down by:
   - **Site ID**
@@ -268,7 +297,7 @@ With **Option Value** set to **Identifier**, responses are stored as scores from
 - **Option Label** and **Option Value** choices:
   - ID, Title, Slug, URI, Fields (simple values)
 
-### [Craft Users](https://craftcms.com/docs/5.x/reference/element-types/users.html) {#craft-users}
+#### [Craft Users](https://craftcms.com/docs/5.x/reference/element-types/users.html) {#craft-users}
 
 - Filter down by:
   - **Group**
@@ -276,7 +305,7 @@ With **Option Value** set to **Identifier**, responses are stored as scores from
 - **Option Label** and **Option Value** choices:
   - ID, Username, Email, First Name, Last Name, Full Name, Fields (simple values)
 
-### [Craft Categories](https://craftcms.com/docs/5.x/reference/element-types/categories.html) {#craft-categories}
+#### [Craft Categories](https://craftcms.com/docs/5.x/reference/element-types/categories.html) {#craft-categories}
 
 - Filter down by:
   - **Site ID**
@@ -285,7 +314,7 @@ With **Option Value** set to **Identifier**, responses are stored as scores from
 - **Option Label** and **Option Value** choices:
   - ID, Title, Slug, URI, Fields (simple values)
 
-### [Craft Tags](https://craftcms.com/docs/5.x/reference/element-types/tags.html) {#craft-tags}
+#### [Craft Tags](https://craftcms.com/docs/5.x/reference/element-types/tags.html) {#craft-tags}
 
 - Filter down by:
   - **Site ID**
@@ -294,14 +323,14 @@ With **Option Value** set to **Identifier**, responses are stored as scores from
 - **Option Label** and **Option Value** choices:
   - ID, Title, Slug, URI, Fields (simple values)
 
-### [Craft Assets](https://craftcms.com/docs/5.x/reference/element-types/assets.html) {#craft-assets}
+#### [Craft Assets](https://craftcms.com/docs/5.x/reference/element-types/assets.html) {#craft-assets}
 
 - Filter down by:
   - **Asset Source**
 - **Option Label** and **Option Value** choices:
   - Filename, ID, Fields (simple values)
 
-### [Craft Commerce Products](https://craftcms.com/docs/commerce/5.x/system/products-variants.html) {#craft-commerce-products}
+#### [Craft Commerce Products](https://craftcms.com/docs/commerce/5.x/system/products-variants.html) {#craft-commerce-products}
 
 - Filter down by:
   - **Site ID**
@@ -310,18 +339,10 @@ With **Option Value** set to **Identifier**, responses are stored as scores from
 - **Option Label** and **Option Value** choices:
   - ID, Title, Slug, URI, SKU, Price, Fields (simple values)
 
-</TabItem>
-</Tabs>
-
 ## Convert to Custom Options<Badge type="feature" text="New in 5.0+" /> {#convert-to-custom-options}
 
-Sometimes you need a little more control over the populated data generated by the _Element_ or _Predefined_ options. You can click the **Convert to Custom Options** button at any time to have the generated option data converted to _Custom_ options that can then have its options edited, removed, added, renamed, and reordered.
+Click **Convert to Custom Options** to copy the current Element or Predefined choices into an editable list. You can add, edit, remove, or reorder the choices. From then on, update the list manually as the source changes.
 
-:::danger
-There are potentially negative implications with using this feature:
-
-- Your options data can become out of sync when new elements (e.g. Entries) are added after the fact.
-- If you apply this when there are already existing submissions, renaming option values will orphan submissions relying on the old value name.
-- Be very careful if you attempt to redo this process (e.g. changing back to _Element_ source and grabbing a fresh list of Craft Entries, then converting back to _Custom_). If any existing submissions are relying on old or modified option values, they can become orphaned in the process.
-
+:::warning
+**Keep option values used in existing submissions.** Renaming or removing them can leave older submissions without a matching option. Check those values before editing the list or converting a fresh copy.
 :::

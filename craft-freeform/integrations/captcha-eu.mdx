@@ -1,0 +1,61 @@
+---
+title: Captcha.eu
+description: Set up invisible Captcha.eu verification in Freeform 5.19.1 or later.
+---
+
+import { Badge, BadgeGroup } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+
+# Captcha.eu<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup><Badge type="feature" text="New in 5.19.1+" />
+
+Freeform loads Captcha.eu on the final page of a form and checks the visitor’s solution on your server before accepting the submission.
+
+## Set up the integration
+
+<VerticalStepWrapper>
+<StepMarkdown stepTitle="Register the form domain">
+
+Add the domain that serves your form in the [Captcha.eu dashboard](https://www.captcha.eu/login).
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Configure Captcha.eu in Freeform">
+
+Go to **Freeform → Settings → Integrations → CAPTCHAs → Captcha.eu** in the Craft control panel. Enter that domain’s **Public Key** and **REST Key** in Freeform.
+
+Keep the default **Endpoint** unless Captcha.eu supplies a custom HTTPS endpoint.
+
+Choose whether the integration should be **Enabled by default**, then click **Save**.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Enable Captcha.eu on the form">
+
+Open your form in the builder and select **Integrations → CAPTCHAs → Captcha.eu**. Enable the integration, review its settings, and save the form.
+
+</StepMarkdown>
+<StepMarkdown stepTitle="Test the form">
+
+Submit a test entry from the configured domain.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+## Find and store your keys
+
+Open **Domains** in the Captcha.eu dashboard and select the domain that serves your form. Copy its public key into **Public Key** and its REST key into **REST Key**.
+
+The public key is used in the browser. Keep the REST key on the server. You can reference it with an environment variable such as `$CAPTCHA_EU_REST_KEY`.
+
+## Choose failure settings
+
+- **Display Error Message** lets the visitor retry. Enter a custom message in **Error Message**.
+- **Send to Spam Folder** marks the submission as spam when Captcha.eu rejects a solution.
+
+Missing solutions and unavailable verification show an error so visitors can retry.
+
+To retain flagged entries for review, enable the [Spam Folder](../configuration/settings/spam-protection.mdx#spam-folder-enabled).
+
+## Use a custom headless frontend
+
+Load the [Captcha.eu SDK](https://docs.captcha.eu/install) with the public key and endpoint from the form’s CAPTCHA metadata. Serialize the solution as JSON and submit it using the CAPTCHA name from that metadata.
+
+For response formats and metadata fields, see the [REST API guide](../headless/rest-api.mdx#additional-captchas-in-5191) or the [GraphQL guide](../headless/graphql.mdx#submitting-multiple-captcha-responses).

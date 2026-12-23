@@ -2,6 +2,9 @@ import type { MouseEvent } from 'react';
 import styles from './compare-editions.module.css';
 
 function toggleRow(event: MouseEvent<HTMLElement>) {
+  // Keep nested row toggles from triggering the chart disclosure.
+  event.stopPropagation();
+
   const disclosure = event.currentTarget.closest('details');
   const row = disclosure?.closest('tr');
   if (!disclosure || !row) return;

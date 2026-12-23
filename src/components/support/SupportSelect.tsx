@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect } from 'react';
 import type { ReactFieldRendererProps } from '@solspace/freeform-react';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { craftPluginIcons } from '@site/src/components/layout/pluginListingData';
-import styles from './SupportPage.module.css';
+import SelectPicker from '@site/src/components/forms/SelectPicker';
 
 const subjectIcons: Record<string, string> = {
   'Technical issue or bug': 'M8 9h8v7a4 4 0 0 1-8 0V9Zm1-4 1 2h4l1-2M12 9v11M4 9l4 2m8 0 4-2M3 15h5m8 0h5M4 21l4-3m8 0 4 3',
@@ -47,12 +47,6 @@ function SelectIcon({ handle, value, label = value }: { handle: string; value: s
 }
 
 export default function SupportSelect({ field, form, value, input, errors }: ReactFieldRendererProps) {
-  const [open, setOpen] = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const root = useRef<HTMLDivElement>(null);
-  const trigger = useRef<HTMLButtonElement>(null);
-  const list = useRef<HTMLDivElement>(null);
-  const search = useRef({ text: '', time: 0 });
   const id = String(input.id ?? `freeform-${field.handle}`);
   const allOptions = field.options ?? [];
   const cmsValue = String(form.values.cms ?? '');
@@ -65,8 +59,6 @@ export default function SupportSelect({ field, form, value, input, errors }: Rea
   const choices = options.some((option) => option.value === '')
     ? options
     : [{ value: '', label: field.placeholder || 'Please select...' }, ...options];
-  const selectedIndex = choices.findIndex((option) => option.value === String(value ?? ''));
-  const selected = choices[selectedIndex];
   const disabled = Boolean(input.disabled) || form.isSubmitting;
   const markTouched = () => (input.onBlur as (() => void) | undefined)?.();
 
@@ -74,140 +66,21 @@ export default function SupportSelect({ field, form, value, input, errors }: Rea
     if (blockedSelection) form.setValue(field.handle, '');
   }, [blockedSelection, field.handle, form.setValue]);
 
-  useEffect(() => {
-    if (!open) return;
-    function closeOutside(event: PointerEvent) {
-      if (!root.current?.contains(event.target as Node)) setOpen(false);
-    }
-    document.addEventListener('pointerdown', closeOutside);
-    return () => document.removeEventListener('pointerdown', closeOutside);
-  }, [open]);
-
-  useEffect(() => {
-    if (!open || !list.current) return;
-    const menu = list.current;
-    const option = menu.children[activeIndex] as HTMLElement | undefined;
-    if (!option) return;
-    if (option.offsetTop < menu.scrollTop) menu.scrollTop = option.offsetTop;
-    else if (option.offsetTop + option.offsetHeight > menu.scrollTop + menu.clientHeight) {
-      menu.scrollTop = option.offsetTop + option.offsetHeight - menu.clientHeight;
-    }
-  }, [activeIndex, open]);
-
-  function choose(index: number) {
-    const option = choices[index];
-    if (!option) return;
-    form.setValue(field.handle, option.value);
-    markTouched();
-    setOpen(false);
-    trigger.current?.focus();
-  }
-
-  function onKeyDown(event: KeyboardEvent<HTMLButtonElement>) {
-    if (event.key === 'Tab') {
-      setOpen(false);
-      return;
-    }
-    if (event.key === 'Escape') {
-      if (open) event.preventDefault();
-      setOpen(false);
-      return;
-    }
-    if (event.key === 'Enter' || event.key === ' ') {
-      event.preventDefault();
-      if (open) choose(activeIndex);
-      else {
-        setActiveIndex(Math.max(0, selectedIndex));
-        setOpen(true);
-      }
-      return;
-    }
-    if (['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) {
-      event.preventDefault();
-      if (event.key === 'Home') setActiveIndex(0);
-      else if (event.key === 'End') setActiveIndex(choices.length - 1);
-      else {
-        const direction = event.key === 'ArrowDown' ? 1 : -1;
-        const start = open ? activeIndex : selectedIndex;
-        setActiveIndex(Math.max(0, Math.min(choices.length - 1, start + direction)));
-      }
-      setOpen(true);
-      return;
-    }
-    if (event.key.length === 1 && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      event.preventDefault();
-      const now = Date.now();
-      const text = (now - search.current.time < 600 ? search.current.text : '') + event.key.toLowerCase();
-      search.current = { text, time: now };
-      const start = open ? activeIndex : selectedIndex;
-      const order = choices.map((_, index) => (Math.max(0, start) + index + 1) % choices.length);
-      const match = order.find((index) => choices[index].label.toLowerCase().startsWith(text));
-      if (match !== undefined) {
-        setActiveIndex(match);
-        setOpen(true);
-      }
-    }
-  }
-
   return (
-    <div
-      className={styles.subjectPicker}
-      ref={root}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) {
-          setOpen(false);
-          markTouched();
-        }
-      }}
-    >
-      <input type="hidden" name={String(input.name ?? field.handle)} value={String(value ?? '')} disabled={disabled} />
-      <button
-        className={styles.subjectTrigger}
-        ref={trigger}
-        id={id}
-        type="button"
-        role="combobox"
-        aria-label={field.label}
-        data-placeholder={!selected?.value || undefined}
-        aria-required={Boolean(input.required)}
-        aria-invalid={errors.length > 0}
-        aria-describedby={input['aria-describedby'] as string | undefined}
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-controls={`${id}-options`}
-        aria-activedescendant={open ? `${id}-option-${activeIndex}` : undefined}
-        disabled={disabled}
-        onKeyDown={onKeyDown}
-        onClick={() => {
-          setActiveIndex(Math.max(0, selectedIndex));
-          setOpen(!open);
-        }}
-      >
-        <SelectIcon handle={field.handle} value={selected?.value ?? ''} label={selected?.label} />
-        <span>{selected?.label ?? field.placeholder ?? 'Please select...'}</span>
-        <span className={styles.pickerChevron} aria-hidden="true" />
-      </button>
-      {open && (
-        <div className={styles.subjectMenu} id={`${id}-options`} role="listbox" aria-label={field.label} ref={list}>
-          {choices.map((option, index) => (
-            <div
-              className={styles.subjectOption}
-              id={`${id}-option-${index}`}
-              key={option.value}
-              role="option"
-              aria-selected={option.value === String(value ?? '')}
-              data-active={index === activeIndex || undefined}
-              onPointerMove={() => setActiveIndex(index)}
-              onMouseDown={(event) => event.preventDefault()}
-              onClick={() => choose(index)}
-            >
-              <SelectIcon handle={field.handle} value={option.value} label={option.label} />
-              <span>{option.label}</span>
-              {option.value === String(value ?? '') && <span className={styles.subjectCheck} aria-hidden="true">✓</span>}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+    <SelectPicker
+      id={id}
+      name={String(input.name ?? field.handle)}
+      label={field.label}
+      choices={choices}
+      value={String(value ?? '')}
+      placeholder={field.placeholder || 'Please select...'}
+      disabled={disabled}
+      required={Boolean(input.required)}
+      invalid={errors.length > 0}
+      describedBy={input['aria-describedby'] as string | undefined}
+      onChange={(nextValue) => form.setValue(field.handle, nextValue)}
+      onBlur={markTouched}
+      renderIcon={(option) => <SelectIcon handle={field.handle} value={option.value} label={option.label} />}
+    />
   );
 }

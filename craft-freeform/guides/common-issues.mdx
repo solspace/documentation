@@ -6,66 +6,65 @@ description: Troubleshooting guide for common issues with Freeform 5.x in Craft 
 
 import Admonition from '@theme/Admonition';
 import { Badge, Photo } from '@site/src/components/utils';
-import { FlexCards, AnswerCard, AnswerChecklist } from '@site/src/components/docs';
+import { FlexCards, AnswerCard, AnswerChecklist, SearchableIssues } from '@site/src/components/docs';
 import Icons from '@site/static/icons/cards';
+
+export const issueShortcuts = [
+  {
+    title: 'Installing & Upgrading',
+    description: 'Issues with installing and upgrading Freeform.',
+    icon: Icons.BoxIcon,
+    fullCardLink: '#installing--upgrading',
+  },
+  {
+    title: 'Forms',
+    description: 'Issues with loading and submitting forms.',
+    icon: Icons.ClipboardIcon,
+    fullCardLink: '#forms',
+  },
+  {
+    title: 'Submissions',
+    description: 'Issues with submission data.',
+    icon: Icons.ArchiveIcon,
+    fullCardLink: '#submissions',
+  },
+  {
+    title: 'Emails',
+    description: 'Issues with sending and recieving email notifications.',
+    icon: Icons.OpenLetterIcon,
+    fullCardLink: '#emails',
+  },
+  {
+    title: 'Integrations',
+    description: 'Issues connecting to or sending data to integrations.',
+    icon: Icons.CloudApiIcon,
+    fullCardLink: '#integrations',
+  },
+  {
+    title: 'Control Panel',
+    description: 'Issues in the control panel including form builder.',
+    icon: Icons.ConfigPageIcon,
+    fullCardLink: '#control-panel',
+  },
+  {
+    title: 'Licenses & Renewals',
+    description: 'Common questions regarding licenses and renewals.',
+    icon: Icons.BagIcon,
+    fullCardLink: '#licenses--renewals',
+  }
+];
 
 # Common Issues & Questions
 
 Check out this documentation resource to troubleshoot common problems or find answers to common questions.
 
 :::tip
-[Quick troubleshooting the most commonly reported issues with your form's appearance, behavior, or submission of the form on the front end.](./guide/troubleshooting-form-issues.mdx)
+[Troubleshoot form issues](./guide/troubleshooting-form-issues.mdx)
 :::
 
-<FlexCards
-  navCards
-  items={[
-    {
-      title: 'Installing & Upgrading',
-      description: 'Issues with installing and upgrading Freeform.',
-      icon: Icons.BoxIcon,
-      fullCardLink: '#installing--upgrading',
-    },
-    {
-      title: 'Forms',
-      description: 'Issues with loading and submitting forms.',
-      icon: Icons.ClipboardIcon,
-      fullCardLink: '#forms',
-    },
-    {
-      title: 'Submissions',
-      description: 'Issues with submission data.',
-      icon: Icons.ArchiveIcon,
-      fullCardLink: '#submissions',
-    },
-    {
-      title: 'Emails',
-      description: 'Issues with sending and recieving email notifications.',
-      icon: Icons.OpenLetterIcon,
-      fullCardLink: '#emails',
-    },
-    {
-      title: 'Integrations',
-      description: 'Issues connecting to or sending data to integrations.',
-      icon: Icons.CloudApiIcon,
-      fullCardLink: '#integrations',
-    },
-    {
-      title: 'Control Panel',
-      description: 'Issues in the control panel including form builder.',
-      icon: Icons.ConfigPageIcon,
-      fullCardLink: '#control-panel',
-    },
-    {
-      title: 'Licenses & Renewals',
-      description: 'Common questions regarding licenses and renewals.',
-      icon: Icons.BagIcon,
-      fullCardLink: '#licenses--renewals',
-    }
-  ]}
-/>
+<SearchableIssues shortcuts={<FlexCards navCards items={issueShortcuts} /> }>
 
-<div className="common-issues">
+<section>
 
 ## Installing & Upgrading
 
@@ -111,6 +110,10 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 
+</section>
+
+<section>
+
 ## Forms
 
 <details>
@@ -134,7 +137,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              Have you checked the Freeform <a href="../../configuration/settings/#error-log">Error Log</a> page (<i>Freeform</i> → <i>Settings</i> → <i>Error Log</i>)? The Freeform error log is physically located in the same place as the Craft logs (<code>/storage/logs/freeform.log</code>). If there are no logged errors, the Error Log page will not show any errors, and you will likely not see the Freeform error log file.
+              Check <a href="../guide/troubleshooting-form-issues/#start-with-activity-log">Activity Log</a> for validation, spam, or system events around the submission. If your site uses Classic Logging, check the <a href="../../configuration/settings/logs/#error-log">Error Log</a> under <b>Freeform → Settings → Logging</b>.
             </span>
           ),
         },
@@ -162,7 +165,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              Do you have Javascript enabled for your browser? If you don't, and you're using Freeform's built-in <a href="../../forms/spam-protection/#javascript-test">Javascript Test</a> feature, it won't submit the form successfully.
+              Do you have Javascript enabled for your browser? If you don't, and you're using Freeform's built-in <a href="../../integrations/javascript-test/">JavaScript Test</a> feature, it won't submit the form successfully.
             </span>
           ),
         },
@@ -183,7 +186,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              Try disabling the <a href="../../forms/spam-protection/">Spam Honeypot</a> feature ( <i>CP</i> → <i>Freeform</i> → <i>Settings</i> → <i>Spam Settings</i> and set <b>Spam Protection</b> setting to disabled) and test again.
+              Try disabling <a href="../../integrations/honeypot/">Honeypot</a> on the affected form under <b>Integrations → Spam Blocking</b>, then test again.
             </span>
           ),
         },
@@ -324,6 +327,10 @@ Check out this documentation resource to troubleshoot common problems or find an
   </details>
 </details>
 
+</section>
+
+<section>
+
 ## Submissions
 
 <details>
@@ -358,6 +365,10 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 
+</section>
+
+<section>
+
 ## Emails
 
 <details>
@@ -366,7 +377,7 @@ Check out this documentation resource to troubleshoot common problems or find an
   How come email notifications are not sending out when a form is submitted?
 
   <AnswerCard>
-    The most common issue users run into is email notifications not sending out properly. Most commonly, this is due to a syntax error in their notification template, or an email server configuration issue. Here's a checklist to go through and see if any of them might be at play:
+    Start with [Activity Log](./guide/troubleshooting-form-issues.mdx#start-with-activity-log) to see whether Freeform processed the submission and handed the notification to the mailer. Follow the [missing emails walkthrough](./guide/troubleshooting-form-issues.mdx#missing-emails) to check notification rules, the queue, and mail delivery.
     <AnswerChecklist
       items={[
         {
@@ -385,7 +396,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              Have you checked the Freeform <a href="../../configuration/settings#error-log">Error Log</a> page (<i>Freeform</i> → <i>Settings</i> → <i>Error Log</i>)? The Freeform error log is physically located in the same place as the Craft logs (<code>/storage/logs/freeform.log</code>). If there are no logged errors, the Error Log page will not show any errors, and you will likely not see the Freeform error log file.
+              If your site uses Classic Logging, check the <a href="../../configuration/settings/logs/#email-log">Email Log</a> for notification errors.
             </span>
           ),
         },
@@ -444,7 +455,7 @@ Check out this documentation resource to troubleshoot common problems or find an
         {
           text: (
             <span>
-              If using HTML files for your email notification templates, <a href="../../configuration/settings/#email-templates">verify that your Directory Path setting is correct</a>. This can be a common issue if you're switching between dev/staging/production environments.
+              If using HTML files for your email notification templates, <a href="../../configuration/settings/template-manager/#email-templates">verify that your Directory Path setting is correct</a>. This can be a common issue if you're switching between dev/staging/production environments.
             </span>
           ),
         },
@@ -520,6 +531,10 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 
+</section>
+
+<section>
+
 ## Integrations
 
 <details>
@@ -528,12 +543,12 @@ Check out this documentation resource to troubleshoot common problems or find an
   My submission data is not being sent to the API integration I have selected and mapped out.
 
   <AnswerCard>
-    The most common reason why data doesn't get sent to an API integration is because of a field mapping error, whether it's a required field on the API integration side that isn't being fulfilled on the Freeform submission, or the data formatting not matching expectations, etc. Try going through the following checklist:
+    Start with [Activity Log](./guide/troubleshooting-form-issues.mdx#start-with-activity-log) to see whether Freeform attempted delivery. Follow the [missing integration deliveries walkthrough](./guide/troubleshooting-form-issues.mdx#missing-integration-deliveries) to check the connection, rules, queue, and field mappings.
 
     <AnswerChecklist items={[  {
       text: (
         <span>
-          Have you checked the Freeform <a href="../../configuration/settings/#error-log">Error Log</a> page (<i>Freeform</i> → <i>Settings</i> → <i>Error Log</i>)? The Freeform error log is physically located in the same place as the Craft logs (<code>/storage/logs/freeform.log</code>). If there are no logged errors, the Error Log page will not show any errors, and you will likely not see the Freeform error log file.
+          If your site uses Classic Logging, check the <a href="../../configuration/settings/logs/#integrations-log">Integrations Log</a> for delivery errors.
         </span>
       )
     },
@@ -610,6 +625,10 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 
+</section>
+
+<section>
+
 ## Control Panel
 
 <details>
@@ -645,12 +664,12 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 <details>
-  <summary>Error when deleting submissions</summary>
+  <summary>Error when deleting submissions migrated from Craft 2</summary>
 
   I am getting an error like `Class 'Freeform_Submission' not found` while trying to delete submissions in the control panel.
 
   <AnswerCard>
-    This is very likely due to a migration from Freeform for _Craft 2_ missing this part on old submissions. This will need to be resolved manually by updating all instances of `Freeform_Submission` (Craft 2 style) in the **type** column of your Craft **elements** database to `Solspace\Freeform\Elements\Submission` (Craft 3+ style). Be sure to back up your database first.
+    This legacy migration issue occurs when old submissions still reference the Craft 2 `Freeform_Submission` element type. Back up the database and contact [Solspace Support](/support/) for help repairing the affected records.
   </AnswerCard>
 </details>
 <details>
@@ -674,6 +693,10 @@ Check out this documentation resource to troubleshoot common problems or find an
     It could be caused by a migration during a Freeform update. If this just happened after updating Freeform, try fully restoring your database using the backup you created before initiating the update again. A failed migration may leave the database partially changed or other migrations may have occurred. Downgrading to an earlier version could corrupt the database and make it unrecoverable.
   </AnswerCard>
 </details>
+
+</section>
+
+<section>
 
 ## Licenses & Renewals
 
@@ -740,4 +763,6 @@ Check out this documentation resource to troubleshoot common problems or find an
   </AnswerCard>
 </details>
 
-</div>
+</section>
+
+</SearchableIssues>

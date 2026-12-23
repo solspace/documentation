@@ -81,6 +81,47 @@ const config: Config = {
           routeBasePath: '/craft/freeform',
           path: './craft-freeform',
           sidebarPath: './sidebars.ts',
+          async sidebarItemsGenerator(args) {
+            const sidebar = await args.defaultSidebarItemsGenerator(args);
+            if (args.version.versionName !== 'current') {
+              return sidebar;
+            }
+
+            const docsById = new Map(args.docs.map((doc) => [doc.id, doc]));
+            const collator = new Intl.Collator('en', { sensitivity: 'base' });
+
+            return sidebar.map((item) => {
+              if (item.type !== 'category' || item.link?.type !== 'doc' || item.link.id !== 'integrations/index') {
+                return item;
+              }
+
+              const { items } = item;
+              // Keep explicitly positioned docs first, then sort by visible label.
+              function getLabel(child: (typeof items)[number]) {
+                if (child.type === 'doc') {
+                  return child.label ?? docsById.get(child.id)?.title ?? child.id;
+                }
+                return 'label' in child ? child.label ?? '' : '';
+              }
+
+              function getPosition(child: (typeof items)[number]) {
+                return child.type === 'doc'
+                  ? docsById.get(child.id)?.sidebarPosition ?? Infinity
+                  : Infinity;
+              }
+
+              return {
+                ...item,
+                items: [...items].sort((a, b) => {
+                  const aPosition = getPosition(a);
+                  const bPosition = getPosition(b);
+                  return aPosition === bPosition
+                    ? collator.compare(getLabel(a), getLabel(b))
+                    : aPosition - bPosition;
+                }),
+              };
+            });
+          },
           admonitions: {
             keywords: ['youtube', 'guide'],
             extendDefaults: true,

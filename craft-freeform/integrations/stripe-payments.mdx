@@ -1,10 +1,9 @@
 ---
 title: 'Stripe Payments'
-sidebar_position: 34
 description: Stripe Payments integration for Freeform 5.x in Craft CMS.
 ---
 
-import Player from 'react-player';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import { VerticalStepWrapper, StepMarkdown, FlexCards } from '@site/src/components/docs';
@@ -13,13 +12,13 @@ import Icons from '@site/static/icons/cards';
 
 # Stripe Payments<Badge type="pro" text="Pro" /><Badge type="feature" text="Improved in 5.0+" />
 
-<Player
+<DocsVideo
   url={ require('@site/static/videos/craft/freeform/v5/stripe-payments.mp4').default }
-  muted loop playing width="100%" height="100%"
+  width="100%" height="100%"
 />
 
 :::tip
-[Check out our guide for creating a Donation form with Stripe.](../guides/guide/stripe-donation-payment.mdx)
+[Create a donation form with Stripe](../guides/guide/stripe-donation-payment.mdx)
 :::
 
 <FlexCards
@@ -291,7 +290,7 @@ This policy concerns secret API keys (`sk_live_...`), not publishable keys (`pk_
 ### Setting up the Form
 
 :::tip
-[Check out our guide for creating a Donation form with Stripe.](../guides/guide/stripe-donation-payment.mdx)
+[Create a donation form with Stripe](../guides/guide/stripe-donation-payment.mdx)
 :::
 
 Setting up your form to collect payments will generally consist of the following:
@@ -381,6 +380,23 @@ Setting up your form to collect payments will generally consist of the following
     ```
   </StepMarkdown>
 </VerticalStepWrapper>
+
+### Sales tax {#sales-tax}
+
+Freeform’s built-in Stripe integration does not calculate or add sales tax for
+one-time payments or subscriptions. Mapping **ZIP** or other address fields
+sends them to Stripe as customer information. Enabling Stripe Tax in the
+Dashboard does not enable automatic tax for Freeform payments.
+
+If you need to collect tax, use a checkout that supports it, or calculate tax
+server-side in your payment implementation before charging. Test the tax and
+total with a representative customer address before going live.
+[Stripe Tax for custom payment flows](https://docs.stripe.com/tax/payment-intent) and
+[Stripe Tax for subscriptions](https://docs.stripe.com/tax/subscriptions) cover the two payment types.
+
+Starting January 1, 2027, California sales and use tax generally applies to
+qualifying digital products, including certain software and SaaS.
+[California’s tax guide for digital products](https://cdtfa.ca.gov/industry/retailers-and-purchasers-of-digital-products/).
 
 ### Configuring Payment Methods
 

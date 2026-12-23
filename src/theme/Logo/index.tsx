@@ -6,6 +6,7 @@ import { useThemeConfig, type NavbarLogo } from '@docusaurus/theme-common';
 import ThemedImage from '@theme/ThemedImage';
 import type { Props } from '@theme/Logo';
 import { useLocation } from '@docusaurus/router';
+import { calendarLogo } from '@site/src/components/docs/calendarBrand';
 
 const platformIcons = {
   Craft: 'logos/icons/craft-mark.svg',
@@ -33,7 +34,7 @@ const logos: LogoItem[] = [
     latestVersionSlug: '/craft/calendar/v5',
     title: 'Calendar',
     platform: 'Craft',
-    src: 'logos/icons/calendar.png',
+    src: calendarLogo,
   },
   {
     pathname: '/craft/ai-assistant',
@@ -67,7 +68,7 @@ const logos: LogoItem[] = [
     latestVersionSlug: '/expressionengine/calendar/v5',
     title: 'Calendar',
     platform: 'ExpressionEngine',
-    src: 'logos/icons/calendar.png',
+    src: calendarLogo,
   },
 ];
 

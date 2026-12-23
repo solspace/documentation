@@ -4,6 +4,7 @@ import axios from 'axios';
 import chalk from 'chalk';
 import { Joi } from '@docusaurus/utils-validation';
 import { LoadContext, Plugin } from '@docusaurus/types';
+import { localizeChangelogLinks } from './localize-changelog-links';
 
 // Define types
 interface Content {
@@ -45,7 +46,7 @@ const PluginOptionSchema = Joi.object({
 });
 
 // Helper transformer function
-function transformer(content: Content, data: string): string {
+function transformer(content: Content, data: string, siteUrl: string): string {
   const versionStr = `## ${content.version}.`;
   const lines = data.split('\n');
   const filteredLines = [];
@@ -65,7 +66,7 @@ function transformer(content: Content, data: string): string {
     }
   }
 
-  let filteredData = filteredLines.join('\n');
+  let filteredData = localizeChangelogLinks(filteredLines.join('\n'), siteUrl);
 
   // Remove [CRITICAL] text
   filteredData = filteredData.replace(/\s?\[CRITICAL\]/g, '');
@@ -164,7 +165,6 @@ export default function pluginSitemap(
     const contentsList = getContents();
 
     for (const content of contentsList) {
-      const trans = content.transform || transformer;
       const { data } = await axios.get(content.url);
       const filePath = join(context.siteDir, content.saveDir, content.file);
 
@@ -177,7 +177,10 @@ export default function pluginSitemap(
       }
 
       // Write the new content to the file
-      writeFileSync(filePath, trans(content, data));
+      const transformed = content.transform
+        ? content.transform(content, data)
+        : transformer(content, data, context.siteConfig.url);
+      writeFileSync(filePath, transformed);
     }
   }
 

@@ -1,4 +1,5 @@
 import siteConfig from '@generated/docusaurus.config';
+import symfonyExpression from '../utils/lang/prism-symfony-expression';
 
 export default function prismIncludeLanguages(PrismObject) {
   const {
@@ -13,6 +14,7 @@ export default function prismIncludeLanguages(PrismObject) {
   // You can mutate PrismObject: registering plugins, deleting languages... As
   // long as you don't re-assign it
   globalThis.Prism = PrismObject;
+  PrismObject.languages['symfony-expression'] = symfonyExpression;
 
   additionalLanguages.forEach((lang) => {
     if (lang === 'twig') {
@@ -26,8 +28,19 @@ export default function prismIncludeLanguages(PrismObject) {
 
   // Shell transcripts use Bash for the command and a separate grammar for output.
   require('prismjs/components/prism-bash');
+  const bash = PrismObject.languages.bash;
+
+  // Recognize project CLI commands omitted from Prism's default Bash grammar.
+  bash.function = [
+    bash.function,
+    {
+      pattern: /(^|[\s;|&]|[<>]\()(?:php|\.\/craft|craft|ddev|claude|codex|npx)(?=$|[)\s;|&])/,
+      lookbehind: true,
+    },
+  ];
+
   // Prism's default Bash pattern skips hyphenated options such as --age-in-days.
-  PrismObject.languages.bash.parameter.pattern = /(^|\s)-{1,2}(?:\w+:[+-]?)?\w+(?:[.-]\w+)*(?=[=\s]|$)/;
+  bash.parameter.pattern = /(^|\s)-{1,2}(?:\w+:[+-]?)?\w+(?:[.-]\w+)*(?=[=\s]|$)/;
   require('prismjs/components/prism-shell-session');
 
   const shellSession = PrismObject.languages['shell-session'];

@@ -68,6 +68,21 @@ $ GIT_USER=<Your GitHub username> pnpm deploy
 
 If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
 
+### Add a Freeform What's New post
+
+Add an MDX file to `craft-freeform/whats-new/` with a stable filename, a
+`title`, a short `description`, and `sidebar_position` set to the negative
+release or announcement date in `YYYYMMDD` format. For example, use
+`-20261129` for November 29, 2026. The archive and sidebar list posts newest
+first. Include the release date and link to feature docs and the relevant
+changelog entry. Follow an existing post for the shared `ReleaseStory` header
+and `sidebar_custom_props`. Use a benefit-led `headline` and a `date` in
+`YYYY-MM-DD` format. Add a product image with `cover` and `coverAlt`, or use
+`featureMedia` for a video. Add captions to supporting media within the post.
+Pass the secondary features to
+`ReleaseStory` as `highlights` with a label, short description, section anchor, and icon. Use the
+official field icon when a card describes a field type.
+
 ### Update Changelogs
 
 Fetch the configured plugins' `CHANGELOG.md` files from GitHub and regenerate their

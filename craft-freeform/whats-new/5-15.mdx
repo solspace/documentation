@@ -1,0 +1,116 @@
+---
+title: Freeform 5.15
+description: Compare forms with A/B Testing and try Create with AI through SolspaceAI. Add file uploads to Table fields and explore Source URL tracking, Friendly Captcha, and Brevo.
+sidebar_position: -20260330
+hide_title: true
+hide_table_of_contents: true
+hide_developer_support: true
+sidebar_custom_props:
+  headline: Find out which form performs better
+  date: '2026-03-30'
+  cover: /img/craft/freeform/v5/feature/ab-testing-demo-poster.webp
+  coverAlt: Freeform’s A/B testing dashboard with results for two form variants.
+---
+
+import ReleaseStory from './ReleaseStory';
+import ReleaseFeatureColumns from './ReleaseFeatureColumns';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
+import { IntegrationCards } from '@site/src/components/docs';
+import { captchaIntegrations, integrationGroups } from '../integrations/catalog';
+import styles from './releases.module.css';
+
+export const integrations515 = [...integrationGroups.ai, ...captchaIntegrations, ...integrationGroups.emailMarketing]
+  .filter(({ icon }) => ['solspace-ai', 'friendly-captcha', 'brevo'].includes(icon))
+  .map((item) => ({
+    ...item,
+    link: `/craft/freeform/v5/integrations/${item.link.slice(2)}#setup-instructions`,
+  }));
+
+<ReleaseStory highlights={[
+  { label: 'Build forms with AI', description: 'Start with a prompt, then edit the generated form.', href: '#build-a-form-from-a-description', icon: '/icons/cards/wand-ai.svg' },
+  { label: 'Uploads and tracking', description: 'Accept uploads in Table fields and track where submissions came from.', href: '#more-control-over-submissions', icon: '/icons/cards/page.svg' },
+  { label: 'New integrations', description: 'Connect SolspaceAI, Friendly Captcha, or Brevo.', href: '#new-integrations', icon: '/icons/cards/relation.svg' },
+]}>
+
+## Compare two versions of a form
+
+Use [A/B Testing](../forms/ab-testing.mdx) to split traffic between form variants and compare how they perform. Try a shorter version against your current form, then review the results before choosing which version to keep.
+
+</ReleaseStory>
+
+## Build a form from a description
+
+Start with a plain-language prompt in [Create with AI](../forms/builder/create-with-ai.mdx). For example, ask for a workshop registration form that collects each attendee’s name, email, and preferred session. Freeform turns your prompt into a draft with editable fields, so you can refine the layout and field settings in the builder before publishing.
+
+The 5.15 series also introduces the [SolspaceAI integration](../integrations/solspace-ai.mdx) with a free trial.
+
+<div className={styles.releaseProseWidth}>
+
+:::info
+
+**Freeform 5.17.0** extended Create with AI to [recreate an existing form from a PDF or image](/craft/freeform/v5/whats-new/5-17/#start-with-a-form-you-already-have). You can attach a file and add instructions for what to keep or change.
+
+:::
+
+</div>
+
+<figure className={`${styles.releaseFigure} max-w-3xl`}>
+  <DocsVideo
+    framed
+    url="/videos/craft/freeform/v5/ai-form-demo.mp4"
+    width="100%"
+    height="auto"
+    style={{ aspectRatio: '1600 / 1000' }}
+    config={{ file: { attributes: {
+      'aria-label': 'Create with AI turns a workshop registration screenshot and a prompt into an editable Freeform draft.',
+      poster: '/img/craft/freeform/v5/feature/ai-form-demo-poster.webp',
+    } } }}
+  />
+  <figcaption>The walkthrough shows Create with AI turning a workshop registration screenshot into an editable form in 5.17.</figcaption>
+</figure>
+
+## More control over submissions
+
+Freeform 5.15 gives you more control over what visitors submit, where they go afterward, and how you track where submissions came from.
+
+<ReleaseFeatureColumns items={[
+  {
+    title: 'File uploads in tables',
+    description: 'Add a File Upload column to a Table field so visitors can attach a file to each row, such as a receipt for each expense.',
+    href: '/craft/freeform/v5/forms/fields/table/#settings',
+    icon: '/icons/fields/file-upload.svg',
+    iconTone: 'muted',
+  },
+  {
+    title: 'Craft Entry redirects',
+    description: 'Choose a Craft entry as the success destination to send visitors to its URL after they submit.',
+    href: '/craft/freeform/v5/forms/builder/settings/#success--errors',
+    icon: '/icons/cards/pages.svg',
+    iconTone: 'orange',
+  },
+  {
+    title: 'Source URL tracking',
+    description: 'See which page each submission came from, even when the same form appears on multiple pages.',
+    href: '/craft/freeform/v5/templates/objects/submission/#sourceurl',
+    icon: '/icons/cards/url-parameter-tracking.svg',
+  },
+]} />
+
+The [URL Parameter Tracking integration](../integrations/url-parameter-tracking.mdx) also gained cookie storage for tracking values.
+
+<section className={styles.secondaryBand} aria-labelledby="new-integrations">
+
+## New integrations
+
+**5.15.0** brings AI-powered form creation with SolspaceAI. **5.15.10** adds Friendly Captcha for spam protection, and **5.15.17** adds Brevo for sending contacts to mailing lists.
+
+<IntegrationCards layout="catalog" catalogAlign="start" items={integrations515} />
+
+</section>
+
+## More in the 5.15 series
+
+- **5.15.23** adds a **Form Access Delegation** permission, so authorized non-admin users can grant access to individual forms.
+- **5.15.27** adds custom cron schedules for export notifications.
+
+See the [full 5.15 changelog](../setup/changelog.mdx#51529).
