@@ -1,0 +1,31 @@
+---
+title: Exporting Events in Twig
+sidebar_label: ICS Export
+sidebar_position: 4
+slug: /templates/queries/export
+description: Export Calendar 6 event queries to ICS from a Twig template.
+---
+
+# Exporting Events in Twig
+
+Use `craft.calendar.export()` in Calendar Pro to generate an ICS download from an [event query](./queries.mdx). Pass the query itself and let Calendar format recurring dates, edits, and cancellations. Create a Craft route for the template so visitors can open the download.
+
+## Parameters
+
+Pass an event query as the first argument. The second argument accepts these options:
+
+- `site` selects a Craft site by handle for localized event data.
+- `timezone` overrides the calendar’s ICS timezone for the download, for example `America/New_York`. A floating timezone lets the receiving app interpret the supplied wall-clock time locally.
+
+## Usage in templates
+
+```twig
+{%- set events = craft.calendar.events({
+    calendar: 'workshops',
+    rangeStart: 'today',
+    rangeEnd: '+1 year',
+}) -%}
+{{- craft.calendar.export(events, {timezone: 'America/New_York'}) -}}
+```
+
+For a subscription URL that stays up to date, see [ICS Subscriptions](../../events/exporting.mdx#ics-subscriptions).

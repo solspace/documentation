@@ -1,0 +1,57 @@
+---
+title: Calendar Views
+sidebar_position: 3
+slug: /templates/queries/month
+description: Build month, week, day, and hour views with Calendar 6 collection helpers in Twig.
+---
+
+# Calendar Views
+
+The date-view helpers return collections of [occurrences](./occurrences.mdx). Use a view when your layout needs calendar periods and navigation dates. Use an [occurrence query](./occurrences.mdx#occurrence-query) for a flat list or an explicit date range.
+
+## Parameters
+
+| Helper | Returns | Iterate over it to get |
+| --- | --- | --- |
+| `craft.calendar.month()` | Month collection | Weeks in the month grid, including spillover cells. |
+| `craft.calendar.week()` | Week collection | Days in the week. |
+| `craft.calendar.day()` | Day collection | Hour buckets, grouped by the start hour of each occurrence. |
+| `craft.calendar.hour()` | Hour collection | Read `hour.occurrences` for the result list. |
+
+The helpers default to the current period. For a custom date range or filters such as site, calendar, and cancellation status, use [`craft.calendar.occurrences()`](./occurrences.mdx#occurrence-query).
+
+## Collection properties and methods {#properties}
+
+| Property | Value |
+| --- | --- |
+| `date`, `startDate`, `endDate` | The period’s date and boundaries as [date objects](./queries.mdx#date-object). |
+| `previousDate`, `nextDate` | Dates one interval before or after the period. |
+| `occurrences`, `occurrenceCount` | Scheduled dates in the collection and their count. |
+| `allDayOccurrences`, `timedOccurrences` | All-day and timed subsets. Use `allDayOccurrenceCount` or `timedOccurrenceCount` for their counts. |
+
+Use `containsDate(date)` to check whether a date belongs to the period, and `dateRange(before, after)` to get navigation dates at the collection’s interval.
+
+## Usage in templates
+
+Iterate through the month, week, and day collections to build a grid. In Calendar 6, loop through `day.occurrences` to use the dates and content specific to each occurrence.
+
+```twig
+{% set month = craft.calendar.month() %}
+
+{% for week in month %}
+    <div class="calendar-week">
+        {% for day in week %}
+            <section>
+                <h3>{{ day.date|date('M j') }}</h3>
+                {% for occurrence in day.occurrences %}
+                    {% if not occurrence.cancelled %}
+                        <p>{{ occurrence.content.title }}</p>
+                    {% endif %}
+                {% endfor %}
+            </section>
+        {% endfor %}
+    </div>
+{% endfor %}
+```
+
+For a schedule without a grid, see [listing event occurrences](./occurrences.mdx#usage-in-templates). For an interactive browser calendar, see [FullCalendar](../../guides/templating/fullcalendar.mdx).

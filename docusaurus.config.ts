@@ -516,6 +516,39 @@ const config: Config = {
             from: '/craft/freeform/v5/guides/database-integrity/',
             to: '/craft/freeform/v5/configuration/console-commands/#repair-database-foreign-keys',
           },
+          {
+            from: '/craft/calendar/v6/templates/queries/event/',
+            to: '/craft/calendar/v6/templates/queries/events/#usage-in-templates',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/event/',
+            to: '/craft/calendar/v6/templates/queries/events/#event-object',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/date/',
+            to: '/craft/calendar/v6/templates/queries/events/#date-object',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/duration/',
+            to: '/craft/calendar/v6/templates/queries/events/#duration-object',
+          },
+          {
+            from: [
+              '/craft/calendar/v6/templates/queries/week/',
+              '/craft/calendar/v6/templates/queries/day/',
+              '/craft/calendar/v6/templates/queries/hour/',
+            ],
+            to: '/craft/calendar/v6/templates/queries/month/#parameters',
+          },
+          {
+            from: [
+              '/craft/calendar/v6/templates/objects/month/',
+              '/craft/calendar/v6/templates/objects/week/',
+              '/craft/calendar/v6/templates/objects/day/',
+              '/craft/calendar/v6/templates/objects/hour/',
+            ],
+            to: '/craft/calendar/v6/templates/queries/month/#properties',
+          },
         ],
       },
     ],

@@ -12,7 +12,7 @@ The _Solspace Calendar_ add-on is very powerful and flexible, and therefore comp
 
 ## Choose your workflow
 
-- **Publish events** with an [event calendar](../calendars/index.mdx#event-calendar-settings), then use [Events](../events/index.mdx) to create content and [Twig](../templates/queries/events.mdx) to render it.
+- **Publish events** with an [event calendar](../calendars/index.mdx#event-calendar-settings), then use [Events](../events/index.mdx) to create content and [Twig](../templates/events/queries.mdx) to render it.
 - **Take bookings** with a [booking calendar](../bookings/availability.mdx). Staff review requests in [Managing Bookings](../bookings/managing-bookings.mdx), and visitors use a [booking form](../templates/bookings/forms.mdx).
 - **Use both** by creating calendars of each type. Choose the visible workflows in [Settings → General](../configuration/settings.mdx#general-settings) and grant permissions for each workflow separately.
 
@@ -34,13 +34,13 @@ Calendar includes the following template queries:
 
 ### calendar.events
 
-The [calendar.events](../templates/queries/events.mdx) template query allows you to display lists of Calendar Event elements. You can filter events by calendars, authors, statuses, date fields, custom fields, and more.
+The [calendar.events](../templates/events/queries.mdx) template query allows you to display lists of Calendar Event elements. You can filter events by calendars, authors, statuses, date fields, custom fields, and more.
 
 It would be most common to use this template query when you want the actual Event element records. If you need each generated recurring date in chronological order, use `calendar.occurrences`.
 
 ### calendar.occurrences
 
-The [calendar.occurrences](../templates/queries/events.mdx#occurrence-query) template query allows you to display generated event occurrences ordered chronologically. Calendar 6 stores occurrences in dedicated occurrence tables, so this is the preferred query for date-range calendar views, upcoming event lists, and specific recurrence detail pages.
+The [calendar.occurrences](../templates/events/occurrences.mdx#occurrence-query) template query allows you to display generated event occurrences ordered chronologically. Calendar 6 stores occurrences in dedicated occurrence tables, so this is the preferred query for date-range calendar views, upcoming event lists, and specific recurrence detail pages.
 
 ### calendar.calendars
 
@@ -52,29 +52,29 @@ The [calendar.calendar](../templates/queries/calendar.mdx) template query simply
 
 ### calendar.month
 
-The [calendar.month](../templates/queries/month.mdx) template query lets you to display a traditional month calendar grid view for a specified month, or the current month. It comes ready to go with nested week, day and hour lists, event lists and queries that help you create the full month view table. It also automatically knows to make sure each week at the beginning and end of the month is displayed as full week with the previous and next months overflowing. For example, if the current month is **March**, and **March 1st** starts on **Tuesday**, [calendar.month](../templates/queries/month.mdx) will automatically include **Sunday & Monday** of **February** at the beginning of the month table.
+The [calendar.month](../templates/events/views.mdx) template query lets you to display a traditional month calendar grid view for a specified month, or the current month. It comes ready to go with nested week, day and hour lists, event lists and queries that help you create the full month view table. It also automatically knows to make sure each week at the beginning and end of the month is displayed as full week with the previous and next months overflowing. For example, if the current month is **March**, and **March 1st** starts on **Tuesday**, [calendar.month](../templates/events/views.mdx) will automatically include **Sunday & Monday** of **February** at the beginning of the month table.
 
 The result is that your calendar full month view will feel and look similar to _Apple Calendar_ or _Google Calendar_, etc.
 
 ### calendar.week
 
-The [calendar.week](../templates/queries/week.mdx) template query lets you display a week view of events for a specified week, or the current week. It comes ready to go with nested day and hour lists, event lists and queries to assist with formatting. It also automatically knows to make sure each week is displayed as full week.
+The [calendar.week](../templates/events/views.mdx) template query lets you display a week view of events for a specified week, or the current week. It comes ready to go with nested day and hour lists, event lists and queries to assist with formatting. It also automatically knows to make sure each week is displayed as full week.
 
-The result is that you're able to construct a week view calendar that can look somewhat similar to _Apple Calendar_ or _Google Calendar_, etc.
+The result is that you're able to build a week view with the dates and content of individual occurrences.
 
 ### calendar.day
 
-The [calendar.day](../templates/queries/day.mdx) template query lets you to display a full day view of events for a specified day, or the current day / today. It comes ready to go with a nested hour list, event lists and queries to assist with formatting.
+The [calendar.day](../templates/events/views.mdx) template query lets you to display a full day view of events for a specified day, or the current day / today. It comes ready to go with a nested hour list, event lists and queries to assist with formatting.
 
-The result is that you're able to construct a day view calendar that can look somewhat similar to _Apple Calendar_ or _Google Calendar_, etc.
+The result is that you're able to build a day view with the dates and content of individual occurrences.
 
 ### calendar.hour
 
-The [calendar.hour](../templates/queries/hour.mdx) template query lets you display events for a specific hour of the day. It comes ready to go with an event list and queries to assist with formatting.
+The [calendar.hour](../templates/events/views.mdx) template query lets you display events for a specific hour of the day. It comes ready to go with an event list and queries to assist with formatting.
 
 ### calendar.export
 
-The [calendar.export](../templates/queries/export.mdx) template query is available for event exporting purposes. It outputs an **ICS** compatible file, which can then be imported into other programs such as _Google Calendar_, _Apple Calendar_, _Microsoft Outlook_, etc.
+The [calendar.export](../templates/events/export.mdx) template query is available for event exporting purposes. It outputs an **ICS** compatible file, which can then be imported into other programs such as _Google Calendar_, _Apple Calendar_, _Microsoft Outlook_, etc.
 
 This query contains pre-formatted info, so you just need to specify the template query and apply some parameters and link to it. When the template that contains this query is accessed, the browser will instantly provide users with a download dialog of an **ICS** file.
 
@@ -82,11 +82,11 @@ This query contains pre-formatted info, so you just need to specify the template
 
 Calendar 6 stores generated occurrences in dedicated occurrence tables and refreshes them when events are saved. This makes date-range queries more reliable and gives each occurrence a stable occurrence key while the event itself remains a single Craft element.
 
-Use an [event query](../templates/queries/events.mdx) when you want the parent Craft elements and an [occurrence query](../templates/queries/events.mdx#occurrence-query) when each result should represent one date. Occurrence content falls back to the parent event wherever a field has not been overridden.
+Use an [event query](../templates/events/queries.mdx) when you want the parent Craft elements and an [occurrence query](../templates/events/occurrences.mdx#occurrence-query) when each result should represent one date. Occurrence content falls back to the parent event wherever a field has not been overridden.
 
 ## Getting around recurrence date limitations on event detail pages {#getting-around-recurrence-date-limitations-on-event-detail-page}
 
-For new links, [route by occurrence code](../templates/objects/occurrences.mdx#link-to-an-occurrence) and render that occurrence’s content and schedule. The stable code avoids ambiguity when a series has several dates or an occurrence moves. If you maintain existing date-based URLs, filter by parent event, site, and the requested date, and handle missing or cancelled dates before rendering the detail page.
+For new links, [route by occurrence code](../templates/events/occurrences.mdx#link-to-an-occurrence) and render that occurrence’s content and schedule. The stable code avoids ambiguity when a series has several dates or an occurrence moves. If you maintain existing date-based URLs, filter by parent event, site, and the requested date, and handle missing or cancelled dates before rendering the detail page.
 
 ## Preventing Endless Search Engine Crawling
 
