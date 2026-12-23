@@ -77,7 +77,7 @@ If your site runs Craft 4, follow the [Calendar 5 migration steps](/craft/calend
     label={<RecommendedMethod>Composer</RecommendedMethod>}
     default
   >
-    The 6.x branch is in development. Install it with Composer on a development copy of your site.
+    Use Composer to add Calendar to your Craft project.
 
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Open your Craft project">
@@ -85,10 +85,20 @@ If your site runs Craft 4, follow the [Calendar 5 migration steps](/craft/calend
         cd /path/to/project
         ```
       </StepMarkdown>
-      <StepMarkdown stepTitle="Get Calendar 6">
+      <StepMarkdown stepTitle="Get Calendar">
         ```bash
-        composer require solspace/craft-calendar:v6.x-dev -w
+        composer require "solspace/craft-calendar:^6.0.0" -w
         ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Get a specific version</summary>
+
+          Add the exact version to the package name. Check [compatibility](#requirements) before choosing a release.
+
+          ```bash
+          composer require solspace/craft-calendar:6.0.0 -w
+          ```
+        </details>
       </StepMarkdown>
       <StepMarkdown stepTitle="Install Calendar">
         Pass the edition you want to install (`lite` or `pro`).
@@ -97,13 +107,15 @@ If your site runs Craft 4, follow the [Calendar 5 migration steps](/craft/calend
         ./craft plugin/install calendar pro
         ```
 
-        To finish installing in the control panel after adding the package, go to **Settings → Plugins**, open the gear menu next to Calendar, and select **Install**.
+        <details className="doc-compact-disclosure">
+          <summary>Install from Settings</summary>
+
+          To finish installing in the control panel after adding the package, go to **Settings → Plugins**, open the gear menu next to Calendar, and select **Install**.
+        </details>
       </StepMarkdown>
     </VerticalStepWrapper>
   </TabItem>
   <TabItem value="install-cp" label="Control Panel">
-    When Calendar 6 is available in the Plugin Store, use these steps. To try the development branch now, use the Composer tab.
-
     <VerticalStepWrapper>
       <StepMarkdown stepTitle="Get Calendar">
         In the Craft control panel, search for **Calendar** in the **Plugin Store** and open its listing.
@@ -136,7 +148,7 @@ Check the [requirements](#requirements) and [release notes](./release-notes.mdx)
 
 <Tabs>
   <TabItem value="update-cli" label={<RecommendedMethod>Craft Update</RecommendedMethod>} default>
-    For Calendar 6 releases available through Craft’s update service, use Craft’s [update command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update Calendar.
+    Use Craft’s [update command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update Calendar.
 
     <VerticalStepWrapper>
       <StepMarkdown stepTitle={updateBackupTitle}>
@@ -211,7 +223,7 @@ Check the [requirements](#requirements) and [release notes](./release-notes.mdx)
   </TabItem>
   <TabItem value="update-cp" label="Control Panel">
     :::warning
-    Use Composer for the Calendar 6 development branch. The control panel can only install releases offered by Craft’s update service.
+    Use the **Craft Update** tab for the recommended way to run updates and migrations.
     :::
 
     <VerticalStepWrapper>
@@ -238,7 +250,7 @@ Complete the move to Craft 5 on Calendar 5 first. Follow the [Calendar 5 event t
 
 The `solspace/craft-calendar` constraint in `composer.json` controls which Calendar releases Composer can install.
 
-- `6.0.0` pins Calendar to that exact release once available.
+- `6.0.0` pins Calendar to that exact release.
 - `~6.0.0` allows patches in the 6.0 series.
 - `^6.0.0` allows compatible Calendar 6 releases from 6.0.0 onward.
 
