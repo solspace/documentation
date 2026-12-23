@@ -2,26 +2,69 @@
 title: Event MCP Workflows
 sidebar_label: Events
 sidebar_position: 2
+toc_max_heading_level: 3
 description: Inspect event calendars, create events, and review recurrence and occurrence changes through Calendar MCP.
 ---
 
-import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { FlexCards } from '@site/src/components/docs';
 import { Badge } from '@site/src/components/utils';
-import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
+import ExamplePrompt, { PromptExplanation } from '@site/src/components/docs/ExamplePrompt';
 import Icons from '@site/static/icons/cards';
 
 # Event MCP Workflows<Badge type="feature" text="New in 6.0" />
 
-Use event tools for parent records, and use occurrence tools when a specific date matters. Start with the site and calendar handles from [discovery](/craft/calendar/v6/mcp/tools-reference/#sites-and-calendars).
+Paste an example prompt into your connected client and replace the sample site, calendar, event, and dates with your own. The notes below each prompt name the tools your client can call. JSON examples show what the named tool receives. [Set up Calendar MCP](/craft/calendar/v6/mcp/setup/) · [Tools Reference](/craft/calendar/v6/mcp/tools-reference/)
 
 <FlexCards
   navCards
   items={[
+    { title: 'Discover calendars', description: 'Find editable sites and learn which event fields you can use.', icon: Icons.GlobeIcon, fullCardLink: '#discover-calendars-and-fields' },
     { title: 'Inspect a schedule', description: 'List scheduled dates with edited titles and times.', icon: Icons.DateTimeIcon, fullCardLink: '#inspect-an-event-schedule' },
     { title: 'Create an event', description: 'Check required fields and save a disabled event for review.', icon: Icons.EditIcon, fullCardLink: '#create-a-disabled-event' },
-    { title: 'Edit a recurring event', description: 'Preview a move for one date and verify the change after applying it.', icon: Icons.EventManagementIcon, fullCardLink: '#edit-a-recurring-event' },
+    { title: 'Update an existing event', description: 'Change an event’s title, custom fields, enabled state, or one-time schedule.', icon: Icons.ClipboardIcon, fullCardLink: '#update-an-existing-event' },
+    { title: 'Edit a recurring event', description: 'Move or cancel one date, change the schedule, or split a series.', icon: Icons.EventManagementIcon, fullCardLink: '#edit-a-recurring-event' },
   ]}
 />
+
+## Discover calendars and fields
+
+<ExamplePrompt>
+
+List the Craft sites I can edit. On `main`, list the calendars I can access and show their handles and types. For the Workshops event calendar, show upcoming and disabled parent events, if any, with their IDs and status.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+The client uses `calendar.sites.list`, `calendar.calendars.list`, and `calendar.events.list`. The event list includes disabled records the account can see. Use [scheduled dates](#inspect-an-event-schedule) to see how those records appear in a live calendar.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `main`, check which custom fields I can write when creating an event on the Workshops calendar. Show the required fields, their handles, and the inputs they accept. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.events.field-schema` with the site and calendar. Supply an `eventId` when you want the field schema for an existing event. The account needs permission to save the event even when it’s only inspecting writable fields.
+
+</PromptExplanation>
+
+### Create an event calendar
+
+<ExamplePrompt>
+
+On `main`, create an Events calendar called **Workshop Demos** with the handle `workshopDemos`. Show me its saved handle and the sites where it’s available.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.calendars.create` with `type: "events"`. Pass `additionalSites` to enable the new calendar on more editable sites. Calendar creation saves immediately and requires **Create New Calendars** in an environment that allows admin changes.
+
+</PromptExplanation>
 
 ## Inspect an event schedule
 
@@ -31,22 +74,9 @@ On the main site, list the scheduled dates on the Workshops calendar from June 1
 
 </ExamplePrompt>
 
-<VerticalStepWrapper>
-  <StepMarkdown stepTitle="Identify the calendar">
-    Use `calendar.sites.list` and `calendar.calendars.list` to confirm the site and calendar handles.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="List scheduled dates">
-    Call `calendar.occurrences.list` with the date range. It returns dates for live events with occurrence edits applied. Set `includeCancelled: true` if your audit needs cancelled dates.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Read the schedule">
-    Use the effective title, start, end, and timezone from each result. Each date also includes the parent `eventId` and original `recurrenceId`. If the response includes a `nextOffset`, pass it as `offset` with the same filters to fetch the next page.
-  </StepMarkdown>
-</VerticalStepWrapper>
+<PromptExplanation>
 
-<details className="doc-compact-disclosure doc-compact-disclosure-spaced">
-  <summary>View tool arguments</summary>
-
-These arguments list June occurrences with `calendar.occurrences.list`.
+Use `calendar.occurrences.list` for scheduled dates from live events, with occurrence edits applied. Use the effective title, start, end, and timezone from each result. The response also returns the parent `eventId` and original `recurrenceId`. Continue with `nextOffset` as the next `offset` if there are more dates.
 
 ```json
 {
@@ -58,9 +88,19 @@ These arguments list June occurrences with `calendar.occurrences.list`.
 }
 ```
 
-</details>
+</PromptExplanation>
 
-Use `calendar.events.list` to find parent records, including disabled events visible to the account. Use `calendar.events.get` with `fieldHandles` to read selected custom fields.
+<ExamplePrompt>
+
+On `main`, check the Workshops calendar for June 2027. Include cancelled dates and identify each cancellation by title, date, and original recurrence ID. Make no changes.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Set `includeCancelled: true` on `calendar.occurrences.list` and use the `cancelled` flag to identify cancelled dates within the results.
+
+</PromptExplanation>
 
 ## Create a disabled event
 
@@ -70,22 +110,9 @@ On the main site, create a disabled event titled Woodworking Basics on the Works
 
 </ExamplePrompt>
 
-<VerticalStepWrapper>
-  <StepMarkdown stepTitle="Read the field layout">
-    Run `calendar.events.field-schema` for the target site and calendar. Use it to discover required custom fields and the supported inputs for each writable field. Supply an `eventId` when checking fields on an existing event.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Create the event">
-    Use `calendar.events.create` with a start, end, and timezone. Include a title if the calendar has a title field and provide any required custom fields. New events are disabled by default. Creation saves the record immediately.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Verify the saved record">
-    Read it back with `calendar.events.get` and check the returned event ID, enabled states, and status.
-  </StepMarkdown>
-</VerticalStepWrapper>
+<PromptExplanation>
 
-<details className="doc-compact-disclosure doc-compact-disclosure-spaced">
-  <summary>View tool arguments</summary>
-
-These arguments call `calendar.events.create` on a calendar with a title field and no required custom fields.
+Check required fields with `calendar.events.field-schema`, create the event with `calendar.events.create`, and read it back with `calendar.events.get` to confirm the ID and status. Creation saves the record immediately. This example assumes the calendar has a title field and no required custom fields.
 
 ```json
 {
@@ -99,11 +126,77 @@ These arguments call `calendar.events.create` on a calendar with a title field a
 }
 ```
 
-</details>
+Timed event inputs use local time without an offset and an IANA timezone. [Managing Events](../events/managing-events.mdx)
 
-Timed event inputs use local time without an offset and an IANA timezone. For all-day events, use `YYYY-MM-DD` dates, set `allDay: true`, and provide an end date after the start date. See [Managing Events](../events/managing-events.mdx) for statuses and the control-panel editing workflow.
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `main`, create a disabled all-day event titled **Workshop Open House** on the Workshops calendar for June 19, 2027, in America/Winnipeg. Check the required fields first and show me the saved date and event ID.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+With `calendar.events.create`, set `allDay: true`, `start: "2027-06-19"`, and `end: "2027-06-20"`. The all-day end date is exclusive.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `main`, create a disabled event called **Evening Woodworking** on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Make it repeat weekly for four dates, including the first date, and show me its saved repeat rule.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.events.create` with `repeat: "WEEKLY"` and `repeatCount: 4`. Creating repeating events requires Calendar Pro and an event calendar that allows repeats. Read the saved parent record with `calendar.events.get` to verify its recurrence rule.
+
+</PromptExplanation>
+
+## Update an existing event
+
+<ExamplePrompt>
+
+On `main`, find the disabled **Woodworking Basics** event on the Workshops calendar. Rename it **Woodworking Basics for Beginners**, keep it disabled, and show me its event ID and current status.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Find the parent with `calendar.events.list` or `calendar.events.get` if you already have its ID. Use `calendar.events.update` with the desired title. The same tool can update supported custom field values after the client checks `calendar.events.field-schema`. Changes save immediately.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `main`, find the one-time **Workshop Orientation** event on the Workshops calendar and move it to June 17, 2027, from 5 to 6 p.m. in its current timezone. Keep its enabled state and show me the saved times.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Read the current event with `calendar.events.get`, then supply both new dates to `calendar.events.update`. For dates in a repeating series or events with occurrence edits, use the recurring-event tools below.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+On `main`, find the disabled **Workshop Open House** on the Workshops calendar and enable it. Check whether it’s now live on that site and tell me its global and site enabled states.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Use `calendar.events.update` with `enabled: true` on the parent event. Read it back with `calendar.events.get` to check its status and whether it’s enabled for the selected site.
+
+</PromptExplanation>
 
 ## Edit a recurring event
+
+Start with an existing live recurring event to find its dates through `calendar.occurrences.list`. Each change below starts with a preview. [Review and apply a change](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change)
+
+### Move one occurrence
 
 <ExamplePrompt>
 
@@ -111,22 +204,9 @@ On the main site’s Workshops calendar, find the June 15, 2027 occurrence of th
 
 </ExamplePrompt>
 
-<VerticalStepWrapper>
-  <StepMarkdown stepTitle="Find the occurrence">
-    Run `calendar.occurrences.list` for the site, calendar, and date. Use the returned `eventId` and original `recurrenceId`, which can differ from the occurrence’s current `start`.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Preview the move">
-    Call `calendar.occurrences.change` with `action: "move"` and the new local start and end times. Check the before and after times in the preview for the selected date.
-  </StepMarkdown>
-  <StepMarkdown stepTitle="Apply and verify">
-    Once approved, [apply the same proposal](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change) with its confirmation token. List the occurrences again to verify the new time.
-  </StepMarkdown>
-</VerticalStepWrapper>
+<PromptExplanation>
 
-<details className="doc-compact-disclosure doc-compact-disclosure-spaced">
-  <summary>View tool arguments</summary>
-
-These arguments preview a move with `calendar.occurrences.change`. Replace `eventId` and `recurrenceId` with the values returned by `calendar.occurrences.list`. After reviewing the preview, repeat the call with the same arguments and its `confirmationToken` to apply the move.
+Use `calendar.occurrences.change` with the parent `eventId` and original `recurrenceId` from the list. The original recurrence ID can differ from the currently displayed start. These arguments preview a move. After approval, repeat the same proposal with its `confirmationToken` and list the dates again to verify it.
 
 ```json
 {
@@ -140,7 +220,61 @@ These arguments preview a move with `calendar.occurrences.change`. Replace `even
 }
 ```
 
-</details>
+</PromptExplanation>
+
+### Cancel or restore one date
+
+<ExamplePrompt>
+
+On `main`, preview cancelling only the June 22, 2027 **Evening Woodworking** occurrence on the Workshops calendar. Show which date will be cancelled and wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Identify the occurrence with `calendar.occurrences.list`, then use `calendar.occurrences.change` with `action: "cancel"` and its original `recurrenceId`.
+
+</PromptExplanation>
+
+<ExamplePrompt>
+
+Find the cancelled June 22, 2027 **Evening Woodworking** occurrence on the Workshops calendar on `main`. Preview restoring it and show me the date and time that will return to the schedule. Wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+List dates with `includeCancelled: true`, then pass the parent ID and original recurrence ID to `calendar.occurrences.change` with `action: "uncancel"`.
+
+</PromptExplanation>
+
+### Change the parent schedule
+
+<ExamplePrompt>
+
+On `main`, preview changing **Evening Woodworking** on the Workshops calendar to repeat every other week, keeping the parent start and end times and four total occurrences. Show what happens to any dates with existing edits, then wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Read the parent first, then call `calendar.events.change-schedule` with `repeat: "WEEKLY"`, `repeatInterval: 2`, and `repeatCount: 4`. The preview shows the proposed recurrence and the effect on edited occurrences.
+
+</PromptExplanation>
+
+### Edit this date and later dates
+
+<ExamplePrompt>
+
+On `main`, preview renaming **Evening Woodworking** on the Workshops calendar to **Advanced Evening Woodworking** starting with its June 29, 2027 occurrence. Keep the earlier dates on their original segment. Show me the split boundary and the new segment’s title, then wait for my approval.
+
+</ExamplePrompt>
+
+<PromptExplanation>
+
+Find the boundary with `calendar.occurrences.list` and pass its `recurrenceId` to `calendar.events.edit-following` with the parent ID and proposed title. The preview describes the new segment. Applying the change creates that segment and returns its `seriesId`.
+
+</PromptExplanation>
 
 ## Choose an edit scope
 
