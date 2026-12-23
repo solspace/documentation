@@ -1,15 +1,47 @@
 ---
 sidebar_position: 1
-title: Booking Forms & Customer Management
+title: Booking Forms
 sidebar_label: Forms
-description: Render booking forms and customer management in Twig or build against availability and request actions.
+description: Render a public booking form in Twig or build your own interface for availability and booking requests.
 ---
 
+import { FlexCards } from '@site/src/components/docs';
 import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
 
-# Booking Forms & Customer Management<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+# Booking Forms<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
 
 Enable **Allow Guest Booking Requests** on an active [booking calendar](../../bookings/availability.mdx) supported by the current site. The public form applies the resource’s availability, booking window, and approval rules. For examples you can copy into a project, install the [demo templates](../../configuration/demo-templates.mdx) and open **Book a Time**.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Render a booking form',
+      description: 'Embed the built-in form and set its theme, framework, or initial date.',
+      icon: Icons.ClipboardIcon,
+      fullCardLink: '#render-a-booking-form',
+    },
+    {
+      title: 'Choose a resource',
+      description: 'List bookable resources and load the form for the one a visitor selects.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '#let-visitors-choose-a-resource',
+    },
+    {
+      title: 'Build a custom form',
+      description: 'Load time slots, submit a booking request, and handle validation.',
+      icon: Icons.CodeIcon,
+      fullCardLink: '#build-a-custom-booking-interface',
+    },
+    {
+      title: 'Format booking times',
+      description: 'Display readable times and timezone labels in your templates.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#format-booking-times',
+    },
+  ]}
+/>
 
 ## Render a booking form
 
@@ -72,19 +104,6 @@ For a JavaScript submission, request JSON with `Accept: application/json`. A suc
 
 When [spam protection](../../configuration/settings.mdx#spam-protection) is on, the bundled form renders and submits CAPTCHA automatically. For a custom form, render `{{ craft.calendar.captcha('booking') }}` or use `craft.calendar.bookingCaptcha()` to read the public provider configuration and integrate the provider widget yourself. Keep CSRF enabled in either case.
 
-## Customer booking management
-
-Enable customer cancellation or rescheduling and set the notice window on the booking calendar. Leave **Booking Management Path** blank to use the built-in management page. To use your own layout, set a site-relative path and add this to its Twig template:
-
-```twig
-{{ craft.calendar.bookingManagement({
-    showHeading: false,
-    showActionChooser: true,
-}) }}
-```
-
-The helper reads the management key from the request, renders the eligible actions, and checks the resource’s rules when a customer submits a change. Where approval is required, a reschedule can return the booking to Requested. Treat the emailed link as private and leave the management page out of shared caches. The demo includes a **Manage booking** page that uses this helper.
-
 ## Format booking times
 
 Use the resource timezone for labels and keep ISO 8601 offsets on values you submit. Calendar registers these shared Twig filters for event and booking templates:
@@ -100,4 +119,6 @@ Use the resource timezone for labels and keep ISO 8601 offsets on values you sub
 
 [Booking notifications](../../bookings/notifications.mdx#template-variables) have their own Twig variables for the booking, resource, status, and available management link. Edit those templates in Craft.
 
-The public Twig helpers expose bookable calendars, available times, and the form for a customer’s own booking. Staff integrations that need to query or manage booking records can use [Booking GraphQL](../../headless/bookings-graphql.mdx) with an authorized schema.
+<span id="customer-booking-management" aria-hidden="true" />
+
+See [Customer Management](./customer-management.mdx) to let customers cancel or reschedule an existing booking from their private link. Staff integrations can use [Booking GraphQL](../../headless/bookings-graphql.mdx) with an authorized schema.
