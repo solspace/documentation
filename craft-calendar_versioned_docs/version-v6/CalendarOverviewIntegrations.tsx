@@ -10,7 +10,7 @@ const groups = [
     title: 'Craft plugins and APIs',
     description: 'Import events, build headless sites, and connect AI clients.',
     items: [
-      { label: 'Feed Me', icon: 'cards/upload.svg', to: './events/importing/#map-and-test-the-feed' },
+      { label: 'Feed Me', icon: 'integrations/feed-me.svg', to: './events/importing/#map-and-test-the-feed' },
       { label: 'Freeform', icon: 'cards/freeform-blue.svg', to: './events/importing/#create-events-from-freeform-submissions' },
       { label: 'GraphQL', icon: 'cards/graphql.svg', to: './graphql/' },
       { label: 'Craft MCP', icon: 'cards/mcp.svg', to: './mcp/' },
@@ -40,9 +40,9 @@ const groups = [
     title: 'Booking email (Pro)',
     description: 'Send through Craft’s mail transport. Calendar can also track delivery events from these providers.',
     items: [
-      { label: 'SendGrid', icon: 'cards/email-plane.svg', to: delivery },
-      { label: 'Postmark', icon: 'cards/email-report.svg', to: delivery },
-      { label: 'Mailgun', icon: 'cards/email.svg', to: delivery },
+      { label: 'SendGrid', icon: 'integrations/sendgrid.svg', to: delivery },
+      { label: 'Postmark', icon: 'integrations/postmark.svg', to: delivery },
+      { label: 'Mailgun', icon: 'integrations/mailgun.svg', to: delivery },
     ],
   },
 ];
