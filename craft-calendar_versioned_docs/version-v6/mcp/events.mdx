@@ -13,7 +13,7 @@ import Icons from '@site/static/icons/cards';
 
 # Event MCP Workflows<Badge type="feature" text="New in 6.0" />
 
-Paste an example prompt into your connected client and replace the sample site, calendar, event, and dates with your own. The notes below each prompt name the tools your client can call. JSON examples show what the named tool receives. [Set up Calendar MCP](/craft/calendar/v6/mcp/setup/) · [Tools Reference](/craft/calendar/v6/mcp/tools-reference/)
+Paste an example prompt into your connected client and replace `yourSiteHandle` with the Craft site handle returned by `calendar.sites.list`. Use your own calendar, event, and dates. The notes below each prompt name the tools your client can call. JSON examples show what the named tool receives. [Set up Calendar MCP](/craft/calendar/v6/mcp/setup/) · [Tools Reference](/craft/calendar/v6/mcp/tools-reference/)
 
 <FlexCards
   navCards
@@ -30,7 +30,7 @@ Paste an example prompt into your connected client and replace the sample site, 
 
 <ExamplePrompt>
 
-List the Craft sites I can edit. On `main`, list the calendars I can access and show their handles and types. For the Workshops event calendar, show upcoming and disabled parent events, if any, with their IDs and status.
+List the Craft sites I can edit. On `yourSiteHandle`, list the calendars I can access and show their handles and types. For the Workshops event calendar, show upcoming and disabled parent events, if any, with their IDs and status.
 
 </ExamplePrompt>
 
@@ -42,7 +42,7 @@ The client uses `calendar.sites.list`, `calendar.calendars.list`, and `calendar.
 
 <ExamplePrompt>
 
-On `main`, check which custom fields I can write when creating an event on the Workshops calendar. Show the required fields, their handles, and the inputs they accept. Make no changes.
+On `yourSiteHandle`, check which custom fields I can write when creating an event on the Workshops calendar. Show the required fields, their handles, and the inputs they accept. Make no changes.
 
 </ExamplePrompt>
 
@@ -56,7 +56,7 @@ Use `calendar.events.field-schema` with the site and calendar. Supply an `eventI
 
 <ExamplePrompt>
 
-On `main`, create an Events calendar called **Workshop Demos** with the handle `workshopDemos`. Show me its saved handle and the sites where it’s available.
+On `yourSiteHandle`, create an Events calendar called **Workshop Demos** with the handle `workshopDemos`. Show me its saved handle and the sites where it’s available.
 
 </ExamplePrompt>
 
@@ -70,7 +70,7 @@ Use `calendar.calendars.create` with `type: "events"`. Pass `additionalSites` to
 
 <ExamplePrompt>
 
-On the main site, list the scheduled dates on the Workshops calendar from June 1 through June 30, 2027. For each date, show the effective title, local start time, and timezone. Make no changes.
+On `yourSiteHandle`, list the scheduled dates on the Workshops calendar from June 1 through June 30, 2027. For each date, show the effective title, local start time, and timezone. Make no changes.
 
 </ExamplePrompt>
 
@@ -80,7 +80,7 @@ Use `calendar.occurrences.list` for scheduled dates from live events, with occur
 
 ```json
 {
-  "site": "main",
+  "site": "yourSiteHandle",
   "calendar": "workshops",
   "from": "2027-06-01",
   "through": "2027-06-30",
@@ -92,7 +92,7 @@ Use `calendar.occurrences.list` for scheduled dates from live events, with occur
 
 <ExamplePrompt>
 
-On `main`, check the Workshops calendar for June 2027. Include cancelled dates and identify each cancellation by title, date, and original recurrence ID. Make no changes.
+On `yourSiteHandle`, check the Workshops calendar for June 2027. Include cancelled dates and identify each cancellation by title, date, and original recurrence ID. Make no changes.
 
 </ExamplePrompt>
 
@@ -106,7 +106,7 @@ Set `includeCancelled: true` on `calendar.occurrences.list` and use the `cancell
 
 <ExamplePrompt>
 
-On the main site, create a disabled event titled Woodworking Basics on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Check the field layout first and ask me for any missing required values. After saving, confirm the event ID and that it’s disabled.
+On `yourSiteHandle`, create a disabled event titled Woodworking Basics on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Check the field layout first and ask me for any missing required values. After saving, confirm the event ID and that it’s disabled.
 
 </ExamplePrompt>
 
@@ -116,7 +116,7 @@ Check required fields with `calendar.events.field-schema`, create the event with
 
 ```json
 {
-  "site": "main",
+  "site": "yourSiteHandle",
   "calendar": "workshops",
   "title": "Woodworking Basics",
   "start": "2027-06-15T18:00:00",
@@ -132,7 +132,7 @@ Timed event inputs use local time without an offset and an IANA timezone. [Manag
 
 <ExamplePrompt>
 
-On `main`, create a disabled all-day event titled **Workshop Open House** on the Workshops calendar for June 19, 2027, in America/Winnipeg. Check the required fields first and show me the saved date and event ID.
+On `yourSiteHandle`, create a disabled all-day event titled **Workshop Open House** on the Workshops calendar for June 19, 2027, in America/Winnipeg. Check the required fields first and show me the saved date and event ID.
 
 </ExamplePrompt>
 
@@ -144,7 +144,7 @@ With `calendar.events.create`, set `allDay: true`, `start: "2027-06-19"`, and `e
 
 <ExamplePrompt>
 
-On `main`, create a disabled event called **Evening Woodworking** on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Make it repeat weekly for four dates, including the first date, and show me its saved repeat rule.
+On `yourSiteHandle`, create a disabled event called **Evening Woodworking** on the Workshops calendar for June 15, 2027, from 6 to 8 p.m. in America/Winnipeg. Make it repeat weekly for four dates, including the first date, and show me its saved repeat rule.
 
 </ExamplePrompt>
 
@@ -158,7 +158,7 @@ Use `calendar.events.create` with `repeat: "WEEKLY"` and `repeatCount: 4`. Creat
 
 <ExamplePrompt>
 
-On `main`, find the disabled **Woodworking Basics** event on the Workshops calendar. Rename it **Woodworking Basics for Beginners**, keep it disabled, and show me its event ID and current status.
+On `yourSiteHandle`, find the disabled **Woodworking Basics** event on the Workshops calendar. Rename it **Woodworking Basics for Beginners**, keep it disabled, and show me its event ID and current status.
 
 </ExamplePrompt>
 
@@ -170,7 +170,7 @@ Find the parent with `calendar.events.list` or `calendar.events.get` if you alre
 
 <ExamplePrompt>
 
-On `main`, find the one-time **Workshop Orientation** event on the Workshops calendar and move it to June 17, 2027, from 5 to 6 p.m. in its current timezone. Keep its enabled state and show me the saved times.
+On `yourSiteHandle`, find the one-time **Workshop Orientation** event on the Workshops calendar and move it to June 17, 2027, from 5 to 6 p.m. in its current timezone. Keep its enabled state and show me the saved times.
 
 </ExamplePrompt>
 
@@ -182,7 +182,7 @@ Read the current event with `calendar.events.get`, then supply both new dates to
 
 <ExamplePrompt>
 
-On `main`, find the disabled **Workshop Open House** on the Workshops calendar and enable it. Check whether it’s now live on that site and tell me its global and site enabled states.
+On `yourSiteHandle`, find the disabled **Workshop Open House** on the Workshops calendar and enable it. Check whether it’s now live on that site and tell me its global and site enabled states.
 
 </ExamplePrompt>
 
@@ -200,7 +200,7 @@ Start with an existing live recurring event to find its dates through `calendar.
 
 <ExamplePrompt>
 
-On the main site’s Workshops calendar, find the June 15, 2027 occurrence of the recurring Evening Woodworking event. Preview moving just that date to 7–9 p.m. in the event’s timezone. Show me its original recurrence ID and the before and after times, then wait for my approval.
+On the Workshops calendar on `yourSiteHandle`, find the June 15, 2027 occurrence of the recurring Evening Woodworking event. Preview moving just that date to 7–9 p.m. in the event’s timezone. Show me its original recurrence ID and the before and after times, then wait for my approval.
 
 </ExamplePrompt>
 
@@ -210,7 +210,7 @@ Use `calendar.occurrences.change` with the parent `eventId` and original `recurr
 
 ```json
 {
-  "site": "main",
+  "site": "yourSiteHandle",
   "calendar": "workshops",
   "eventId": 123,
   "recurrenceId": "2027-06-15T18:00:00",
@@ -226,7 +226,7 @@ Use `calendar.occurrences.change` with the parent `eventId` and original `recurr
 
 <ExamplePrompt>
 
-On `main`, preview cancelling only the June 22, 2027 **Evening Woodworking** occurrence on the Workshops calendar. Show which date will be cancelled and wait for my approval.
+On `yourSiteHandle`, preview cancelling only the June 22, 2027 **Evening Woodworking** occurrence on the Workshops calendar. Show which date will be cancelled and wait for my approval.
 
 </ExamplePrompt>
 
@@ -238,7 +238,7 @@ Identify the occurrence with `calendar.occurrences.list`, then use `calendar.occ
 
 <ExamplePrompt>
 
-Find the cancelled June 22, 2027 **Evening Woodworking** occurrence on the Workshops calendar on `main`. Preview restoring it and show me the date and time that will return to the schedule. Wait for my approval.
+Find the cancelled June 22, 2027 **Evening Woodworking** occurrence on the Workshops calendar on `yourSiteHandle`. Preview restoring it and show me the date and time that will return to the schedule. Wait for my approval.
 
 </ExamplePrompt>
 
@@ -252,7 +252,7 @@ List dates with `includeCancelled: true`, then pass the parent ID and original r
 
 <ExamplePrompt>
 
-On `main`, preview changing **Evening Woodworking** on the Workshops calendar to repeat every other week, keeping the parent start and end times and four total occurrences. Show what happens to any dates with existing edits, then wait for my approval.
+On `yourSiteHandle`, preview changing **Evening Woodworking** on the Workshops calendar to repeat every other week, keeping the parent start and end times and four total occurrences. Show what happens to any dates with existing edits, then wait for my approval.
 
 </ExamplePrompt>
 
@@ -266,7 +266,7 @@ Read the parent first, then call `calendar.events.change-schedule` with `repeat:
 
 <ExamplePrompt>
 
-On `main`, preview renaming **Evening Woodworking** on the Workshops calendar to **Advanced Evening Woodworking** starting with its June 29, 2027 occurrence. Keep the earlier dates on their original segment. Show me the split boundary and the new segment’s title, then wait for my approval.
+On `yourSiteHandle`, preview renaming **Evening Woodworking** on the Workshops calendar to **Advanced Evening Woodworking** starting with its June 29, 2027 occurrence. Keep the earlier dates on their original segment. Show me the split boundary and the new segment’s title, then wait for my approval.
 
 </ExamplePrompt>
 
