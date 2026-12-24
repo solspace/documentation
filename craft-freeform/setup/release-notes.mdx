@@ -5,6 +5,7 @@ description: Review behavior changes by Freeform 5.x release and find any steps 
 ---
 
 import { TitleDate } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
 import ReleaseNotesSearch, { ReleaseNotesChecklist, ReleaseNotesTable } from '@site/src/components/docs/ReleaseNotes/ReleaseNotesSearch';
 import upgradeStyles from '@site/src/components/docs/ReleaseNotes/UpgradeChangeTable.module.css';
 
@@ -18,15 +19,15 @@ Review the upgrade steps between your installed version and the version you plan
 
 <span id="next-release" aria-hidden="true" />
 
-### 5.19.13<TitleDate date="2026-12-24" /> {#v5-19-13}
+### 5.19.13<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" /> {#v5-19-13}
 
-<ReleaseNotesChecklist type="danger" title="Critical update for “Save & Continue Later” feature">
+<ReleaseNotesChecklist type="danger" title="Critical security update">
 
 **Update even if none of your forms have the Save button enabled.**
 
-Update to **Freeform 5.19.13 or later in the 5.19.x series** as soon as possible. This release requires **Craft 5.12.6 or later in the 5.x series**. If you’re on Craft 4, update to [**Freeform 5.18.13**](#v5-18-13), the latest compatible release with this fix. It requires Craft 4.17 or later. See the [security advisory](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v) for all affected versions.
-
-Open **Utilities → Updates** as an administrator to check for the update. If the patch isn’t listed, check your installed Craft version and Composer constraints.
+- **Craft 5:** Upgrade to **Craft 5.12.6 or later in the 5.x series** and install **Freeform 5.19.13+**. If you’re staying on Freeform 5.18.x, install [**5.18.13+**](#v5-18-13) on Craft 5.9 or later.
+- **Craft 4 with Freeform 5:** Install [**5.18.13+**](#v5-18-13) in the 5.18.x series on Craft 4.17+.
+- **Craft 4 with Freeform 4:** Install [**4.1.33+**](/craft/freeform/v4/setup/changelog/#4133) in the 4.x series.
 
 </ReleaseNotesChecklist>
 
@@ -34,13 +35,13 @@ Open **Utilities → Updates** as an administrator to check for the update. If t
 
 | Area | Before | After | What to do |
 | --- | --- | --- | --- |
-| <span data-change="standard">Incoming URL</span> | Freeform could evaluate Twig in the current request URL when using it as the fallback resume URL. | Freeform treats the incoming URL as literal text and adds the resume token and key. | Standard URLs keep working. If your flow depended on Twig in the incoming URL, compute the URL in your Craft template or configure a Return URL in the builder. |
-| <span data-change="partial">Template override</span> | `savedFormRedirect` evaluated Twig expressions. | The override substitutes `{token}`, `{key}`, and `{form.handle}` and their double-brace equivalents. Other expressions stay literal. | If your override uses filters or other expressions, compute those values in the Craft template first. See the [updated override examples](../forms/save-continue-later.mdx#template-level-return-url). |
-| <span data-change="automatic">Builder Return URL</span> | The form builder’s Save **Return URL** supported Twig. | The setting still supports Twig. | Existing builder Return URLs need no changes. |
+| <span data-change="standard">Incoming URL</span> | Freeform could evaluate Twig in the current request URL when using it as the fallback resume URL. | Freeform treats the incoming URL as literal text and adds the resume token and key. | Standard URLs keep working. If your flow depended on Twig in the incoming URL, build the destination in your Craft template or configure a Return URL in the builder. |
+| <span data-change="partial">Template override</span> | `savedFormRedirect` evaluated Twig expressions. | The override substitutes `{token}`, `{key}`, and `{form.handle}`, as well as `{{ token }}`, `{{ key }}`, and `{{ form.handle }}`. Other expressions stay literal. | If your override uses a Twig filter such as `upper`, compute the value in your Craft template first. Validate dynamic destinations and URL-encode values you add to the redirect. See the [updated override examples](../forms/save-continue-later.mdx#template-level-return-url). |
+| <span data-change="automatic">Builder Return URL</span> | The form builder’s Save **Return URL** supported Twig. | The setting still supports Twig, including filters. | Keep your existing builder Return URL. |
 
 </ReleaseNotesTable>
 
-### 5.19.11<TitleDate date="2026-12-21" /> {#v5-19-11}
+### 5.19.11<TitleDate date="2026-12-21" /><Badge type="security" text="SECURITY FIXES" /> {#v5-19-11}
 
 <ReleaseNotesTable headingId="v5-19-11">
 
@@ -51,7 +52,7 @@ Open **Utilities → Updates** as an administrator to check for the update. If t
 
 </ReleaseNotesTable>
 
-### 5.19.10<TitleDate date="2026-12-16" /> {#v5-19-10}
+### 5.19.10<TitleDate date="2026-12-16" /><Badge type="security" text="SECURITY FIXES" /> {#v5-19-10}
 
 <ReleaseNotesChecklist headingId="before-deploying">
 
@@ -80,7 +81,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 
 </ReleaseNotesTable>
 
-### 5.19.7<TitleDate date="2026-12-11" /> {#v5-19-7}
+### 5.19.7<TitleDate date="2026-12-11" /><Badge type="security" text="SECURITY FIXES" /> {#v5-19-7}
 
 <ReleaseNotesTable headingId="v5-19-7">
 
@@ -90,7 +91,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 
 </ReleaseNotesTable>
 
-### 5.19.5<TitleDate date="2026-12-08" /> {#v5-19-5}
+### 5.19.5<TitleDate date="2026-12-08" /><Badge type="security" text="SECURITY FIXES" /> {#v5-19-5}
 
 <ReleaseNotesTable headingId="v5-19-5">
 
@@ -113,7 +114,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 
 </ReleaseNotesTable>
 
-### 5.19.1<TitleDate date="2026-12-02" /> {#v5-19-1}
+### 5.19.1<TitleDate date="2026-12-02" /><Badge type="security" text="SECURITY FIXES" /> {#v5-19-1}
 
 <ReleaseNotesChecklist type="danger" title="Use 5.19.2 or later">
 
@@ -155,13 +156,11 @@ Freeform 5.18.x is the last series compatible with Craft 4. If security advisori
 
 </ReleaseNotesChecklist>
 
-### 5.18.13<TitleDate date="2026-12-24" /> {#v5-18-13}
+### 5.18.13<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" /> {#v5-18-13}
 
-<ReleaseNotesChecklist type="danger" title="Critical update for “Save & Continue Later” feature">
+<ReleaseNotesChecklist type="danger" title="Critical security update">
 
-**Update even if none of your forms have the Save button enabled.**
-
-Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible if you’re staying on this release line. This includes sites on Craft 4. See the [security advisory](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v) for all affected versions.
+Install **Freeform 5.18.13 or a later 5.18.x patch**, even if none of your forms have the Save button enabled. This series requires Craft 4.17+ or Craft 5.9+ within your current major version. See the [security advisory](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v) for affected versions.
 
 </ReleaseNotesChecklist>
 
@@ -173,7 +172,7 @@ Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible
 
 </ReleaseNotesTable>
 
-### 5.18.12<TitleDate date="2026-12-21" /> {#v5-18-12}
+### 5.18.12<TitleDate date="2026-12-21" /><Badge type="security" text="SECURITY FIXES" /> {#v5-18-12}
 
 <ReleaseNotesTable headingId="v5-18-12">
 
@@ -185,7 +184,7 @@ Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible
 
 </ReleaseNotesTable>
 
-### 5.18.9<TitleDate date="2026-12-11" /> {#v5-18-9}
+### 5.18.9<TitleDate date="2026-12-11" /><Badge type="security" text="SECURITY FIXES" /> {#v5-18-9}
 
 <ReleaseNotesTable headingId="v5-18-9">
 
@@ -196,7 +195,7 @@ Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible
 
 </ReleaseNotesTable>
 
-### 5.18.8<TitleDate date="2026-11-25" /> {#v5-18-8}
+### 5.18.8<TitleDate date="2026-11-25" /><Badge type="security" text="SECURITY FIXES" /> {#v5-18-8}
 
 <ReleaseNotesTable headingId="v5-18-8">
 
@@ -206,7 +205,7 @@ Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible
 
 </ReleaseNotesTable>
 
-### 5.18.7<TitleDate date="2026-11-25" /> {#v5-18-7}
+### 5.18.7<TitleDate date="2026-11-25" /><Badge type="security" text="SECURITY FIXES" /> {#v5-18-7}
 
 <ReleaseNotesTable headingId="v5-18-7">
 
@@ -217,7 +216,7 @@ Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible
 
 </ReleaseNotesTable>
 
-### 5.18.4<TitleDate date="2026-11-16" /> {#v5-18-4}
+### 5.18.4<TitleDate date="2026-11-16" /><Badge type="security" text="SECURITY FIXES" /> {#v5-18-4}
 
 <ReleaseNotesChecklist>
 
@@ -233,7 +232,7 @@ Enable **Store Submitted Data** for forms that accept Stripe, Mollie, Square, or
 
 </ReleaseNotesTable>
 
-### 5.18.3<TitleDate date="2026-11-13" /> {#v5-18-3}
+### 5.18.3<TitleDate date="2026-11-13" /><Badge type="security" text="SECURITY FIXES" /> {#v5-18-3}
 
 <ReleaseNotesTable headingId="v5-18-3">
 
@@ -257,7 +256,7 @@ Enable **Store Submitted Data** for forms that accept Stripe, Mollie, Square, or
 
 ## Freeform 5.17.x {#v5-17}
 
-### 5.17.8<TitleDate date="2026-11-06" /> {#v5-17-8}
+### 5.17.8<TitleDate date="2026-11-06" /><Badge type="security" text="SECURITY FIXES" /> {#v5-17-8}
 
 <ReleaseNotesTable headingId="v5-17-8">
 
@@ -267,7 +266,7 @@ Enable **Store Submitted Data** for forms that accept Stripe, Mollie, Square, or
 
 </ReleaseNotesTable>
 
-### 5.17.7<TitleDate date="2026-11-02" /> {#v5-17-7}
+### 5.17.7<TitleDate date="2026-11-02" /><Badge type="security" text="SECURITY FIXES" /> {#v5-17-7}
 
 <ReleaseNotesTable headingId="v5-17-7">
 
@@ -277,7 +276,7 @@ Enable **Store Submitted Data** for forms that accept Stripe, Mollie, Square, or
 
 </ReleaseNotesTable>
 
-### 5.17.6<TitleDate date="2026-10-28" /> {#v5-17-6}
+### 5.17.6<TitleDate date="2026-10-28" /><Badge type="security" text="SECURITY FIXES" /> {#v5-17-6}
 
 <ReleaseNotesTable headingId="v5-17-6">
 
@@ -287,7 +286,7 @@ Enable **Store Submitted Data** for forms that accept Stripe, Mollie, Square, or
 
 </ReleaseNotesTable>
 
-### 5.17.3<TitleDate date="2026-10-21" /> {#v5-17-3}
+### 5.17.3<TitleDate date="2026-10-21" /><Badge type="security" text="SECURITY FIXES" /> {#v5-17-3}
 
 <ReleaseNotesTable headingId="v5-17-3">
 
@@ -319,7 +318,7 @@ If security advisories block installation or updates, see [Composer troubleshoot
 
 ## Freeform 5.16.x {#v5-16}
 
-### 5.16.6<TitleDate date="2026-10-07" /> {#v5-16-6}
+### 5.16.6<TitleDate date="2026-10-07" /><Badge type="security" text="SECURITY FIXES" /> {#v5-16-6}
 
 <ReleaseNotesTable headingId="v5-16-6">
 
@@ -349,7 +348,7 @@ If security advisories block installation or updates, see [Composer troubleshoot
 
 </ReleaseNotesTable>
 
-### 5.16.2<TitleDate date="2026-09-24" /> {#v5-16-2}
+### 5.16.2<TitleDate date="2026-09-24" /><Badge type="security" text="SECURITY FIXES" /> {#v5-16-2}
 
 <ReleaseNotesTable headingId="v5-16-2">
 
@@ -359,7 +358,7 @@ If security advisories block installation or updates, see [Composer troubleshoot
 
 </ReleaseNotesTable>
 
-### 5.16.1<TitleDate date="2026-09-23" /> {#v5-16-1}
+### 5.16.1<TitleDate date="2026-09-23" /><Badge type="security" text="SECURITY FIXES" /> {#v5-16-1}
 
 <ReleaseNotesTable headingId="v5-16-1">
 
@@ -391,7 +390,7 @@ If security advisories block installation or updates, see [Composer troubleshoot
 
 </ReleaseNotesTable>
 
-### 5.15.25<TitleDate date="2026-08-12" /> {#v5-15-25}
+### 5.15.25<TitleDate date="2026-08-12" /><Badge type="security" text="SECURITY FIXES" /> {#v5-15-25}
 
 <ReleaseNotesTable headingId="v5-15-25">
 
@@ -443,7 +442,7 @@ If security advisories block installation or updates, see [Composer troubleshoot
 
 ## Freeform 5.14.x {#v5-14}
 
-### 5.14.24<TitleDate date="2026-03-25" /> {#v5-14-24}
+### 5.14.24<TitleDate date="2026-03-25" /><Badge type="security" text="SECURITY FIXES" /> {#v5-14-24}
 
 <ReleaseNotesTable headingId="v5-14-24">
 
@@ -500,7 +499,7 @@ Update Craft to **5.9+** or **4.17+** within your current major version before i
 
 </ReleaseNotesTable>
 
-### 5.14.7<TitleDate date="2026-01-22" /> {#v5-14-7}
+### 5.14.7<TitleDate date="2026-01-22" /><Badge type="security" text="SECURITY FIXES" /> {#v5-14-7}
 
 <ReleaseNotesTable headingId="v5-14-7">
 
