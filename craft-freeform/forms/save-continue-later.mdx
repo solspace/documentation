@@ -32,8 +32,8 @@ Submit buttons are handled automatically by Freeform. They are automatically ins
 
 - **Button Label** - defaults to `Save`.
 - **Return URL** - where the user should be returned to if they click the **Save** button.
-  - Special `token` and `key` variables are available to include in the return path.
-  - The return URL would be wherever you like, and fully customizable. This is where you'd include instructions to the user including a URL for where to return to complete the form later.
+  - This setting supports Twig. Use `{token}`, `{key}`, and form values such as `{{ form.handle }}` to build the resume URL.
+  - If you leave the **Return URL** blank and there is no [template-level override](#template-level-return-url), a classic form uses the current request URL as literal text and adds the resume token and key. Twig expressions in the incoming URL stay unevaluated.
 - **Target Email field** (optional) - the [Email](./fields/email.mdx#email) field that will contain the user's email address in order to send the email notification.
   - If the user hasn't yet filled out an email address and the field is NOT required, the email notification attempt will be suppressed. If the email address field is marked as required, the form will run through regular field validation until it contains a valid value. A good way around this would be to have the first page include basic info like _name_ and _email_ and/or no option to save the form until the second page.
   - **Email Notification Template** - the email notification sent to the user if they click the **Save** button.
@@ -72,14 +72,24 @@ Controlling the format for submit buttons is now done through the new `buttons` 
 }) }}
 ```
 
-You may also override the Return URL for the Saving feature by specifying the `savedFormRedirect` parameter at template level:
+### Template-level Return URL<Badge type="feature" text="Updated in 5.19.13+" /> {#template-level-return-url}
 
-```twig {5} showLineNumbers
+Use `savedFormRedirect` in your Craft template to override the builder’s **Return URL**. Freeform substitutes `{token}`, `{key}`, and `{form.handle}`, as well as `{{ token }}`, `{{ key }}`, and `{{ form.handle }}`. Freeform generates the resume token and key when the form is saved, so keep those placeholders in the URL.
+
+:::warning[Twig in template overrides]
+Other expressions stay literal in `savedFormRedirect`. For example, `{{ form.handle|upper }}` still works in the builder’s **Return URL**. To use an uppercase handle in a template override, evaluate the filter in your Craft template and URL-encode the result before passing it to Freeform. Validate any dynamic destination before using it. See the [5.19.13 release notes](../setup/release-notes.mdx#v5-19-13) for upgrade guidance.
+:::
+
+This example builds the URL in Twig and leaves the resume token and key for Freeform to fill in later.
+
+```twig showLineNumbers
 {% set submissionToken = craft.app.request.getQueryParam('session-token') %}
 {% set submissionKey = craft.app.request.getQueryParam('key') %}
+{% set form = freeform.form('yourFormHandle') %}
+{% set uppercaseHandle = form.handle|upper|url_encode %}
 
-{{ freeform.form("yourFormHandle").render({
-    savedFormRedirect: '/apply/form-save?&session-token={token}&key={key}',
+{{ form.render({
+    savedFormRedirect: '/apply/form-save?form=' ~ uppercaseHandle ~ '&session-token={token}&key={key}',
     savedSession: {
         key: submissionKey,
         token: submissionToken,
@@ -218,7 +228,7 @@ Let's pretend you have a 6-page form and have added the _Save_ buttons to all of
 - Once they make it to page 3, they decide to save the form and continue later, so they click on your _Save & Continue Later_ button.
 - The form skips validation for that page, but saves the existing data on that page including the progress of previous pages.
 - Freeform generates a special submission entry in the database for the `token` that will be used. It will encrypt all data with the generated `key` + `server secret` and store it in the database.
-- It then redirects the user to the Return URL specified in the form builder (or overwritten with `savedFormRedirect` parameter at template level), which should include a `token` and `key`. Continuing the example, the return URL would look like `/apply/form-save?&session-token=TOKEN&key=KEY`, the return/success page noted in Step 1 would be presented.
+- Freeform sends the user to the [template-level Return URL](#template-level-return-url) if one is set, or to the builder’s **Return URL**. If neither is set, a classic form uses the current request URL. The destination includes the token and key. In this example, the user reaches the success page at `/apply/form-save?form=yourFormHandle&session-token=TOKEN&key=KEY`.
 - If configured, the user will also receive an email notification with instructions and a link with the token and key to come back to finish the form later.
 - The user would need to take note of this special URL or hang on to the email notification they received.
 - For the user to resume the form, they would visit that special URL.

@@ -18,6 +18,26 @@ Review the upgrade steps between your installed version and the version you plan
 
 <span id="next-release" aria-hidden="true" />
 
+### 5.19.13<TitleDate date="2026-12-24" /> {#v5-19-13}
+
+<ReleaseNotesChecklist type="danger" title="Critical update for “Save & Continue Later” feature">
+
+Update to **Freeform 5.19.13 or later in the 5.19.x series** as soon as possible. This release requires **Craft 5.12.6 or later in the 5.x series**. If you’re on Craft 4, update to [**Freeform 5.18.13**](#v5-18-13), the latest compatible release with this fix. It requires Craft 4.17 or later. See the [security advisory](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v) for all affected versions.
+
+Open **Utilities → Updates** as an administrator to check for the update. If the patch isn’t listed, check your installed Craft version and Composer constraints.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-19-13">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="standard">Incoming URL</span> | Freeform could evaluate Twig in the current request URL when using it as the fallback resume URL. | Freeform treats the incoming URL as literal text and adds the resume token and key. | Standard URLs keep working. If your flow depended on Twig in the incoming URL, compute the URL in your Craft template or configure a Return URL in the builder. |
+| <span data-change="partial">Template override</span> | `savedFormRedirect` evaluated Twig expressions. | The override substitutes `{token}`, `{key}`, and `{form.handle}` and their double-brace equivalents. Other expressions stay literal. | If your override uses filters or other expressions, compute those values in the Craft template first. See the [updated override examples](../forms/save-continue-later.mdx#template-level-return-url). |
+| <span data-change="automatic">Builder Return URL</span> | The form builder’s Save **Return URL** supported Twig. | The setting still supports Twig. | Existing builder Return URLs need no changes. |
+
+</ReleaseNotesTable>
+
 ### 5.19.11<TitleDate date="2026-12-21" /> {#v5-19-11}
 
 <ReleaseNotesTable headingId="v5-19-11">
@@ -132,6 +152,22 @@ Verify that the site runs **Craft 5.12.x** and **PHP 8.2 or later** before insta
 Freeform 5.18.x is the last series compatible with Craft 4. If security advisories block installation or updates, see [Composer troubleshooting](./installing-updating.mdx#craft-4-composer-security-advisories).
 
 </ReleaseNotesChecklist>
+
+### 5.18.13<TitleDate date="2026-12-24" /> {#v5-18-13}
+
+<ReleaseNotesChecklist type="danger" title="Critical update for “Save & Continue Later” feature">
+
+Update to **Freeform 5.18.13 or later in the 5.18.x series** as soon as possible if you’re staying on this release line. This includes sites on Craft 4. See the [security advisory](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v) for all affected versions.
+
+</ReleaseNotesChecklist>
+
+<ReleaseNotesTable headingId="v5-18-13">
+
+| Area | Before | After | What to do |
+| --- | --- | --- | --- |
+| <span data-change="partial">Save & Continue Later redirects</span> | Both fallback URLs and template overrides could be evaluated as Twig. | Incoming URLs stay literal, template overrides substitute supported placeholders, and builder Return URLs still support Twig. | Review the [same redirect changes as 5.19.13](#v5-19-13), including the guidance for custom Twig in `savedFormRedirect`. |
+
+</ReleaseNotesTable>
 
 ### 5.18.12<TitleDate date="2026-12-21" /> {#v5-18-12}
 
