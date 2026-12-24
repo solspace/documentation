@@ -68,22 +68,6 @@ function transformer(content: Content, data: string, siteUrl: string): string {
 
   let filteredData = localizeChangelogLinks(filteredLines.join('\n'), siteUrl);
 
-  // Remove [CRITICAL] text
-  filteredData = filteredData.replace(/\s?\[CRITICAL\]/g, '');
-
-  let df = '---\n';
-  if (content.meta) {
-    Object.entries(content.meta).forEach(
-      ([key, value]) => (df += `${key}: ${value}\n`)
-    );
-  }
-  df += '---\n\n';
-  df += "import { TitleDate } from '@site/src/components/docs'\n\n";
-
-  if (content.header) {
-    df += content.header + '\n\n';
-  }
-
   // Define a mapping for the tags
   const tagMapping = {
     warning: 'warning',
@@ -133,18 +117,44 @@ function transformer(content: Content, data: string, siteUrl: string): string {
     (match) => `\`${match}\``
   );
 
-  // Add TitleDate component to version titles
-  filteredData = filteredData.replace(
-    /^(## \d+\.\d+\.\d+(?:\.\d+)?(?:-[\da-zA-Z.-]+)?)( - (\d{4}-\d{2}-\d{2}))?$/gm,
-    (match, version, _, date) => {
-      if (date) {
-        return `${version}<TitleDate date="${date}" />`;
+  // Keep the version anchor while decorating the release heading.
+  let hasReleaseBadge = false;
+  filteredData = filteredData.split(/(?=^## )/m).map((release) =>
+    release.replace(
+      /^(## \d+\.\d+\.\d+(?:\.\d+)?(?:-[\da-zA-Z.-]+)?)(?: - (\d{4}-\d{2}-\d{2}))?(?:[ \t]+(\[CRITICAL\]))?[ \t]*(?=\r?\n|$)/,
+      (_, version, date, critical) => {
+        const titleDate = date ? `<TitleDate date="${date}" />` : '';
+        const hasSecurityItems = release.split(/^### /m).slice(1).some((section) =>
+          /^Security[ \t]*\r?\n/i.test(section) && /^[ \t]{0,3}(?:[-*+]|\d+[.)])[ \t]+\S/m.test(section)
+        );
+        const badge = critical
+          ? '<Badge type="critical" text="CRITICAL SECURITY FIX" />'
+          : hasSecurityItems ? '<Badge type="security" text="SECURITY FIXES" />' : '';
+        hasReleaseBadge ||= Boolean(badge);
+        return version + titleDate + badge;
       }
-      return version;
-    }
-  );
+    )
+  ).join('');
 
-  return df + filteredData;
+  let df = '---\n';
+  if (content.meta) {
+    Object.entries(content.meta).forEach(
+      ([key, value]) => (df += `${key}: ${value}\n`)
+    );
+  }
+  df += '---\n\n';
+  df += "import { TitleDate } from '@site/src/components/docs'\n";
+  df += "import ChangelogSearch from '@site/src/components/docs/ChangelogSearch'\n";
+  if (hasReleaseBadge) {
+    df += "import { Badge } from '@site/src/components/utils'\n";
+  }
+  df += '\n';
+
+  if (content.header) {
+    df += content.header + '\n\n';
+  }
+
+  return df + `<ChangelogSearch>\n\n${filteredData.trimEnd()}\n\n</ChangelogSearch>\n`;
 }
 
 // Main plugin function

@@ -7,8 +7,12 @@ description: Review the Freeform 5.x for Craft CMS changelog, including new feat
 ---
 
 import { TitleDate } from '@site/src/components/docs'
+import ChangelogSearch from '@site/src/components/docs/ChangelogSearch'
+import { Badge } from '@site/src/components/utils'
 
-## 5.19.13<TitleDate date="2026-12-24" />
+<ChangelogSearch>
+
+## 5.19.13<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" />
 
 :::warning
 This release fixes a critical security vulnerability in Freeform's Save & Continue Later feature. Update as soon as possible.
@@ -37,7 +41,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Fixed
 - Fixed empty results from Claude Sonnet 5.6 and Opus 5.6 when a thinking block appears before the answer. Freeform now reads all text blocks in order.
 
-## 5.19.11<TitleDate date="2026-12-21" />
+## 5.19.11<TitleDate date="2026-12-21" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Changed
 - Freeform now uses inline SVGs for control panel icons that previously depended on the hosted Font Awesome kit.
@@ -51,7 +55,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Quick Export and CSV exports of selected submissions now require **Access Quick Exporting** in addition to the existing submission permissions.
 - Updated the `parse5` client test dependency to 8.1.1 to address a denial-of-service vulnerability. [GitHub advisory](https://github.com/advisories/GHSA-wp8c-jm64-5g84)
 
-## 5.19.10<TitleDate date="2026-12-16" />
+## 5.19.10<TitleDate date="2026-12-16" /><Badge type="security" text="SECURITY FIXES" />
 
 :::important
 Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freeform 5.19.10. Let active Square checkouts and Freeform Data imports and exports finish before deploying. For guidance on Composer constraints, delegated permissions, custom payment handlers, and headless configurations, see the [Freeform 5.19.10 release notes](/craft/freeform/v5/setup/release-notes/#v5-19-10).
@@ -101,7 +105,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 - Fixed `form.stopSubmissionsAfter` in Twig so it returns `null` when scheduling is disabled. The saved cutoff is restored when scheduling is re-enabled. [#2748](https://github.com/solspace/craft-freeform/issues/2748)
 - Added a migration to repair existing AI field failure tables that lack a primary key, preserving their records. [#2741](https://github.com/solspace/craft-freeform/issues/2741)
 
-## 5.19.7<TitleDate date="2026-12-11" />
+## 5.19.7<TitleDate date="2026-12-11" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Changed
 - Removed the Composer requirements for `ext-json`, `doctrine/annotations`, and the development-only `craftcms/commerce`, along with the JavaScript dependencies `uuid`, `immutability-helper`, and `expression-language`. Freeform now declares `commerceguys/addressing`, `guzzlehttp/guzzle`, `guzzlehttp/psr7`, and `monolog/monolog` directly.
@@ -114,7 +118,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 ### Fixed
 - Fixed upgrades on MySQL with `sql_require_primary_key=ON` by adding a primary key when Freeform creates the AI field failures table. [#2741](https://github.com/solspace/craft-freeform/issues/2741)
 
-## 5.19.5<TitleDate date="2026-12-08" />
+## 5.19.5<TitleDate date="2026-12-08" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added a **Repeater** field in Freeform Pro for repeatable groups of fields, with configurable item counts, per-item validation, and support for submission editing, exports, GraphQL, and the Headless API. [#2732](https://github.com/solspace/craft-freeform/pull/2732)
@@ -140,7 +144,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 - Strengthened permission and file path checks for file-based notification templates, including templates created through migration. [GHSA-wj79-vc9p-f6vq](https://github.com/solspace/craft-freeform/security/advisories/GHSA-wj79-vc9p-f6vq)
 - Updated the `minimatch` build dependency to 11.0.10 to address a Dependabot alert.
 
-## 5.19.4<TitleDate date="2026-12-03" />
+## 5.19.4<TitleDate date="2026-12-03" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added **Uploaded File Links** under **Submission** in the `@` picker for shared and form-specific notifications. Use `{{ loops.uploadLinks }}` for ready-made links or `loops.uploads` for custom markup. Private downloads require Craft permissions. [#2721](https://github.com/solspace/craft-freeform/issues/2721)
@@ -170,7 +174,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 - Improved the contrast of read-only text areas in the form builder in dark mode.
 - Aligned the **No results found** message with the template list when a search returns no matches.
 
-## 5.19.2<TitleDate date="2026-12-02" />
+## 5.19.2<TitleDate date="2026-12-02" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Temporarily restored shared notification template rendering from before the 5.19.1 sandbox expansion so env vars, `{% extends %}`, wrappers, and file-based templates work again without extra config. Form-specific templates remain sandboxed. [#2721](https://github.com/solspace/craft-freeform/issues/2721)
@@ -178,7 +182,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 ### Security
 - Updated the `minimatch` build dependency to 11.0.8 to address Dependabot security alerts.
 
-## 5.19.1<TitleDate date="2026-12-02" />
+## 5.19.1<TitleDate date="2026-12-02" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added **Reply to submission** in Freeform Pro.
@@ -226,7 +230,7 @@ Update to **Craft 5.12.6 or later in the 5.x series** before or alongside Freefo
 ### Changed
 - **New system requirements:** Freeform 5.19 requires **Craft CMS 5.12.x** and **PHP 8.2 or later**. Support for Craft 4, earlier Craft 5 versions, and PHP versions below 8.2 has ended for this release series.
 
-## 5.18.13<TitleDate date="2026-12-24" />
+## 5.18.13<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" />
 
 :::warning
 This release fixes a critical security vulnerability in Freeform's Save & Continue Later feature. Update as soon as possible.
@@ -238,7 +242,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Security
 - Save & Continue Later treats the current page URL as literal text and limits template-level `savedFormRedirect` overrides to supported placeholders. Builder redirect settings still support Twig. [GHSA-v3x8-93gx-w42v](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v)
 
-## 5.18.12<TitleDate date="2026-12-21" />
+## 5.18.12<TitleDate date="2026-12-21" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed a Yii 2.0.56 error when rendering forms with required fields.
@@ -251,7 +255,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Updated the `parse5` client test dependency to 8.1.1 to address a denial-of-service vulnerability. [GitHub advisory](https://github.com/advisories/GHSA-wp8c-jm64-5g84)
 - Survey PDF exports now use Dompdf, removing the dependency on affected TCPDF versions. [GitHub advisory](https://github.com/advisories/GHSA-w76r-cf73-c2vx)
 
-## 5.18.11<TitleDate date="2026-12-17" />
+## 5.18.11<TitleDate date="2026-12-17" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed an issue where manually rendered CAPTCHAs appeared only in the first copy of a form when the same form appeared more than once on a page. [#2714](https://github.com/solspace/craft-freeform/issues/2714#issuecomment-7773415259)
@@ -267,7 +271,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Fixed
 - Restored File Upload and File Drag & Drop attachments in notification emails when **Include attachments** is enabled. [#2744](https://github.com/solspace/craft-freeform/issues/2744)
 
-## 5.18.9<TitleDate date="2026-12-11" />
+## 5.18.9<TitleDate date="2026-12-11" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed removing and submitting files uploaded through headless **File Drag & Drop** fields in the updated headless client and extensions.
@@ -277,7 +281,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Fixed an authorization bypass in **File Upload** and **File Drag & Drop** fields. These fields accept files uploaded for the current form session or already attached to the submission being edited. [GHSA-f3wc-j54g-7f7x](https://github.com/solspace/craft-freeform/security/advisories/GHSA-f3wc-j54g-7f7x)
 - Fixed unsafe deserialization when checking for pending spam validation. Freeform checks queued jobs without instantiating PHP classes. [GHSA-8297-66g2-6hqr](https://github.com/solspace/craft-freeform/security/advisories/GHSA-8297-66g2-6hqr)
 
-## 5.18.8<TitleDate date="2026-11-25" />
+## 5.18.8<TitleDate date="2026-11-25" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed notification rendering when a form has an unanswered multi-select field.
@@ -285,7 +289,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Security
 - Fixed missing authorization checks in Freeform's Control Panel API. Requests now require Control Panel and Freeform access, with additional checks for form-specific data and changes to global field groups. Credit to [nullthrix](https://github.com/nullthrix) for reporting. [GHSA-gw8g-4xff-vc2m](https://github.com/solspace/craft-freeform/security/advisories/GHSA-gw8g-4xff-vc2m)
 
-## 5.18.7<TitleDate date="2026-11-25" />
+## 5.18.7<TitleDate date="2026-11-25" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added **Merge Forms** under **Import / Export** for Pro. Map compatible fields, add optional fields to another form, or use text rules to split and combine values when moving submissions. Review a preview before applying the merge. Large moves run in the background and can resume from the last completed batch. Empty originals moved to trash can be restored or permanently deleted from **Recently merged forms**.
@@ -317,7 +321,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Fixed server errors during submission, Quick Save, or file uploads when the form hash is missing or invalid. [#2713](https://github.com/solspace/craft-freeform/issues/2713)
 - Fixed manually rendered CAPTCHAs appearing twice. [#2714](https://github.com/solspace/craft-freeform/issues/2714)
 
-## 5.18.4<TitleDate date="2026-11-16" />
+## 5.18.4<TitleDate date="2026-11-16" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added per-profile **Allowed export formats** for downloads and export notifications. Existing profiles retain all formats.
@@ -340,7 +344,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Security
 - Fixed a PayPal payment verification bypass that could allow unpaid or underpaid submissions. Payments are verified against the submitted amount, currency, and form, and reused orders are rejected. Credit to [hgrgr](https://github.com/hgrgr) for reporting. [GHSA-2r24-fqfc-2222](https://github.com/solspace/craft-freeform/security/advisories/GHSA-2r24-fqfc-2222)
 
-## 5.18.3<TitleDate date="2026-11-13" />
+## 5.18.3<TitleDate date="2026-11-13" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed concurrent submissions failing when assigned the same incremental ID.
@@ -429,17 +433,17 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Fixed enabled-state indicators and conditional settings for boolean environment variables.
 - Fixed Settings tab navigation disrupting browser history.
 
-## 5.17.9<TitleDate date="2026-11-09" />
+## 5.17.9<TitleDate date="2026-11-09" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Fixed stored cross-site scripting in the form builder field picker when displaying field labels from other forms or favorites. Credit to [arpitjain099](https://github.com/arpitjain099) for reporting. [GHSA-p9r6-2w66-rf8h](https://github.com/solspace/craft-freeform/security/advisories/GHSA-p9r6-2w66-rf8h)
 
-## 5.17.8<TitleDate date="2026-11-06" />
+## 5.17.8<TitleDate date="2026-11-06" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Fixed a validation bypass that could allow underpayment on forms using dynamic payment amounts with Mollie, PayPal, Square, or Stripe. Credit to [riddhish-lichade](https://github.com/riddhish-lichade) for reporting. [GHSA-34hg-fxr9-v95r](https://github.com/solspace/craft-freeform/security/advisories/GHSA-34hg-fxr9-v95r)
 
-## 5.17.7<TitleDate date="2026-11-02" />
+## 5.17.7<TitleDate date="2026-11-02" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added a saved-form purge event for TTL and session-limit cleanup, including headless drafts, with deleted record identifiers and cleanup reason for custom integrations.
@@ -463,7 +467,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
   - follow-redirects [GHSA-mrwp-f3q8-3g9p](https://github.com/advisories/GHSA-mrwp-f3q8-3g9p)
   - glob and minimatch [GHSA-3g3m-2fjr-6pw4](https://github.com/advisories/GHSA-3g3m-2fjr-6pw4) [GHSA-g3hv-75wg-m249](https://github.com/advisories/GHSA-g3hv-75wg-m249)
 
-## 5.17.6<TitleDate date="2026-10-28" />
+## 5.17.6<TitleDate date="2026-10-28" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added an optional **Optimize Photos** setting to File Upload and File Drag & Drop fields to convert supported photos to JPEG, apply orientation, remove metadata, and limit dimensions, quality and file size. HEIC/HEIF conversion requires Imagick with HEIC support. JPEG orientation with GD requires PHP EXIF. Upload limits still apply to the original file.
@@ -485,7 +489,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Security
 - Updated TinyMCE to address a stored cross-site scripting vulnerability in rich-text and email-template editors. [GHSA-mf2p-h6hf-fcwm](https://github.com/advisories/GHSA-mf2p-h6hf-fcwm)
 
-## 5.17.5<TitleDate date="2026-10-27" />
+## 5.17.5<TitleDate date="2026-10-27" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Updated DOMPurify to address sanitization bypasses, including its bundled copy in the code editor. [GHSA-cg2g-xh64-v4q7](https://github.com/advisories/GHSA-cg2g-xh64-v4q7) [GHSA-mrv2-3pqr-j5jr](https://github.com/advisories/GHSA-mrv2-3pqr-j5jr) [GHSA-c6gr-qvv4-5v3f](https://github.com/advisories/GHSA-c6gr-qvv4-5v3f)
@@ -513,7 +517,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Fixed **Usage in Elements** remaining stuck loading on sites without Freeform fields or with recursive Matrix entry layouts.
 - Fixed **Usage & Stats** showing misleading site statuses when multisite is disabled or only one site exists. Site details now appear in the summary and copied diagnostics only when multisite is enabled and multiple sites exist.
 
-## 5.17.3<TitleDate date="2026-10-21" />
+## 5.17.3<TitleDate date="2026-10-21" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added live search to the Forms dashboard across form names, handles, and descriptions in Cards and List views, including archived forms.
@@ -687,7 +691,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed minimum and maximum date validation for native date-only inputs.
 - Fixed an issue where long field labels caused export profile filters to overflow and hide other filter controls.
 
-## 5.16.6<TitleDate date="2026-10-07" />
+## 5.16.6<TitleDate date="2026-10-07" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added database integrity checks and optional orphan and duplicate scans to Diagnostics, with links to repair guidance.
@@ -708,7 +712,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed an issue where saving settings could unintentionally enable disabled settings, including Site-Aware Forms.
 - Fixed an issue where Diagnostics could display an incorrect status for the AI processing queue setting.
 
-## 5.16.4<TitleDate date="2026-10-01" />
+## 5.16.4<TitleDate date="2026-10-01" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed an issue where news feed checks could delay frontend page loads by moving feed refreshes to Craft's queue.
@@ -726,12 +730,12 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed **Pardot custom fields** not appearing in form builder integration mappings, including support for single-field API responses and proper Pardot v4 field type handling.
 - Fixed **CSRF token requests for headless forms** to properly support CORS, including allowed origins configured globally, per form, and through headless profiles.
 
-## 5.16.2<TitleDate date="2026-09-24" />
+## 5.16.2<TitleDate date="2026-09-24" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Fixed a security issue in GraphQL file uploads by URL that could allow requests to internal network addresses and bypass a field's allowed file extensions. Remote downloads now validate destinations, reject redirects, and enforce the file size limit. [GHSA-5r6p-f282-rc8g](https://github.com/solspace/craft-freeform/security/advisories/GHSA-5r6p-f282-rc8g)
 
-## 5.16.1<TitleDate date="2026-09-23" />
+## 5.16.1<TitleDate date="2026-09-23" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added a **MailerLite email marketing integration** with group subscriptions, automatic discovery of standard and custom subscriber fields, and opt-in support.
@@ -747,7 +751,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Security
 - Enforced **File Upload (Drag & Drop)** restrictions before files are stored. [GHSA-rg3p-gv46-823m](https://github.com/solspace/craft-freeform/security/advisories/GHSA-rg3p-gv46-823m)
 
-## 5.16.0<TitleDate date="2026-09-17" />
+## 5.16.0<TitleDate date="2026-09-17" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added **headless form support** for building custom frontends with Freeform handling form configuration, validation, and submissions.
@@ -822,7 +826,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Fixed
 - Fixed an issue where the **Formie** submission migration could skip additional sites in multi-site installs, with improved logging.
 
-## 5.15.25<TitleDate date="2026-08-12" />
+## 5.15.25<TitleDate date="2026-08-12" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Updated `dompdf/dompdf` to the latest compatible version and removed support for `2.x`. [GHSA-cx96-42px-69fm](https://github.com/advisories/GHSA-cx96-42px-69fm) [GHSA-8hg6-c449-896m](https://github.com/advisories/GHSA-8hg6-c449-896m) [GHSA-j8qw-6jw8-r297](https://github.com/advisories/GHSA-j8qw-6jw8-r297) [GHSA-f5gf-2cj8-52g2](https://github.com/advisories/GHSA-f5gf-2cj8-52g2)
@@ -873,7 +877,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed duplicate handling for **ActiveCampaign** contact-account relationships.
 - Fixed an error that could occur when validating **Form Monitor** settings before an integration ID was available.
 
-## 5.15.19<TitleDate date="2026-07-02" />
+## 5.15.19<TitleDate date="2026-07-02" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added a **Block IP Address** button to spam submissions.
@@ -895,7 +899,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Improved form listing performance by removing N+1 queries for submission and spam counts.
 - Fixed an issue where field rules did not work correctly with **Calculation** fields.
 
-## 5.15.17<TitleDate date="2026-06-19" />
+## 5.15.17<TitleDate date="2026-06-19" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added **Brevo** email marketing integration.
@@ -955,7 +959,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Fixed
 - Fixed an issue where the **Stripe** integration could fail in some cases.
 
-## 5.15.12<TitleDate date="2026-05-15" />
+## 5.15.12<TitleDate date="2026-05-15" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Verified support for **Craft 5.10.x** and **4.18.x**.
@@ -1049,7 +1053,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Fixed
 - Fixed some install migration issues.
 
-## 5.15.1<TitleDate date="2026-03-30" />
+## 5.15.1<TitleDate date="2026-03-30" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added URL Parameter Tracking support for GraphQL and headless setups.
@@ -1085,7 +1089,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Fixed
 - Fixed an issue where `impossible to access an attribute ("value") on a null variable` could occur.
 
-## 5.14.24<TitleDate date="2026-03-25" />
+## 5.14.24<TitleDate date="2026-03-25" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Fixed an issue where admins without delete permissions could potentially remove submissions via API.
@@ -1156,7 +1160,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed an issue where the **SendNotificationsJob** queue job could fail with a `Calling unknown method: craft\console\Request::getPathInfo()` error.
 - Fixed an issue where some newly added **Table** field settings were not included in the **Limited Users** feature.
 
-## 5.14.14<TitleDate date="2026-02-11" />
+## 5.14.14<TitleDate date="2026-02-11" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed a bug where the **File -> Asset Source** form builder default setting was not working correctly for _File Upload_ and _File Drag & Drop_ fields.
@@ -1229,7 +1233,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed an issue where **Structure** appeared as an order-by option in the **Entries** element populator for non-structured sections.
 - Fixed several Dutch control panel translations.
 
-## 5.14.9<TitleDate date="2026-02-02" />
+## 5.14.9<TitleDate date="2026-02-02" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added a **Submissions** management shortcut link in the form builder for quicker access to submissions.
@@ -1263,7 +1267,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed compatibility issues with **Craft 5.9.x** and **4.17.x**.
 - Fixed missing translations in the form builder.
 
-## 5.14.7<TitleDate date="2026-01-22" />
+## 5.14.7<TitleDate date="2026-01-22" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added batching support to the `freeform/submissions/resave` console command.
@@ -1280,7 +1284,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Security
 - Resolved several potential security vulnerabilities. [GHSA-jp3q-wwp3-pwv9](https://github.com/solspace/craft-freeform/security/advisories/GHSA-jp3q-wwp3-pwv9)
 
-## 5.14.6<TitleDate date="2026-01-17" />
+## 5.14.6<TitleDate date="2026-01-17" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed an error when exporting a form assigned to a site that no longer exists.
@@ -1509,7 +1513,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed an issue where translations for page tab names did not display correctly on the frontend.
 - Fixed the **HubSpot** v3 integration to validate cookie-based contact IDs and prevent `resource not found` errors.
 
-## 5.11.15<TitleDate date="2025-09-03" />
+## 5.11.15<TitleDate date="2025-09-03" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Updated the `phpoffice/phpspreadsheet` dependency versions to address a potential security vulnerability. [GHSA-rx7m-68vc-ppxh](https://github.com/advisories/GHSA-rx7m-68vc-ppxh)
@@ -1696,7 +1700,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 ### Fixed
 - Fixed an issue with checking the lock service.
 
-## 5.10.16<TitleDate date="2025-05-30" />
+## 5.10.16<TitleDate date="2025-05-30" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Fixed
 - Fixed a bug that occurred when creating new PDF templates using PostgreSQL.
@@ -1724,7 +1728,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed a bug with `0` values in predefined options for integration mapping.
 - Fixed a bug where Chart dashboard widgets would sometimes fail to display correctly when there are many forms.
 
-## 5.10.14<TitleDate date="2025-05-13" />
+## 5.10.14<TitleDate date="2025-05-13" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added a setting to customize the configuration of the TinyMCE **Rich Text** field toolbar.
@@ -2419,7 +2423,7 @@ If using **custom formatting templates**, AJAX success and error banners now inh
 - Fixed a bug where an error could occur when creating new forms on some MySQL installs.
 - Fixed a bug where the Diagnostics page could error on integration reporting if using PostgreSQL.
 
-## 5.5.9<TitleDate date="2024-09-04" />
+## 5.5.9<TitleDate date="2024-09-04" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Added support for migrating Submit button labels in the Freeform 4.x migration.
@@ -3312,3 +3316,5 @@ If upgrading from Freeform 4, please see the special [upgrade guide](/craft/free
   - The `hash` field has been removed from `FreeformFieldInterface` in GraphQL as it is no longer relevant.
 - **Stripe Payments**
   - The **Stripe Payment** feature has been removed and replaced by all-new support for the newer Stripe Payment Element.
+
+</ChangelogSearch>

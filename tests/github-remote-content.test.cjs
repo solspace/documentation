@@ -37,6 +37,9 @@ test('a complete changelog generates only the requested major version', () => {
   for (const version of [1, 2, 3]) {
     const result = transform({ version, meta: { title: 'Changelog' } }, source);
     assert.match(result, /^---\ntitle: Changelog\n---/);
+    assert.match(result, /import ChangelogSearch from '@site\/src\/components\/docs\/ChangelogSearch'/);
+    assert.match(result, /<ChangelogSearch>\n\n## /);
+    assert.match(result, /<\/ChangelogSearch>\n$/);
     const headings = [...result.matchAll(/^## (\d+)\./gm)];
     assert.equal(headings.length, 1);
     assert.equal(Number(headings[0][1]), version);
@@ -57,6 +60,66 @@ test('prerelease dates and legacy warning labels retain their doc formatting', (
   assert.match(result, /## 3\.0\.0-b\.3<TitleDate date="2022-10-27" \/>/);
   assert.match(result, /:::warning\nUpgrade carefully\.\nBack up your forms first\.\n:::/);
   assert.match(result, /### Added\n- Beta feature/);
+});
+
+test('critical flags identify security fixes, including releases with no Security section', () => {
+  const result = transform({ version: 5 }, `## 5.19.13 - 2026-12-24 [CRITICAL]
+
+### Fixed
+- The changelog marker is \`[CRITICAL]\`.
+
+## 5.19.12 - 2026-12-22
+
+- Regular update
+
+## 5.18.13 [CRITICAL]
+
+- Release without a date
+`);
+
+  assert.match(result, /import \{ Badge \} from '@site\/src\/components\/utils'/);
+  assert.ok(result.includes('## 5.19.13<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" />'));
+  assert.ok(result.includes('## 5.19.12<TitleDate date="2026-12-22" />'));
+  assert.ok(result.includes('## 5.18.13<Badge type="critical" text="CRITICAL SECURITY FIX" />\n'));
+  assert.ok(result.includes('`[CRITICAL]`'));
+  assert.equal((result.match(/<Badge /g) ?? []).length, 2);
+  assert.doesNotMatch(transform({ version: 5 }, '## 5.19.12 - 2026-12-22'), /import \{ Badge \}/);
+});
+
+test('security entries select the appropriate critical or noncritical badge', () => {
+  const result = transform({ version: 5 }, `## 5.19.13 - 2026-12-24 [CRITICAL]
+
+### Security
+- Critical fix
+
+## 5.19.12 - 2026-12-22
+
+### Security
+
+Dependency updates
+
+- Patched a library.
+- Patched another library.
+
+## 5.18.13 - 2026-12-21
+
+### Security
+
+### Fixed
+- Fixed a validation issue.
+
+## 5.18.12 - 2026-12-20
+
+### Added
+- Security settings.
+`);
+
+  assert.ok(result.includes('## 5.19.13<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" />\n'));
+  assert.ok(result.includes('## 5.19.12<TitleDate date="2026-12-22" /><Badge type="security" text="SECURITY FIXES" />\n'));
+  assert.ok(result.includes('## 5.18.13<TitleDate date="2026-12-21" />\n'));
+  assert.ok(result.includes('## 5.18.12<TitleDate date="2026-12-20" />\n'));
+  assert.equal((result.match(/<Badge /g) ?? []).length, 2);
+  assert.match(transform({ version: 5 }, '## 5.19.12\n\n### Security\n- Fix'), /import \{ Badge \}/);
 });
 
 test('changelogs localize same-origin Markdown links and preserve other URLs and code', () => {

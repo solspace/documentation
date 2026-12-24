@@ -4,6 +4,7 @@ import Heading from '@theme/Heading';
 import fieldStyles from '@site/src/components/docs/FieldCards.module.css';
 import SelectPicker from '@site/src/components/forms/SelectPicker';
 import { getSearchExpression } from '@site/src/utils/searchExpression';
+import { highlight, textContent } from '../searchableText';
 import UpgradeChangeTable, { UpgradeChangeLegend } from './UpgradeChangeTable';
 import styles from './ReleaseNotesSearch.module.css';
 import tableStyles from './UpgradeChangeTable.module.css';
@@ -42,29 +43,6 @@ export function ReleaseNotesChecklist({
       </Admonition>
     </aside>
   );
-}
-
-function textContent(node: ReactNode): string {
-  if (typeof node === 'string' || typeof node === 'number') return String(node);
-  if (isValidElement<{ children?: ReactNode }>(node)) return textContent(node.props.children);
-
-  return Children.toArray(node).map((child) => isValidElement(child) || typeof child === 'string' || typeof child === 'number'
-    ? textContent(child)
-    : '').join('');
-}
-
-function highlight(node: ReactNode, expression: RegExp): ReactNode {
-  return Children.map(node, (child) => {
-    if (typeof child === 'string') {
-      return child.split(expression).map((part, index) =>
-        index % 2 ? <mark key={index} className={fieldStyles.searchMatch}>{part}</mark> : part,
-      );
-    }
-    if (isValidElement<{ children?: ReactNode }>(child) && child.props.children != null) {
-      return cloneElement(child, {}, highlight(child.props.children, expression));
-    }
-    return child;
-  });
 }
 
 function contentElements(node: ReactNode): ContentElement[] {

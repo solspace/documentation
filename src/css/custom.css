@@ -814,6 +814,33 @@ video {
   clip-path: polygon(50% 10%, 90% 50%, 50% 90%, 10% 50%);
 }
 
+.docs-badge.critical {
+  --badge-ink: #fff4f5;
+  margin-inline-start: 0.7rem;
+  padding: 0.28rem 0.65rem;
+  border-color: #851828;
+  background: #ae2236;
+  font-size: 0.875rem;
+}
+
+.docs-badge.security {
+  --badge-accent: #aa7381;
+  --badge-ink: #80505d;
+  margin-inline-start: 0.7rem;
+  padding: 0.22rem 0.55rem;
+  font-size: 0.75rem;
+}
+
+.docs-badge.security .docs-badge-icon {
+  mask: url('/icons/docs/security.svg') center / contain no-repeat;
+}
+
+.docs-badge.critical .docs-badge-icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  mask: url('/icons/docs/security.svg') center / contain no-repeat;
+}
+
 html[data-theme='dark'] .docs-badge.lite {
   --badge-accent: #f5c94d;
   --badge-ink: #ffda65;
@@ -824,6 +851,11 @@ html[data-theme='dark'] .docs-badge.pro {
   --badge-ink: #ffad70;
 }
 html[data-theme='dark'] .docs-badge.feature { --badge-ink: #c1b5ff; }
+html[data-theme='dark'] .docs-badge.critical {
+  border-color: #e46b77;
+  background: #9f2437;
+}
+html[data-theme='dark'] .docs-badge.security { --badge-ink: #d9abb6; }
 html[data-theme='dark'] .docs-badge.recommended { --badge-ink: #94dcb9; }
 html[data-theme='dark'] .docs-badge.deprecated { --badge-ink: #edafbf; }
 html[data-theme='dark'] .docs-badge.addon { --badge-ink: #a9d3f0; }
@@ -1933,11 +1965,13 @@ html[data-theme='dark'] .compare-future {
 html:is([class*='docs-doc-id-setup/changelog'], [class*='docs-doc-id-users/changelog']) .theme-doc-markdown {
   --changelog-fix-ink: #6a50a2;
   --changelog-deprecation-ink: #915900;
+  --changelog-security-ink: #a52637;
 }
 
 html[data-theme='dark']:is([class*='docs-doc-id-setup/changelog'], [class*='docs-doc-id-users/changelog']) .theme-doc-markdown {
   --changelog-fix-ink: #bda8ef;
   --changelog-deprecation-ink: #ffc45c;
+  --changelog-security-ink: #ffa9b0;
 }
 
 .theme-doc-markdown h3[id^='added'] + ul {
@@ -1967,7 +2001,7 @@ html[data-theme='dark']:is([class*='docs-doc-id-setup/changelog'], [class*='docs
 
 .theme-doc-markdown h3[id^='security'] + ul {
   --changelog-icon: url('/icons/docs/security.svg');
-  --changelog-ink: color-mix(in srgb, var(--table-unavailable-mark-color) 70%, var(--docs-sidebar-text));
+  --changelog-ink: var(--changelog-security-ink);
 }
 
 :where(html:is([class*='docs-doc-id-setup/changelog'], [class*='docs-doc-id-users/changelog']))

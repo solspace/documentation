@@ -7,8 +7,12 @@ description: Review the Freeform 4.x for Craft CMS changelog, including new feat
 ---
 
 import { TitleDate } from '@site/src/components/docs'
+import ChangelogSearch from '@site/src/components/docs/ChangelogSearch'
+import { Badge } from '@site/src/components/utils'
 
-## 4.1.33<TitleDate date="2026-12-24" />
+<ChangelogSearch>
+
+## 4.1.33<TitleDate date="2026-12-24" /><Badge type="critical" text="CRITICAL SECURITY FIX" />
 
 :::warning
 This release fixes a critical security vulnerability in Freeform's Save & Continue Later feature. Update as soon as possible.
@@ -20,7 +24,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Security
 - Save & Continue Later treats the current page URL as literal text and limits template-level `savedFormRedirect` overrides to supported placeholders. Save button Return URL settings still support Twig. [GHSA-v3x8-93gx-w42v](https://github.com/solspace/craft-freeform/security/advisories/GHSA-v3x8-93gx-w42v)
 
-## 4.1.32<TitleDate date="2026-08-13" />
+## 4.1.32<TitleDate date="2026-08-13" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Changed
 - Updated vulnerable front-end dependencies and modernized the asset-building process.
@@ -38,7 +42,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 - Fixed the form builder's property editor not always saving option-based field values correctly.
 - Fixed a potential **Table** field issue with GraphQL.
 
-## 4.1.30<TitleDate date="2026-01-15" />
+## 4.1.30<TitleDate date="2026-01-15" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Security
 - Updated **Axios** to a patched version to address a security vulnerability.
@@ -93,7 +97,7 @@ This release fixes a critical security vulnerability in Freeform's Save & Contin
 ### Changed
 - Updated the `phpoffice/phpspreadsheet` dependency to include `^2.0` and `^3.0`.
 
-## 4.1.22<TitleDate date="2024-09-06" />
+## 4.1.22<TitleDate date="2024-09-06" /><Badge type="security" text="SECURITY FIXES" />
 
 ### Added
 - Verified support for Craft 4.12.x.
@@ -553,7 +557,7 @@ If currently using GraphQL and/or headless javascript frameworks such as Vue.js,
 - Fixed a bug where attempting to view a related Freeform submission element in the slideout in another element could error.
 - Fixed a bug where attempting to attach a _Predefined Asset_ to an email notification template would give an Internal server error.
 
-## 4.0.0<TitleDate date="2022-08-05" />
+## 4.0.0<TitleDate date="2022-08-05" /><Badge type="security" text="SECURITY FIXES" />
 
 :::warning
 This is a larger and more complex update than usual, and there's a higher chance of a failed update attempt happening. Please ensure you have a recent database backup, and we recommend you test the update on a local/staging environment before updating your production server. Please follow the [Upgrading from Freeform 3.x guide](/craft/freeform/v4/setup/updating-freeform-3/).
@@ -617,3 +621,5 @@ This is a larger and more complex update than usual, and there's a higher chance
 - Removed the old Pardot CRM and Constant Contact email marketing API integrations. Please switch to the newer Pardot and Constant Contact integrations if you haven't already, and delete the old legacy ones before upgrading to Freeform 4.
 - Removed the `phpoffice/phpspreadsheet` dependency to prevent install conflicts. Excel exporting inside Freeform is temporarily disabled until a new library is implemented.
 - Removed the `league/flysystem` dependency as it is not needed.
+
+</ChangelogSearch>
