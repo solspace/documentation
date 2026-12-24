@@ -92,7 +92,7 @@ function transformer(content: Content, data: string, siteUrl: string): string {
       // Remove the leading '> [!TYPE]' part and any leading '>'
       const message = match
         .replace(/>\s*\[!(WARNING|IMPORTANT|NOTE|TIP|CAUTION)\]\s*/g, '')
-        .replace(/^\s*>\s*/gm, '');
+        .replace(/^[ \t]*>[ \t]?/gm, '');
       return `:::${tag}\n${message.trim()}\n:::\n\n`;
     }
   );

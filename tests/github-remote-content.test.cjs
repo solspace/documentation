@@ -62,6 +62,22 @@ test('prerelease dates and legacy warning labels retain their doc formatting', (
   assert.match(result, /### Added\n- Beta feature/);
 });
 
+test('GitHub warnings preserve paragraph breaks', () => {
+  const result = transform({ version: 5 }, `## 5.19.13 - 2026-12-24 [CRITICAL]
+
+> [!WARNING]
+> Update as soon as possible.
+>
+> See the [Release Notes](https://docs.solspace.com/craft/freeform/v5/setup/release-notes/).
+
+### Security
+- Fixed a security issue.
+`);
+  assert.ok(result.includes(
+    ':::warning\nUpdate as soon as possible.\n\nSee the [Release Notes](/craft/freeform/v5/setup/release-notes/).\n:::\n\n### Security'
+  ));
+});
+
 test('critical flags identify security fixes, including releases with no Security section', () => {
   const result = transform({ version: 5 }, `## 5.19.13 - 2026-12-24 [CRITICAL]
 

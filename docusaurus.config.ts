@@ -181,7 +181,7 @@ const config: Config = {
             version: 5,
             saveDir: 'craft-freeform/setup',
             file: 'changelog.mdx',
-            url: 'https://raw.githubusercontent.com/solspace/craft-freeform/v5/CHANGELOG.md',
+            url: 'https://raw.githubusercontent.com/solspace/craft-freeform/refs/heads/v5/CHANGELOG.md',
             meta: {
               title: 'Changelog',
               sidebar_label: 'Changelog',
@@ -194,7 +194,7 @@ const config: Config = {
             version: 4,
             saveDir: 'versioned_docs/version-v4/setup',
             file: 'changelog.mdx',
-            url: 'https://raw.githubusercontent.com/solspace/craft-freeform/v4/CHANGELOG.md',
+            url: 'https://raw.githubusercontent.com/solspace/craft-freeform/refs/heads/v4/CHANGELOG.md',
             meta: {
               title: 'Changelog',
               sidebar_label: 'Changelog',
