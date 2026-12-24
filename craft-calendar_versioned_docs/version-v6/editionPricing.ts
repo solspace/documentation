@@ -10,7 +10,7 @@ export const calendarEditionPricing = {
   },
   Pro: {
     name: 'Pro',
-    description: 'For recurring events and resource bookings',
+    description: 'For recurring events and online bookings',
     price: '$199',
     term: 'one-time',
     renewal: '$99/year after the first year (optional)',
