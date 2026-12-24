@@ -15,7 +15,7 @@ const groups = [
       { label: 'Freeform', icon: 'cards/freeform-blue.svg', to: './events/importing/#create-events-from-freeform-submissions' },
       { label: 'GraphQL', icon: 'cards/graphql.svg', to: './graphql/' },
       { label: 'Craft MCP', icon: 'cards/mcp.svg', to: './mcp/' },
-      { label: 'SolspaceAI (Pro)', icon: 'cards/solspace-ai.svg', to: './configuration/solspace-ai/' },
+      { label: 'SolspaceAI', icon: 'cards/solspace-ai.svg', to: './configuration/solspace-ai/' },
     ],
   },
   {
@@ -25,7 +25,7 @@ const groups = [
       { label: 'Tailwind CSS', icon: 'integrations/tailwind.svg', to: demo },
       { label: 'Bootstrap', icon: 'integrations/bootstrap.svg', to: demo },
       { label: 'FullCalendar', icon: 'integrations/fullcalendar.svg', to: './guides/templating/fullcalendar/' },
-      { label: 'ICS feeds (Pro)', icon: 'old/ics.png', to: './events/exporting/#ics-subscriptions' },
+      { label: 'ICS feeds', icon: 'old/ics.png', to: './events/exporting/#ics-subscriptions' },
     ],
   },
   {
@@ -38,7 +38,7 @@ const groups = [
     ],
   },
   {
-    title: 'Booking email (Pro)',
+    title: 'Booking email',
     description: 'Send through Craft mail and track delivery with supported providers.',
     items: [
       { label: 'SendGrid', icon: 'integrations/sendgrid.svg', to: delivery },
