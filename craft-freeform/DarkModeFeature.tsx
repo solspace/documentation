@@ -4,10 +4,7 @@ import OverviewFeatureIcon from './OverviewFeatureIcon';
 import VideoPreview from './VideoPreview';
 import styles from './intro.module.css';
 
-export default function DarkModeFeature({ children, previewCaption }: {
-  children: ReactNode;
-  previewCaption?: string;
-}) {
+export default function DarkModeFeature({ children }: { children: ReactNode }) {
   return (
     <section id="dark-mode" className={styles.darkModeFeature} aria-labelledby="dark-mode-heading">
       <svg className={styles.darkModeSky} viewBox="0 0 1440 560" preserveAspectRatio="xMinYMid slice"
@@ -52,7 +49,6 @@ export default function DarkModeFeature({ children, previewCaption }: {
             width={2360}
             height={1270}
           />
-          {previewCaption && <p className={styles.darkModeCaption}>{previewCaption}</p>}
         </div>
       </div>
     </section>
