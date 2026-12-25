@@ -1,0 +1,74 @@
+---
+sidebar_position: 2
+title: Booking GraphQL
+sidebar_label: Bookings
+slug: /graphql/bookings
+description: Query booking availability and manage booking records through Craft GraphQL schemas.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+
+# Booking GraphQL<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Use the booking API for staff scheduling and service integrations that need to look up availability or work with existing reservations. See the [GraphQL overview](./index.mdx#set-up-a-schema) to set up the schema.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Schema permissions',
+      description: 'Choose allowed actions and grant access to customer details separately.',
+      icon: Icons.LockIcon,
+      fullCardLink: '#permissions',
+    },
+    {
+      title: 'Bookings and availability',
+      description: 'Look up reservation records or check open times for a resource and date.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#query-bookings-and-availability',
+    },
+    {
+      title: 'Booking mutations',
+      description: 'Create, update, trash, or restore reservations.',
+      icon: Icons.EditIcon,
+      fullCardLink: '#save-or-manage-bookings',
+    },
+  ]}
+/>
+
+## Permissions
+
+Use a private Craft GraphQL schema for staff or service integrations. The Bookings group in the schema settings has global and per-calendar permissions. Grant **View Bookings** for availability and booking reads. Grant **View Booking Customer Details** only when the client should receive names, email addresses, or notes. Grant create, update, delete, or restore independently as needed. Authenticated Craft users also need the corresponding Calendar and site permissions.
+
+## Query bookings and availability
+
+| Field | Arguments |
+| --- | --- |
+| `booking` | `calendar`, `siteId`, `id`, optional `trashed`. |
+| `bookings` | `calendar`, `siteId`, optional `status`, `from` and `through`, `trashed`, `limit`, and `offset`. Supply both dates for an inclusive local date range. |
+| `bookingAvailability` | `calendar`, `siteId`, and `date` in `YYYY-MM-DD`. Returns `start`, `end`, and `label`. |
+
+`calendar` is the booking calendar handle. Status values are `requested`, `confirmed`, `declined`, and `cancelled`. Availability uses staff resource rules. On public sites, use the [booking form](../templates/bookings/forms.mdx) and its guest rules.
+
+```graphql
+query RoomAvailability($calendar: String!, $siteId: Int!, $date: String!) {
+  bookingAvailability(calendar: $calendar, siteId: $siteId, date: $date) {
+    start
+    end
+    label
+  }
+}
+```
+
+## Save or manage bookings
+
+| Mutation | Use it to |
+| --- | --- |
+| `createBooking` | Submit a new booking with name, email, and start time. Optional arguments include end, status, notes, and custom field inputs. |
+| `updateBooking` | Update an existing booking by ID. Send only the changes, such as customer details, `start` and `end`, `targetCalendar`, `status`, or a configured `reason`. |
+| `trashBooking` | Move a booking to Trash by ID. Optional `reason` and `sendEmail` control the applicable notification. |
+| `restoreBooking` | Restore a booking by ID. Restoration rechecks availability. |
+
+Include `calendar` and `siteId` for every mutation. Provide ISO 8601 times with seconds and a timezone offset, and pass custom fields as a JSON object encoded in the `fields` string. Validation applies availability, site access, action-specific permissions, and the normal booking save and notification lifecycle. See [Managing Bookings](../bookings/managing-bookings.mdx).

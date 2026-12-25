@@ -1,0 +1,19 @@
+---
+title: Translating
+sidebar_position: 8
+description: Localize Calendar’s control-panel labels, templates, dates, and multisite content.
+---
+
+# Translating Calendar
+
+Calendar uses Craft’s translation system. Follow [Craft’s localization guide](https://craftcms.com/docs/5.x/system/localization.html) and put project overrides in `translations/<language>/calendar.php`. Add only the messages you want to override. Find the shipped message keys in `vendor/solspace/craft-calendar/packages/plugin/src/translations/`. Existing personal names, event titles, and content fields use your Craft content and field-layout settings.
+
+Use the `calendar` translation category in your Twig templates:
+
+```twig
+{{ 'Book a time'|t('calendar') }}
+```
+
+In the control panel, Calendar uses the signed-in user’s language and formatting locale. [General Settings](./settings.mdx#general-settings) can set the time format and first day of the week. Public booking slot labels use the current site’s locale. This changes their formatting without changing the resource’s timezone or the saved time.
+
+Use event site settings to configure localized URLs and field translation. For booking terminology, set the [Bookings and resource labels](./settings.mdx#booking-settings) or leave them blank for Calendar’s translated defaults.

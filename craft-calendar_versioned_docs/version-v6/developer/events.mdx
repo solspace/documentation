@@ -1,0 +1,98 @@
+---
+title: Events
+sidebar_position: 1
+description: Developer events available for extending Solspace Calendar 6.x in Craft CMS.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Developer Events
+
+If you wish to extend the capabilities of Calendar, you can use any of the events below:
+
+## Events for Calendar Events
+
+`\Solspace\Calendar\Services\EventsService`
+
+- `::EVENT_BEFORE_SAVE` <a href="#beforesave-event" id="beforesave-event" className="docs-anchor">#</a>
+  - Called before saving the event data
+  - `\Solspace\Calendar\Events\SaveElementEvent` contains these methods:
+    - `getElement()` - returns `\Solspace\Calendar\Elements\Event`
+    - `isNew()` - bool
+- `::EVENT_AFTER_SAVE` <a href="#aftersave-event" id="aftersave-event" className="docs-anchor">#</a>
+  - Called after saving the event data
+  - `\Solspace\Calendar\Events\SaveElementEvent` contains these methods:
+    - `getElement()` - returns `\Solspace\Calendar\Elements\Event`
+    - `isNew()` - bool
+- `::EVENT_BEFORE_DELETE` <a href="#beforedelete-event" id="beforedelete-event" className="docs-anchor">#</a>
+  - Called before deleting an event
+  - `\Solspace\Calendar\Events\DeleteElementEvent` contains these methods:
+    - `getElement()` - returns `\Solspace\Calendar\Elements\Event`
+- `::EVENT_AFTER_DELETE` <a href="#afterdelete-event" id="afterdelete-event" className="docs-anchor">#</a>
+  - Called after deleting an event
+  - `\Solspace\Calendar\Events\DeleteElementEvent` contains these methods:
+    - `getElement()` - returns `\Solspace\Calendar\Elements\Event`
+
+## Events for Calendars
+
+`\Solspace\Calendar\Services\CalendarsService`
+
+- `::EVENT_BEFORE_SAVE` <a href="#beforesave-calendar" id="beforesave-calendar" className="docs-anchor">#</a>
+  - Called before saving the calendar data
+  - `\Solspace\Calendar\Events\SaveModelEvent` contains these methods:
+    - `getModel()` - returns `\Solspace\Calendar\Models\CalendarModel`
+    - `isNew()` - bool
+- `::EVENT_AFTER_SAVE` <a href="#aftersave-calendar" id="aftersave-calendar" className="docs-anchor">#</a>
+  - Called after saving the calendar data
+  - `\Solspace\Calendar\Events\SaveModelEvent` contains these methods:
+    - `getModel()` - returns `\Solspace\Calendar\Models\CalendarModel`
+    - `isNew()` - bool
+- `::EVENT_BEFORE_DELETE` <a href="#beforedelete-calendar" id="beforedelete-calendar" className="docs-anchor">#</a>
+  - Called before deleting a calendar
+  - `\Solspace\Calendar\Events\DeleteModelEvent` contains these methods:
+    - `getModel()` - returns `\Solspace\Calendar\Models\CalendarModel`
+- `::EVENT_AFTER_DELETE` <a href="#afterdelete-calendar" id="afterdelete-calendar" className="docs-anchor">#</a>
+  - Called after deleting a calendar
+  - `\Solspace\Calendar\Events\DeleteModelEvent` contains these methods:
+    - `getModel()` - returns `\Solspace\Calendar\Models\CalendarModel`
+
+## Usage Examples
+
+In your plugin's `::init()` method, subscribe to any of these events by using the `Event::on()` static method:
+
+```php showLineNumbers
+<?php
+
+namespace Your\Plugin\Namespace;
+
+use Solspace\Calendar\Events\SaveElementEvent;
+use Solspace\Calendar\Services\EventsService;
+use craft\base\Plugin as BasePlugin;
+use yii\base\Event;
+
+class YourPlugin extends BasePlugin
+{
+  public function init()
+  {
+    parent::init();
+
+    Event::on(
+      EventsService::class,
+      EventsService::EVENT_BEFORE_SAVE,
+      function (SaveElementEvent $event) {
+        $isNew = $event->isNew();
+        $event = $event->getElement();
+        // Do something with this data
+      }
+    );
+  }
+}
+```
+
+## Occurrences and series services<Badge type="feature" text="New in 6.0" />
+
+Use the plugin’s `occurrences` service to work with a single date and the `series` service to split a recurring event. Identify the occurrence by its original `recurrenceId` and supply the parent event in the intended site. Use `describeOccurrence()` to inspect effective values, `getOrCreateOverride()` and `saveOverride()` for overrides, or `reschedule()`, `cancel()`, `uncancel()`, and `resetOverride()` for their dedicated operations. Use `previewSchedule()` when showing users the impact of a proposed repeat-rule change. `series->previewFollowing()` prepares a preview, and `series->split()` applies the series change. See [Custom Occurrences](../events/occurrences.mdx).
+
+## Booking elements<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Bookings are Craft elements. In custom modules, use the booking element and Craft’s element service so Calendar applies validation, notifications, and the deletion or restoration lifecycle. Check action permissions for staff-facing integrations and keep contact and notes fields scoped. Use [Booking GraphQL](../headless/bookings-graphql.mdx) or [Calendar MCP](/craft/calendar/v6/mcp/bookings/) when integrating outside the PHP application.

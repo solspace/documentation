@@ -1,0 +1,152 @@
+---
+title: Calendar Views
+sidebar_position: 3
+description: Build month, week, day, and hour views with Calendar 6 collection helpers in Twig.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
+
+# Calendar Views
+
+Calendar’s date-view helpers organize [occurrences](./occurrences.mdx) into periods and provide dates for previous and next links. Use a view for a month grid, a weekly schedule, or an hourly timetable. Use an [occurrence query](./occurrences.mdx#occurrence-query) for a flat list or an explicit date range, and an [event query](./queries.mdx) for parent event elements.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Choose a view helper',
+      description: 'Look up the month, week, day, and hour helpers and what they return.',
+      icon: Icons.CodeIcon,
+      fullCardLink: '#parameters',
+    },
+    {
+      title: 'Build a month grid',
+      description: 'Show events by date and add previous and next month links.',
+      icon: Icons.TableIcon,
+      fullCardLink: '#build-a-navigable-month-grid',
+    },
+    {
+      title: 'Show a weekly schedule',
+      description: 'Display all-day and timed occurrences separately for each day.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '#separate-all-day-and-timed-items-in-a-week',
+    },
+    {
+      title: 'Read a day or hour',
+      description: 'Get a full day’s schedule, hour buckets, or the times for a single hour.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#read-a-day-or-hour',
+    },
+  ]}
+/>
+
+## Parameters
+
+| Helper | Collection | Read or iterate |
+| --- | --- | --- |
+| `craft.calendar.month({})` | Month | Iterate over weeks. Each week gives you days, including spillover cells at the edges of the grid. |
+| `craft.calendar.week({})` | Week | Iterate over the days in the week. |
+| `craft.calendar.day({})` | Day | Read `day.occurrences` for the day’s schedule or iterate over hour buckets. |
+| `craft.calendar.hour({})` | Hour | Read `hour.occurrences` for the selected hour. |
+
+Pass an empty options map for the current period or supply `date` to select the period containing that date. For example, `craft.calendar.month({date: '2026-11-01'})` selects November, and `craft.calendar.hour({date: '2026-11-14 14:00:00'})` selects the 2 p.m. hour on November 14. The weekly layout follows Calendar’s configured first day of the week by default.
+
+For direct control over a date range or to query by site, calendar, or cancellation status, use [`craft.calendar.occurrences()`](./occurrences.mdx#occurrence-query). The examples below hide cancelled dates when rendering a view.
+
+## Collection properties and methods {#properties}
+
+| Property | Value |
+| --- | --- |
+| `date`, `startDate`, `endDate` | The period’s date and boundaries as [date objects](./queries.mdx#date-object). |
+| `previousDate`, `nextDate` | Dates one interval before or after the period. |
+| `occurrences`, `occurrenceCount` | Scheduled dates in the collection and their count. |
+| `allDayOccurrences`, `timedOccurrences` | All-day and timed subsets. Use `allDayOccurrenceCount` or `timedOccurrenceCount` for their counts. |
+
+Use `containsDate(date)` to check a date against the collection’s boundaries. `dateRange(before, after)` returns navigation dates at the collection’s interval and includes the current period. For example, `month.dateRange(1, 2)` gives you the previous month, the displayed month, and the next two months.
+
+A multi-day occurrence can appear in more than one day cell because it overlaps those days. Use the occurrence’s own `startDateLocalized` and `endDateLocalized` to show when it actually begins and ends.
+
+## Usage in templates
+
+### Build a navigable month grid
+
+This example takes a `YYYY-MM` query parameter on the current page. The navigation links use the collection’s previous and next dates. Each cell uses `occurrence.content.title` so it can reflect edits to that date.
+
+```twig
+{% set selected = craft.app.request.getQueryParam('month') %}
+{% set targetDate = selected is not empty and selected is not iterable
+    and selected matches '/^[0-9]{4}-(0[1-9]|1[0-2])$/'
+    ? selected ~ '-01'
+    : 'today' %}
+{% set month = craft.calendar.month({date: targetDate}) %}
+
+<h2>{{ month.date.format('F Y') }}</h2>
+<nav aria-label="Calendar months">
+    <a href="?month={{ month.previousDate.format('Y-m') }}">Previous month</a>
+    <a href="?month={{ month.nextDate.format('Y-m') }}">Next month</a>
+</nav>
+
+<table>
+    <caption>Events for {{ month.date.format('F Y') }}</caption>
+    <thead>
+        <tr>
+            {% for day in month|first %}
+                <th scope="col">{{ day.date.format('D') }}</th>
+            {% endfor %}
+        </tr>
+    </thead>
+    <tbody>
+        {% for week in month %}
+            <tr>
+                {% for day in week %}
+                    <td>
+                        <time datetime="{{ day.date.format('Y-m-d') }}">{{ day.date.format('j') }}</time>
+                        {% if day.date.format('Y-m') == month.date.format('Y-m') %}
+                            {% for occurrence in day.occurrences|filter(item => not item.cancelled) %}
+                                <p>{{ occurrence.content.title }}</p>
+                            {% endfor %}
+                        {% endif %}
+                    </td>
+                {% endfor %}
+            </tr>
+        {% endfor %}
+    </tbody>
+</table>
+```
+
+### Separate all-day and timed items in a week
+
+Iterate over a week to organize its schedule by day. Once you have a day collection, use its all-day and timed subsets to display each kind of occurrence.
+
+```twig
+{% set week = craft.calendar.week({}) %}
+
+{% for day in week %}
+    <h3>{{ day.date.format('l, M j') }}</h3>
+    <ul>
+        {% for occurrence in day.allDayOccurrences|filter(item => not item.cancelled) %}
+            <li>All day · {{ occurrence.content.title }}</li>
+        {% endfor %}
+        {% for occurrence in day.timedOccurrences|filter(item => not item.cancelled) %}
+            <li>{{ occurrence.startDateLocalized.format('M j, g:ia') }} · {{ occurrence.content.title }}</li>
+        {% endfor %}
+    </ul>
+{% endfor %}
+```
+
+### Read a day or hour
+
+Read `day.occurrences` for everything that overlaps the day. Iterating over a day instead gives you hour buckets grouped by occurrence start hour. For a single hour, call the hour helper directly.
+
+```twig
+{% set hour = craft.calendar.hour({date: '2026-11-14 14:00:00'}) %}
+
+{% for occurrence in hour.occurrences|filter(item => not item.cancelled) %}
+    <p>{{ occurrence.content.title }}</p>
+{% else %}
+    <p>No events in this hour.</p>
+{% endfor %}
+```
+
+For more patterns, see the [upcoming agenda recipe](./recipes.mdx#build-an-upcoming-agenda) and [building an interactive calendar with FullCalendar](../../guides/templating/fullcalendar.mdx).

@@ -896,7 +896,7 @@ const ReviewCards: React.FC<GuideCardsProps> = ({ items }) => {
   );
 };
 
-const FaqCards: React.FC<GuideCardsProps> = ({ items }) => {
+const FaqCards: React.FC<{ items: readonly Pick<FieldProps, 'title' | 'description'>[] }> = ({ items }) => {
   return (
     <dl className="faq-card mx-auto max-w-6xl mt-20">
       {items.map((item, index) => (

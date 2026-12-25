@@ -1,0 +1,50 @@
+---
+title: Upgrading from Calendar 5
+sidebar_position: 1.25
+description: Prepare for the Calendar 6 upgrade and verify event schedules, templates, permissions, and integrations before deploying.
+---
+
+import { StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+
+# Upgrading from Calendar 5
+
+Calendar 6 migrates Calendar 5 events and their recurrence data automatically. Run the upgrade on a development copy first, then check the schedules, templates, and integrations your site uses.
+
+## Prepare and run the upgrade
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Check your Craft version">
+    Confirm your site meets the [Calendar 6 requirements](./installing-updating.mdx#requirements), including Craft 5.12 or later in the 5.x series.
+
+    <span id="migrating-from-craft-4-to-craft-5" aria-hidden="true" />
+
+    **If you’re on Craft 4**, upgrade to Craft 5 while still on Calendar 5. Follow the [Calendar 5 event title and content migration steps](/craft/calendar/v5/setup/installing-updating/#migrating-from-craft-4-to-craft-5), then continue with this guide.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Back up and test on a copy">
+    Save the database, Composer files, and Project Config together. Note a few representative events and the dates, times, and custom fields you expect to see after the upgrade.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Update Calendar and run migrations">
+    Use the **Craft Update** tab in [Installing & Updating](./installing-updating.mdx#updating) to update Calendar and run migrations. If you update with Composer, first set the `solspace/craft-calendar` constraint in `composer.json` to `^6.0.0`, then follow the **Composer** tab.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+## Upgrade checklist
+
+- **Schedules and fields.** Compare one-time, recurring, and all-day events with your Calendar 5 copy. Check additional or excluded dates, local start and end times, and saved custom fields. For sites with multiple languages or timezones, verify the calendar on each site you publish.
+- **Control panel.** Test Calendar with an editor account. Check [event permissions](../configuration/permissions.mdx#events), save and publish a [draft](../events/managing-events.mdx#drafts-and-publication), and confirm Calendar opens to the expected view.
+- **Twig and public event forms.** Test your listings, detail pages, and any calendar grids. Use [occurrence queries](../templates/events/occurrences.mdx#occurrence-query) where each scheduled date needs its own record. If visitors submit or edit events, update and test the [front-end save action](../guides/templating/events-front-end.mdx#saving-the-event). Compare any customized demo templates with the [Calendar 6 demo](../configuration/demo-templates.mdx#reinstalling-or-updating-the-demo) before merging updates.
+- **GraphQL.** Verify the [schema permissions](../headless/graphql.mdx#permissions) and run the requests your clients use. Calendar 6 retains the legacy `solspace_calendar` wrapper for compatibility. Remove `icsHash` from existing selections and use [occurrence queries](../headless/graphql.mdx#querying-occurrences) for per-date results.
+- **ICS subscriptions (Pro).** If you share a feed, copy the new, site-specific [subscription links](../events/exporting.mdx#ics-subscriptions). Replace published links, share the new links with existing subscribers, and test a subscription in a calendar client.
+
+Once the relevant checks pass, take a fresh production backup and repeat the upgrade. Review the [release notes](./release-notes.mdx) for the full summary of changes.
+
+## What the migration updates
+
+- Adds per-calendar and per-event timezone storage.
+- Converts the event `rrule` column to long text and normalizes legacy repeat rules.
+- Adds the required Calendar Event element to event field layouts where needed.
+- Generates stored event occurrences and occurrence windows.
+- Maps legacy staff permissions to Calendar 6 permissions for individual users and user groups.
+- Preserves Day, Week, and Month preferences as the default calendar view within the Overview.
+
+Calendar 6 retains legacy Calendar 5 template queries for compatibility. Use the Calendar 6 [Twig helpers](../templates/index.mdx) and [GraphQL queries](../headless/index.mdx) for new work.

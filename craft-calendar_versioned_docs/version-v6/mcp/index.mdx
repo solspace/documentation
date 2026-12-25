@@ -1,0 +1,57 @@
+---
+title: Calendar MCP
+description: Connect an AI client to Calendar 6 through Craft CMS to inspect events, manage schedules, and work with bookings.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import ExamplePrompt from '@site/src/components/docs/ExamplePrompt';
+import Icons from '@site/static/icons/cards';
+
+# Calendar MCP<Badge type="feature" text="New in 6.0" />
+
+Connect an AI client to Calendar through Craft CMS’s Model Context Protocol (MCP) server. The client can find calendars, inspect schedules, and make changes permitted by the Craft account it uses. You can use the Events tools on their own, the Bookings tools with Calendar Pro, or both.
+
+For remote connections, open **Settings → MCP → Authenticated** in the Craft control panel and turn on **Enable the authenticated MCP server**.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Setup',
+      description: 'Connect over authenticated HTTP or run Craft’s local server, then verify tool access.',
+      icon: Icons.KeysIcon,
+      fullCardLink: './setup/',
+    },
+    {
+      title: 'Events',
+      description: 'Find events and individual dates, create events, and review changes to a recurring schedule.',
+      icon: Icons.EventManagementIcon,
+      fullCardLink: './events/',
+    },
+    {
+      title: 'Bookings',
+      description: 'Check availability, preview staff bookings, and review changes to reservations and resource rules.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: './bookings/',
+    },
+    {
+      title: 'Tools Reference',
+      description: 'Look up the inputs, permissions, and review requirements for each Calendar tool.',
+      icon: Icons.ClipboardIcon,
+      fullCardLink: './tools-reference/',
+    },
+  ]}
+/>
+
+## Start with a read
+
+<ExamplePrompt>
+
+List the Craft sites I can edit. Ask me which site to use, then show the event calendars and booking resources I can access on that site. Use Calendar’s tools and make no changes.
+
+</ExamplePrompt>
+
+Calendar uses your [Craft account and Calendar permissions](/craft/calendar/v6/mcp/setup/#prepare-the-craft-account) to scope records to allowed sites and calendars. For an HTTP connection, the access granted during sign-in also applies. Schedule edits, booking changes, and resource rules have a [preview and apply step](/craft/calendar/v6/mcp/tools-reference/#review-and-apply-a-change). Calendar can save a new calendar or a basic event edit directly when the account has write access.
+
+Use [SolspaceAI](../configuration/solspace-ai.mdx) for AI features inside Calendar’s editor. Your external client handles its own model access and connects to Craft for MCP.

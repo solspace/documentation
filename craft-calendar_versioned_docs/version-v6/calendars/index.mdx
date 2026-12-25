@@ -1,0 +1,54 @@
+---
+sidebar_position: 1
+title: Managing Calendars
+description: Choose a calendar type and configure its identity, sites, and settings in Craft.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+
+# Managing Calendars
+
+Open **Calendar → Calendars** to add or configure calendars. A calendar groups events or represents a resource that customers and staff can book. Calendar Pro can use both types on the same site. Under [Settings → General](../configuration/settings.mdx#general-settings), show the areas your team needs.
+
+## Choose a calendar type<Badge type="feature" text="New in 6.0" />
+
+<FlexCards
+  navCards
+  items={[
+    { title: 'Event calendars', description: 'Publish one-time and recurring events with their own fields and URLs.', icon: Icons.EventManagementIcon, fullCardLink: '../events/' },
+    { title: 'Booking calendars', description: 'Set availability and accept reservations for a room, service, or person.', icon: Icons.ClipboardIcon, fullCardLink: '../bookings/availability/' },
+  ]}
+/>
+
+Choose **Events** or **Bookings** when creating a calendar. Existing calendars keep the Events type after upgrading. You can change an empty calendar’s type. Once it contains records, including records in Trash, create a separate calendar for the new type. Changing a type does not convert the records.
+
+## Shared settings
+
+- **Calendar Name, Handle, Description, and Color** identify the calendar in Craft and in templates. Use the handle in queries and integrations. Review those references before changing it.
+- **Site Settings** selects the sites the calendar supports. Enable the calendar on each intended site. Event calendars can define whether new events are enabled by default, whether they have URLs, the per-site URI format, and which Twig template renders them. Booking calendars share resource availability across their supported sites.
+- In the calendar list, use the row actions to open settings, clone a calendar, or delete it, subject to [Calendar permissions](../configuration/permissions.mdx#calendars). A clone copies the calendar’s setup without copying its events or bookings.
+
+## Event calendar settings
+
+### Titles and field layout
+
+Use **Show Title Field** to let editors enter a title. On multisite projects, set a title translation method and an optional label. When the title field is hidden, configure **Automatic Title Format** using Craft object-template syntax.
+
+Use the event **Field Layout** designer to add tabs and fields for that calendar. Keep the required Calendar Event element in the layout. The event schedule and custom field data can be used in [Twig](../templates/events/queries.mdx#event-object). Moving an event to another calendar can require [field mapping](../events/managing-events.mdx#move-an-event-to-another-calendar).
+
+### Scheduling and sharing
+
+- **Allow Repeating Events** lets editors use recurrence on that calendar in Calendar Pro.
+- Under ICS settings, choose **ICS Export Timezone**, **Description Field**, and **Location Field**. Manage site-specific subscription links with **ICS feed**. See [Exporting Events](../events/exporting.mdx) for the difference between export and subscription links.
+
+## Booking calendar settings<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Set availability, duration, guest access, approval, and customer actions on each booking calendar. Booking fields and notification templates are shared. Follow [Booking Calendars & Availability](../bookings/availability.mdx) to set up the resource.
+
+## Create with AI<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+After [connecting SolspaceAI](../configuration/solspace-ai.mdx#setup-instructions), use **Create with AI** to populate an event calendar’s settings. Review the proposed fields before saving.
+
+Use the [Calendars field type](./fieldtype.mdx) to relate calendars to Craft content. In Twig, filter [calendar queries](../templates/calendars.mdx#list-calendars) by type when presenting event and booking resources separately.

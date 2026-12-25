@@ -1,0 +1,97 @@
+---
+title: Calendar MCP Tools Reference
+sidebar_label: Tools Reference
+sidebar_position: 4
+description: Find Calendar MCP tool inputs, permissions, read and write modes, and confirmation behavior.
+---
+
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+
+# Calendar MCP Tools Reference<Badge type="feature" text="New in 6.0" />
+
+Calendar tools run within the signed-in Craft account’s site and Calendar permissions. For HTTP connections, [Craft’s access levels](https://craftcms.com/docs/5.x/system/mcp.html#access-levels) control what the client can do. **Read only** lets it inspect data, **Read and write** lets it make changes, and **Full access** can expose admin-only tools to admins. The client’s discovered tool schema lists the accepted argument types and values.
+
+<FlexCards
+  navCards
+  items={[
+    { title: 'Sites and calendars', description: 'Find handles or create a calendar on selected sites.', icon: Icons.ListChecksIcon, fullCardLink: '#sites-and-calendars' },
+    { title: 'Events and occurrences', description: 'Read and edit parent records and dated occurrences.', icon: Icons.EventManagementIcon, fullCardLink: '#events-and-occurrences' },
+    { title: 'Bookings and resources', description: 'Find reservation, moderation, and availability tools.', icon: Icons.DateTimeIcon, fullCardLink: '#bookings-and-resources' },
+    { title: 'Review and apply', description: 'Read a preview, confirm the same proposal, and check the result.', icon: Icons.ReviewIcon, fullCardLink: '#review-and-apply-a-change' },
+  ]}
+/>
+
+## Sites and calendars
+
+| Tool | Access | Inputs and behavior |
+| --- | --- | --- |
+| `calendar.sites.list` | Read | Takes no arguments. Lists editable sites with their handles, names, and languages. |
+| `calendar.calendars.list` | Read | Supply `site`. Lists event calendars and booking resources available to the account on that site. |
+| `calendar.calendars.create` | Write | Supply `site`, `name`, and `handle`. Optional `type` is `events` (the default) or `booking` (Pro). `additionalSites` accepts editable site handles. Requires **Create New Calendars** and admin changes enabled. Saves immediately. |
+
+## Events and occurrences
+
+Supply the `site` and `calendar` handles to each tool. Event saves require permission to save the record and edit access to every site on the calendar. The account’s ownership and site restrictions still apply.
+
+| Tool | Access | Additional inputs and behavior |
+| --- | --- | --- |
+| `calendar.events.list` | Read | Returns parent records, including disabled records. Accepts `limit` and `offset`. |
+| `calendar.events.get` | Read | Supply `eventId`. Optionally pass `fieldHandles` to read selected custom fields. |
+| `calendar.events.field-schema` | Read | Optionally pass `eventId`. Shows writable custom fields and required values. Requires permission to save the event. |
+| `calendar.occurrences.list` | Read | Supply `from` and `through`. Accepts `includeCancelled`, `limit`, and `offset`. Returns effective dates and titles for live events. |
+| `calendar.events.create` | Write | Supply `start` and `end`. Optional arguments include `title`, `timezone`, `allDay`, `enabled`, `fields`, `repeat`, and `repeatCount`. Repeats require Pro and a calendar that allows them. Saves immediately as disabled by default. |
+| `calendar.events.update` | Write | Supply `eventId` and changes such as `title`, `enabled`, or `fields`. Supply both `start` and `end` to reschedule a one-time event. Saves immediately. |
+| `calendar.events.change-schedule` | Write with review | Supply `eventId` and `repeat`. Optionally pass `repeatInterval`, either `repeatCount` or `repeatThrough`, or both schedule dates. Previews effects on edited occurrences. |
+| `calendar.occurrences.change` | Write with review | Supply `eventId`, the original `recurrenceId`, and `action`. Use `move` with both dates, `cancel`, or `uncancel`. |
+| `calendar.events.edit-following` | Write with review | Supply `eventId` and the original `recurrenceId` at the split boundary. Propose changes to the title, fields, recurrence, or dates for that date onward. |
+
+Use local date-times without offsets for timed events and `YYYY-MM-DD` dates for all-day start and end inputs. Copy the returned `recurrenceId` as-is for occurrence edits. The repeat frequencies accepted by the tools are `DAILY`, `WEEKLY`, `MONTHLY`, and `YEARLY`. Schedule changes also accept `NEVER` to remove a repeat. See [Event workflows](/craft/calendar/v6/mcp/events/#edit-a-recurring-event).
+
+## Bookings and resources<Badge type="pro" text="Pro" />
+
+All tools in this section require Calendar Pro. Except for notification previews, pass the `site` and resource’s `calendar` handle. Booking reads and writes follow the account’s [booking permissions](../configuration/permissions.mdx#bookings) for each resource.
+
+| Tool | Access | Additional inputs and behavior |
+| --- | --- | --- |
+| `calendar.resources.get-rules` | Read | Returns timezone, duration, opening hours, and date exceptions. Requires permission to view bookings for the resource or manage the calendar. |
+| `calendar.resources.change-rules` | Write with review | Supply `hours`, `exceptions`, or both. Each supplied list replaces the saved list. Requires permission to manage the calendar, edit access to all configured sites, and admin changes enabled. |
+| `calendar.bookings.availability` | Read | Supply `date` in the resource’s timezone. Returns available staff slots with a start and end. |
+| `calendar.bookings.list` | Read | Supply `from` and `through`. Accepts `status`, `trashed`, `limit`, and `offset`. |
+| `calendar.bookings.field-schema` | Read | Lists custom inputs staff can supply on creation. Requires **Create Bookings** for the resource. |
+| `calendar.bookings.activity` | Read | Supply `bookingId`. Accepts `trashed`, `limit`, and `offset`. Returns the activity timeline and delivery outcomes. |
+| `calendar.bookings.preview-notification` | Admin read | Supply `audience` (`admin` or `requester`) and optionally `status`. Renders sample data and sends no email. Requires a Craft administrator, admin changes enabled, and **Full access** for HTTP. |
+| `calendar.bookings.create` | Write with review | Supply `start`, `customerName`, and `customerEmail`. Optionally supply `end`, `notes`, `fields`, or `status` of `requested` (default) or `confirmed`. Requires **Create Bookings** and status access to create a confirmed booking. |
+| `calendar.bookings.change` | Write with review | Supply `bookingId` and a new `status`, `start`, or `targetCalendar`. An `end` requires `start`. Time or resource changes require rescheduling access. Status changes require status access. |
+| `calendar.bookings.set-status` | Write with review | Supply `bookingIds` and `status`. Optional `reason` is a configured reason key for a decline or cancellation. Requires **Change Booking Status**. |
+| `calendar.bookings.trash` | Write with review | Supply `bookingIds`. Accepts reason keys and `sendEmail`, which defaults to false. Requires **Delete Bookings**. |
+| `calendar.bookings.restore` | Write with review | Supply `bookingIds` of trashed records. Requires **Restore Bookings**. |
+| `calendar.bookings.spam` | Read | Accepts `page`. Returns quarantined request IDs, times, and why they were flagged. |
+| `calendar.bookings.review-spam` | Write with review | Supply `spamIds` and `action` (`restore` or `discard`). Optionally pass `replacementStart` when restoring one request. Restore requires **Create Bookings** and discard requires **Delete Bookings**. |
+
+Use `YYYY-MM-DD` for date filters and ISO 8601 with seconds and an offset for booking times, such as `2027-06-15T14:00:00-05:00`. Status values are `requested`, `confirmed`, `declined`, and `cancelled`. The lifecycle and spam review tools take up to 50 IDs per call. See [Booking workflows](/craft/calendar/v6/mcp/bookings/).
+
+### Resource hours and exceptions
+
+Weekly `hours` rows use `day` (Monday is 1, Sunday is 7) and `start` and `end` in `HH:MM`. Date exceptions use inclusive `dateFrom` and `dateTo` values in `YYYY-MM-DD` and a `type` of `closed`, `hours`, or `block`. Supply start and end times for `hours` and `block`. Use an empty list only when you intend to clear the corresponding rules.
+
+## Date windows and pagination
+
+`from` and `through` are inclusive `YYYY-MM-DD` dates. Occurrence and booking lists accept ranges of 1 to 366 days. For a tool with offset pagination, `limit` defaults to 25 and can be 1 to 100. Pass the response’s `nextOffset` as the next `offset` with the same filters. A null `nextOffset` means there are no more results. The spam list uses `page` instead.
+
+## Review and apply a change
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Request a preview">
+    Invoke a tool marked **Write with review** with the desired arguments and leave out `confirmationToken`. The response shows the proposal and returns a token. This step prepares the change for review.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Review the proposed result">
+    Check the site, calendar, record IDs, before and after values, and any notification effects. Adjust the arguments and request a fresh preview if the result differs from what you intend.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Apply that proposal">
+    Repeat the same tool call as the same account with the original arguments and its `confirmationToken`. A token expires after ten minutes and is consumed after a successful apply. If the underlying record or proposal changes, generate and review a new preview. For batches, inspect `completedIds` and `errors` in the result.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+The Calendar preview is part of the tool call. A client may also ask for approval before invoking a write tool. Calendar checks permissions and the current record when applying the reviewed change.

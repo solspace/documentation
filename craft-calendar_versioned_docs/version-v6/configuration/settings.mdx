@@ -1,0 +1,55 @@
+---
+sidebar_position: 3
+title: Settings
+description: Configure Calendar’s control-panel views, event and booking defaults, guest access, and support tools.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Plugin Settings
+
+Open **Calendar → Settings** in Craft. **General** and **Spam Protection** apply across Calendar. **Events**, **Bookings**, and **Tools** group related settings. Use [Project Config](./project-config.mdx) to deploy changes. On environments with admin changes disabled, authorized staff can still open Diagnostics.
+
+## General settings
+
+| Setting | What it controls |
+| --- | --- |
+| **Plugin Name** and control-panel icon | Customize how Calendar appears in the Craft navigation in Pro. |
+| **First Day of Week** | Choose the week start for Calendar views and date pickers, or use the signed-in user’s Craft preference. |
+| **Time Format** | Use the formatting locale, 12-hour time, or 24-hour time. |
+| **Calendar Features** | Show Events, Bookings (Pro), or both. The choice adjusts the control-panel workflow without converting or deleting calendars. |
+| **Default Page** | Choose Events, Event List, Bookings, or Calendars, based on the enabled areas. |
+| **Calendar Navigation Badge** | Choose a supported count for today’s events, pending requests, spam, both booking counts, or none. Counts respect the relevant scopes. |
+
+<span id="week-starting-day" aria-hidden="true" />
+
+## Event views<Badge type="feature" text="Improved in 6.0" />
+
+Under **Events → Views**, choose which views are available and set the **Default Event View**. Options include Month, Week, Day, Agenda, and Year. Configure **Show Disabled Events**, **Show Cancelled Events**, **Drag and Drop**, and **Quick Event Creation**. See [Managing Events](../events/managing-events.mdx#calendar-views) for how editors use the views.
+
+## Event settings
+
+Set **Default Event Duration**, **Time Picker Interval**, and **Default to All-Day Events** for new events. **Overnight Display Cutoff** determines when an after-midnight continuation still displays with the previous day. **Show Overlap Warnings** flags intersecting event schedules. **Limit Changes to Own Events** limits non-admin editors to changing events they authored while keeping their granted read access.
+
+## Guest access
+
+Under **Events → Guest Access**, turn on **Allow Guest Event Submissions** and select **Guest Submission Calendars**. These choices apply to [front-end event creation](../guides/templating/events-front-end.mdx). Booking calendars use their own [guest booking settings](../bookings/availability.mdx#accept-and-manage-requests).
+
+## Booking settings<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+- **Settings** controls the bookings and resource labels, where clicking Bookings opens, the default Schedule layout, decline and cancellation reasons, and retention. Resource labels change the booking interface without renaming calendars, template handles, or API fields.
+- **Defaults** applies initial rules and weekly hours to new booking calendars. [Availability](../bookings/availability.mdx) explains which settings are resource-specific.
+- **Fields** configures the shared staff layout and fields available on public forms. **Notifications** configures the [Admin and Requester messages](../bookings/notifications.mdx). Both pages require a Craft administrator and administrative changes enabled.
+- **Booking Retention** previews and schedules removal of expired records. See [Booking Privacy & Retention](../bookings/privacy.mdx#set-a-retention-period).
+
+## Spam protection<Badge type="feature" text="Improved in 6.0" />
+
+Choose no CAPTCHA, Cloudflare Turnstile, hCaptcha, or reCAPTCHA. Use matching keys and authorized domains from your provider. For reCAPTCHA, choose Legacy verification or Google Cloud, and use the settings shown for that mode. Choose score or checkbox where supported. Configure external keys or environment variables as appropriate for your deployment.
+
+Enable **Protect Booking Requests**, **Protect Event Creation**, or both. Booking submissions can display a configured error message or, where supported, go to [Spam](../bookings/spam.mdx#review-spam). Event edits by permitted editors and staff booking actions follow their respective control-panel checks. The bundled booking form includes the widget automatically. Use [the Twig CAPTCHA helper](../guides/templating/events-front-end.mdx#spam-protection) on custom public event forms.
+
+## Tools
+
+- **SolspaceAI** connects the service and shows credits, recent usage, and request history. See [SolspaceAI](./solspace-ai.mdx).
+- **Demo Templates** installs example Twig and assets. See [Demo Templates](./demo-templates.mdx).
+- **Diagnostics**<Badge type="feature" text="New in 6.0" /> checks plugin and Craft configuration, compatibility, sites and timezones, queue and email readiness, and event or booking calendar details. Review warnings and use **Copy Support Report** when sharing the details needed for a support request. See also [Calendar Doctor](../developer/console-commands.mdx#booking-data-and-diagnostics).

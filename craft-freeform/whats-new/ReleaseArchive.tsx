@@ -6,7 +6,6 @@ import { getSearchExpression } from '@site/src/utils/searchExpression';
 import { ReleaseDate, ReleaseImage, type ReleaseDetails } from './ReleaseStory';
 import styles from './releases.module.css';
 
-const changelog = '/craft/freeform/v5/setup/changelog/';
 const releasesPerPage = 8;
 const sortChoices = [
   { value: 'newest', label: 'Newest' },
@@ -145,7 +144,7 @@ export function ReleaseFilters({ showHeading = true }: { showHeading?: boolean }
       </div>
       <div className={styles.filterFooter}>
         <p className={styles.count} role="status">{results.length} {results.length === 1 ? 'release' : 'releases'}</p>
-        <Link to={changelog} className={styles.changelogLink}>
+        <Link to="../setup/changelog/" className={styles.changelogLink}>
           View full changelog <span className={styles.chevron} aria-hidden="true" />
         </Link>
       </div>
@@ -153,7 +152,9 @@ export function ReleaseFilters({ showHeading = true }: { showHeading?: boolean }
   );
 }
 
-export default function ReleaseArchive() {
+export default function ReleaseArchive({
+  introduction = 'See what shipped in the latest Freeform release for Craft CMS. Browse the release archive for demos, code examples, and links to setup guides. Search by feature or version, or filter by year.',
+}: { introduction?: string }) {
   const { results, showLatest, query, page, setPage } = useReleaseArchive();
   const releaseHeading = useRef<HTMLHeadingElement>(null);
   const latest = showLatest ? results[0] : undefined;
@@ -174,7 +175,7 @@ export default function ReleaseArchive() {
     <div className={styles.archive}>
       <header className={styles.archiveHeader}>
         <h1>What’s New</h1>
-        <p>See what shipped in the latest Freeform release for Craft CMS. Browse the release archive for demos, code examples, and links to setup guides. Search by feature or version, or filter by year.</p>
+        <p>{introduction}</p>
       </header>
       <details className={styles.mobileFilters}>
         <summary>

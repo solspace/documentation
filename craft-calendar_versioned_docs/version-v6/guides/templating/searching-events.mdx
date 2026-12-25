@@ -1,0 +1,40 @@
+---
+title: Searching Events
+sidebar_position: 1
+description: Search event elements and occurrence content in Calendar 6 Twig templates.
+---
+
+# Searching Events
+
+Search [events](../../templates/events/queries.mdx) for parent event elements. Search [occurrences](../../templates/events/occurrences.mdx) for individual dates and occurrence content. Both can be scoped to the current site, a calendar, and a date range.
+
+## Search individual dates
+
+```twig
+{% set search = craft.app.request.getQueryParam('search') %}
+<form method="get">
+    <label for="event-search">Search events</label>
+    <input type="search" id="event-search" name="search" value="{{ search }}">
+    <button type="submit">Search</button>
+</form>
+
+{% set results = craft.calendar.occurrences({
+    calendar: 'workshops',
+    siteId: craft.app.sites.currentSite.id,
+    rangeStart: 'today',
+    rangeEnd: '+3 months',
+    cancelled: false,
+    search: search ?: null,
+    limit: 25,
+}).all() %}
+
+{% for occurrence in results %}
+    <p>{{ occurrence.content.title }} · {{ occurrence.startDateLocalized|date('M j, Y') }}</p>
+{% else %}
+    <p>No events found.</p>
+{% endfor %}
+```
+
+## Search event elements
+
+Use [Craft search syntax](https://craftcms.com/docs/5.x/system/searching.html) with `craft.calendar.events()`. For example, use `search: 'location:auditorium'` for a searchable custom field. To show parent results across several pages, pass the query to [Craft’s pagination tag](https://craftcms.com/docs/5.x/reference/twig/tags.html#paginate). For a custom grid with search, query the visible date range and use the matching occurrences to populate its cells.

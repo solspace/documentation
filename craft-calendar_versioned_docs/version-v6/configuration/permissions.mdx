@@ -1,0 +1,39 @@
+---
+sidebar_position: 4
+title: Permissions
+description: Set Craft control-panel permissions for event calendars, bookings, and Calendar settings.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Permissions
+
+In Craft’s user or user-group settings, grant **Access the control panel** and plugin access first. Then grant the Calendar permissions each role needs. Event, booking, and calendar configuration permissions are separate. Check site access as well.
+
+## Events<Badge type="feature" text="Improved in 6.0" />
+
+**Access Events** opens Events and Event List. Grant **Read All Events** or **Read Events by Calendar** to scope visibility. Grant **Manage All Events** or **Manage Events by Calendar** for editors who need to create, update, and delete events. The [Limit Changes to Own Events](./settings.mdx#event-settings) setting restricts non-admin edits without removing their read access. A cross-site event change may require edit permission on each affected site. Front-end guest access does not grant control-panel visibility.
+
+## Calendars
+
+**Access Calendars** opens the configuration area. Use **Manage All Calendars** or **Manage Calendars Individually** to scope changes and ICS sharing. Use **Create New Calendars** for creating calendars and cloning calendars a user can manage. Deletion requires **Delete Calendars** and the applicable calendar access. Calendar templates and field layouts require a Craft administrator. The Calendars area also respects Craft’s **Allow Admin Changes** setting.
+
+## Bookings<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+**Access Bookings** groups the booking permissions. Grant **View All Bookings** or **Booking Permissions by Calendar** for selected resources. To limit access to specific resources, omit the global view grant. View access includes booking contact details and staff fields.
+
+| Grant | Enables |
+| --- | --- |
+| **View Bookings** | Open the bookings list, request queue, details, and schedule for the resource. |
+| **Create Bookings** | Create requested bookings. Another initial status also requires the status grant. |
+| **Edit Booking Details** | Change contact details, notes, enabled state, and custom fields. |
+| **Reschedule Bookings** | Change times, propose alternatives, or move a booking with access to both calendars. |
+| **Change Booking Status** | Confirm, decline, cancel, or return a booking to Requested. |
+| **Delete Bookings**, **Restore Bookings** | Move bookings to Trash or restore them, subject to availability. |
+| **Manage Booking Privacy Requests** | Use the dedicated booking-data workflow where granted. Verify identity before sharing records. |
+
+Global and per-calendar grants are additive. Broad **Manage All Bookings** and per-calendar Manage grants include operational booking actions, so omit them when testing a limited role. Status-only staff can use the list or queue; reschedule-only staff can use the Schedule. The full edit form requires Edit Booking Details for existing bookings.
+
+## Settings and integrations
+
+**Access Settings** grants plugin settings subject to Craft’s administrative lock. Booking Fields and Notifications also require a Craft administrator. Authorized staff can access Diagnostics when administrative changes are locked. Public forms use their own guest rules. [Event GraphQL](../headless/graphql.mdx#permissions), [Booking GraphQL](../headless/bookings-graphql.mdx), and [Calendar MCP](/craft/calendar/v6/mcp/setup/#prepare-the-craft-account) each have separate access requirements.

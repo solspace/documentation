@@ -1,0 +1,50 @@
+---
+sidebar_position: 2
+title: Booking Calendars & Availability
+sidebar_label: Calendars & Availability
+description: Set opening hours, booking windows, approval rules, and customer access for booking calendars.
+---
+
+import { StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+
+# Booking Calendars & Availability<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+In **Calendar → Calendars → New Calendar**, choose **Bookings**. Create a calendar for each independently bookable resource, such as a room or consultant. Set its name, color, and supported sites. See [Managing Calendars](../calendars/index.mdx) for settings the calendar types share.
+
+## Set availability
+
+| Setting | What it controls |
+| --- | --- |
+| **Active**, **Available From**, **Available Until** | Whether the calendar accepts bookings and the first and last bookable dates, inclusive in the resource’s timezone. Existing bookings remain available to staff if the calendar closes. |
+| **Booking Timezone** | The clock used for opening hours, date exceptions, and public and staff booking forms. The schedule can display slots in another timezone. |
+| **Weekly Hours** | One or more opening periods per day. Leave a day empty to close it, or use multiple periods to include a break. |
+| **Availability Exceptions** | Close a date, set replacement hours, or block part of a day. A closed date takes precedence over replacement hours. |
+| **Duration**, **Start Interval**, **Gap After Bookings** | How long bookings last, how often they can begin, and time to leave after each booking. The full duration and gap must fit before closing or a blocked time. |
+| **Minimum Notice**, **Advance Booking Window** | The earliest and latest times visitors may book. Staff scheduling has separate access to past dates and times outside this window. |
+| **Allow Overlapping Bookings** | Allows more than one reservation for the same time and pauses the gap rule. Closing hours and exclusions still apply. This setting has no capacity limit. |
+
+Under **Settings → Bookings → Defaults**, set the initial rules and opening hours for new booking calendars. Existing calendars retain their own settings. Duplicating a calendar copies its configuration. One resource’s bookings share availability across its supported sites.
+
+## Accept and manage requests
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Allow guest requests">
+    Enable **Allow Guest Booking Requests** on the calendar to list it in the [public booking form](../templates/bookings/forms.mdx). The event submission allowlist applies to event calendars.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Choose an approval policy">
+    Enable **Require Approval** to route new requests to staff. Turn it off to confirm available guest slots immediately.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Set staff recipients">
+    Add **Staff Notification Emails** on the calendar. Choose the messages and triggers in [Booking Notifications](./notifications.mdx).
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Configure customer changes">
+    Under **Customer Booking Changes**, enable cancellation, rescheduling, or both. Set the minimum notice for each allowed action. Leave **Booking Management Path** blank to use Calendar’s built-in page, or enter the site-relative path to a [custom management page](../templates/bookings/customer-management.mdx#render-a-custom-management-page).
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+## Collect booking fields
+
+In **Settings → Bookings → Fields**, an administrator can design the shared booking field layout. All booking calendars use this layout. Calendar supplies the name, email, time, status, and staff note fields. Add custom fields to the layout, save them, and select the fields visitors may enter. Choose public field types such as plain text, number, dropdown, radio buttons, or checkboxes. Keep internal fields in the staff layout.
+
+Test a request on each supported site. Confirm it appears in the [Requests queue](./managing-bookings.mdx#review-requests), respects the resource timezone and availability rules, and sends the expected [email](./notifications.mdx).

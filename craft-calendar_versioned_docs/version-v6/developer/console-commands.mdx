@@ -1,0 +1,31 @@
+---
+title: Console Commands
+sidebar_position: 4
+description: Console commands for Solspace Calendar 6.x in Craft CMS.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Console Commands
+
+Use Calendar’s console commands to resave events, check diagnostics, and run booking retention tasks.
+
+:::info Calendar 6 upgrade note
+
+Calendar 6 ships with a database migration that handles the major v5-to-v6 refactor automatically, including timezone columns, RRULE normalization, persisted occurrence generation, field layout updates, and legacy GraphQL permission ID migration.
+
+:::
+
+## Resave Events
+
+If you need to resave all Calendar events, you can do so with the `calendar/events/resave` CLI command. Most of the arguments available to Craft's `resave/entries` command are available here too, so if you need to also update the Craft Search Index, be sure to add `--update-search-index`.
+
+```sh
+php craft calendar/events/resave --update-search-index
+```
+
+## Booking data and diagnostics<Badge type="feature" text="New in 6.0" />
+
+Use `php craft calendar/doctor` to check Calendar’s environment, configuration, calendars, and integrations from the terminal. The control-panel [Diagnostics](../configuration/settings.mdx#tools) page offers a copyable report.
+
+For [booking retention](../bookings/privacy.mdx#set-a-retention-period), preview records with `php craft calendar/booking-data/preview --cutoff=YYYY-MM-DD` or review the current saved policy with `php craft calendar/booking-data/prune --dryRun=1`. Both are read-only. The `prune` command without the dry-run option permanently removes records eligible under the saved policy. Calendar normally runs this cleanup through Craft’s queue.

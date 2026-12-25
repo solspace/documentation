@@ -1,7 +1,7 @@
 import { useEffect, useRef, type PropsWithChildren } from 'react';
 import styles from './intro.module.css';
 
-export default function PricingEditions({ children }: PropsWithChildren) {
+export default function PricingEditions({ children, columns = 3 }: PropsWithChildren<{ columns?: 2 | 3 }>) {
   const grid = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -22,5 +22,5 @@ export default function PricingEditions({ children }: PropsWithChildren) {
     return () => observer.disconnect();
   }, []);
 
-  return <div className={styles.editions} ref={grid}>{children}</div>;
+  return <div className={styles.editions} data-columns={columns} ref={grid}>{children}</div>;
 }

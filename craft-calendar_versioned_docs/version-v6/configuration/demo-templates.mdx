@@ -1,0 +1,84 @@
+---
+sidebar_position: 5
+title: Demo Templates
+description: Install, reinstall, or customize the Calendar 6 demo templates in Craft CMS.
+---
+
+import { StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+
+# Demo Templates<Badge type="feature" text="Improved in 6.0" />
+
+The bundled demo gives you a working calendar on your site and Twig examples for your own templates. It includes a [FullCalendar](https://fullcalendar.io/) view and templates in Tailwind CSS and Bootstrap. Users with the appropriate Calendar permissions can create and edit events.
+
+The event demo includes the FullCalendar view, event forms, and date grids. For bookings, the **Book a time** page includes a resource chooser and uses Calendar’s public form. The included framework and theme controls apply to both. Enable guest requests on a supported booking calendar to use the booking example.
+
+## Installing the Demo Templates
+
+<VerticalStepWrapper>
+<StepMarkdown>
+
+### Open the installer
+
+Open **Calendar → Settings → Tools → Demo Templates**. You need the **Access Settings** permission, and Craft must allow administrative changes in this environment.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Choose an install path
+
+Keep `calendar-demo` or enter a relative path such as `examples/calendar`. Directory names can contain letters, numbers, hyphens, and underscores.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Install and open the demo
+
+Click **Install**, then open the link on the confirmation page. The default demo is available at `/calendar-demo/`.
+
+</StepMarkdown>
+</VerticalStepWrapper>
+
+Calendar copies templates to `templates/<install-path>/`, puts assets in `assets/<install-path>/` under the web root, and registers the demo’s routes in Craft.
+
+## Reinstalling or Updating the Demo
+
+Updating Calendar leaves previously installed demo files in place. To update an unmodified demo, enter its original **Install Path**, click **Install**, and confirm the reinstall. Calendar keeps existing matching routes.
+
+If you customized the demo, install a fresh copy at a temporary path and merge your changes into the new templates and assets. Keep both framework template folders and the assets they use. The [Calendar 6 demo upgrade notes](https://github.com/solspace/craft-calendar/blob/v6/packages/plugin/src/codepack/UPGRADING.md) list the files that go together. Custom event forms should follow the [Calendar 6 event-saving guide](../guides/templating/events-front-end.mdx).
+
+## Troubleshooting
+
+- **The installer is unavailable.** Check your Calendar settings permission and Craft’s `allowAdminChanges` setting.
+- **Calendar reports unrecognized or modified files.** Install at a new path or merge your changes into a fresh copy.
+- **Calendar reports an existing route.** Check the route in Craft and choose a different install path if another part of your site uses it.
+- **Files or routes fail to save.** Check Craft’s logs and confirm the PHP process can write to the templates, web assets, and runtime directories. You can also install the demo manually.
+
+## Manual Install
+
+The bundled files are in `vendor/solspace/craft-calendar/packages/plugin/src/codepack/`. This example uses `demo` as the path.
+
+<VerticalStepWrapper>
+<StepMarkdown>
+
+### Copy the demo files
+
+- Copy the contents of the bundled `templates/` directory into your project’s `templates/demo/`.
+- Copy the contents of the bundled `assets/` directory into `assets/demo/` under your public web root.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Add the demo routes
+
+Merge the event routes from the bundled `routes.php` into the array in `config/routes.php`. Preserve your existing routes. If you’re including the booking pages, add their routes from the bundled `routes.json` under the same path.
+
+</StepMarkdown>
+<StepMarkdown>
+
+### Open the demo
+
+Visit `/demo/` on your site.
+
+</StepMarkdown>
+</VerticalStepWrapper>

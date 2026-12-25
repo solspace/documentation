@@ -1,0 +1,78 @@
+---
+sidebar_position: 6
+title: Element Field Types
+description: Calendar Events Field Type for relating events to other elements in Craft CMS.
+---
+
+import { StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Photo } from '@site/src/components/utils';
+
+# Element Field Types
+
+Calendar includes Calendar Events and Calendar Calendars fieldtypes, which allows you to assign/relate events and whole calendars (ID's) to other element types such as Craft Entries and even other events themselves.
+
+## Calendar Events
+
+The Calendar Events field type allows you to assign/relate events to other element types such as Craft Entries and even other Calendar events.
+
+### Creating an Events field
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Open the field editor">
+    In the Craft control panel, go to **Settings → Fields** and click **New field**.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Name the field and choose its type">
+    For example, enter **Related Events** with the handle `relatedEvents`. Select **Calendar Events** as the field type.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Configure event selection">
+    Choose which calendars editors can select from under **Sources**, set the maximum number of events under **Limit**, and use **Selection Label** to name the button that opens the event picker.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Save the field">
+    Click **Save**, then add the field to the relevant field layout.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+<Photo
+  img={require('@site/static/img/craft/calendar/v5/cp_fieldtype-create.png')}
+  alt="Create New Fieldtype"
+/>
+
+### How the Fieldtype works
+
+The Calendar Event fieldtype lets the user assign any events that have been created in the Calendar Events page to any element: a section entry, categories, assets, etc. Even events themselves.
+
+<Photo
+  img={require('@site/static/img/craft/calendar/v5/cp_fieldtype-entry1.png')}
+  alt="Using Fieldtype"
+/>
+<Photo
+  img={require('@site/static/img/craft/calendar/v5/cp_fieldtype-entry2.png')}
+  alt="Using Fieldtype"
+/>
+
+### Use in Templates
+
+You add the Calendar Event fieldtype to your template code just like you would for any other field. Continuing off the example above (with handle of _relatedEvents_), your code would look something like this:
+
+```twig showLineNumbers
+{% if entry.relatedEvents is defined and entry.relatedEvents is not empty %}
+  <ul>
+  {% for event in entry.relatedEvents.status(null).all %}
+    <li>
+      {{ event.title }} - {{ event.startDate.format("l, F j, Y \\a\\t g:ia") }}
+      ({{ event.duration.humanReadable }})
+      in {{ event.calendar.name }} calendar.
+      {% if event.repeating %}
+        Repeats {{ event.readableRepeatRule }}
+      {% endif %}
+    </li>
+  {% endfor %}
+  </ul>
+{% else %}
+  <p>No events related to this entry.</p>
+{% endif %}
+```
+
+### Ordering and occurrence links
+
+A Calendar Events field relates parent event elements and retains the order editors saved. Use the event relation for a list of selected events. If a page needs the individual scheduled dates for one of those events, query [occurrences](../templates/events/occurrences.mdx#occurrence-query) using the parent event ID and the relevant date range.

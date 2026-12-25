@@ -1,6 +1,5 @@
 import React, { type ComponentType } from 'react';
 import clsx from 'clsx';
-import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import Link from '@docusaurus/Link';
 import { useLocation } from '@docusaurus/router';
 import Translate from '@docusaurus/Translate';
@@ -19,7 +18,6 @@ import {
 import styles from './styles.module.css';
 
 type BannerLabelComponentProps = {
-  siteTitle: string;
   versionLabel: string;
   productName: string;
 };
@@ -37,7 +35,6 @@ function getCurrentProductName(currentPath: string): string {
 }
 
 function UnreleasedVersionLabel({
-  siteTitle,
   versionLabel,
   productName,
 }: BannerLabelComponentProps) {
@@ -46,13 +43,12 @@ function UnreleasedVersionLabel({
       id="theme.docs.versions.unreleasedVersionLabel"
       description="The label used to tell the user that they're browsing an unreleased doc version"
       values={{
-        siteTitle,
-        versionLabel: <b>{versionLabel}</b>,
+        versionLabel,
         productName,
       }}
     >
       {
-        'This is unreleased documentation for {siteTitle} {versionLabel} version of {productName}.'
+        'This is unreleased documentation for {productName} {versionLabel}.'
       }
     </Translate>
   );
@@ -118,9 +114,6 @@ function DocVersionBannerEnabled({
   pluginId: string;
   versionLabel: string;
 }): React.JSX.Element | null {
-  const {
-    siteConfig: { title: siteTitle },
-  } = useDocusaurusContext();
   const { activeDoc } = useActiveDocContext(pluginId);
 
   const getVersionMainDoc = (version: GlobalVersion) =>
@@ -155,7 +148,6 @@ function DocVersionBannerEnabled({
         </svg>
         <span>
           <BannerLabel
-            siteTitle={siteTitle}
             versionLabel={versionLabel}
             productName={productName}
           />

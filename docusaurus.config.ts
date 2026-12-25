@@ -364,6 +364,12 @@ const config: Config = {
             path: 'v5',
             badge: false,
           },
+          v6: {
+            label: '6.x',
+            path: 'v6',
+            banner: 'unreleased',
+            badge: false,
+          },
           v4: {
             label: '4.x',
             path: 'v4',
@@ -509,6 +515,95 @@ const config: Config = {
           {
             from: '/craft/freeform/v5/guides/database-integrity/',
             to: '/craft/freeform/v5/configuration/console-commands/#repair-database-foreign-keys',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/events/',
+            to: '/craft/calendar/v6/templates/events/queries/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/occurrences/',
+            to: '/craft/calendar/v6/templates/events/occurrences/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/month/',
+            to: '/craft/calendar/v6/templates/events/views/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/export/',
+            to: '/craft/calendar/v6/templates/events/export/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/booking-forms/',
+            to: '/craft/calendar/v6/templates/bookings/forms/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/bookings/',
+            to: '/craft/calendar/v6/templates/bookings/queries/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/booking/',
+            to: '/craft/calendar/v6/templates/bookings/objects/',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/event/',
+            to: '/craft/calendar/v6/templates/events/queries/#usage-in-templates',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/event/',
+            to: '/craft/calendar/v6/templates/events/queries/#event-object',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/date/',
+            to: '/craft/calendar/v6/templates/events/queries/#date-object',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/duration/',
+            to: '/craft/calendar/v6/templates/events/queries/#duration-object',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/calendar/',
+            to: '/craft/calendar/v6/templates/calendars/#find-one-calendar',
+          },
+          {
+            from: '/craft/calendar/v6/templates/queries/calendars/',
+            to: '/craft/calendar/v6/templates/calendars/#list-calendars',
+          },
+          {
+            from: '/craft/calendar/v6/templates/objects/calendar/',
+            to: '/craft/calendar/v6/templates/calendars/',
+          },
+          {
+            from: '/craft/calendar/v6/headless/',
+            to: '/craft/calendar/v6/graphql/',
+          },
+          {
+            from: '/craft/calendar/v6/headless/graphql/',
+            to: '/craft/calendar/v6/graphql/events/',
+          },
+          {
+            from: '/craft/calendar/v6/headless/bookings-graphql/',
+            to: '/craft/calendar/v6/graphql/bookings/',
+          },
+          {
+            from: '/craft/calendar/v6/developer/mcp/',
+            to: '/craft/calendar/v6/mcp/',
+          },
+          {
+            from: [
+              '/craft/calendar/v6/templates/queries/week/',
+              '/craft/calendar/v6/templates/queries/day/',
+              '/craft/calendar/v6/templates/queries/hour/',
+            ],
+            to: '/craft/calendar/v6/templates/events/views/#parameters',
+          },
+          {
+            from: [
+              '/craft/calendar/v6/templates/objects/month/',
+              '/craft/calendar/v6/templates/objects/week/',
+              '/craft/calendar/v6/templates/objects/day/',
+              '/craft/calendar/v6/templates/objects/hour/',
+            ],
+            to: '/craft/calendar/v6/templates/events/views/#properties',
           },
         ],
       },

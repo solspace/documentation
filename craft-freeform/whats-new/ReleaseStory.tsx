@@ -61,7 +61,7 @@ export default function ReleaseStory({
 
   return (
     <header className={styles.story}>
-      <Link to="/craft/freeform/v5/whats-new/" className={styles.backLink}>
+      <Link to="../" className={styles.backLink}>
         <span aria-hidden="true">←</span>
         <span>All Releases</span>
       </Link>

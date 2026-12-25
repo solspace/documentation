@@ -1,0 +1,182 @@
+---
+title: Event Queries & Objects
+sidebar_label: Queries & Objects
+sidebar_position: 1
+description: Query Calendar 6 event elements and use their fields, dates, and durations in Twig.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
+
+# Event Queries & Objects
+
+Use `craft.calendar.events()` when each result should be a parent event element, such as in an event directory, search results, or a detail page. A repeating event has one parent per series segment.
+
+Use an [occurrence query](./occurrences.mdx#occurrence-query) for an agenda with one result per scheduled date. Use [Calendar Views](./views.mdx) for layouts organized by month, week, day, or hour.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Filter events',
+      description: 'Choose query parameters and see how date ranges match repeating events.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '#parameters',
+    },
+    {
+      title: 'Paginate an event directory',
+      description: 'List upcoming events with links to the next and previous pages.',
+      icon: Icons.ClipboardIcon,
+      fullCardLink: '#paginate-an-event-directory',
+    },
+    {
+      title: 'Load an event detail page',
+      description: 'Find the requested event on the current site and handle missing results.',
+      icon: Icons.ReviewIcon,
+      fullCardLink: '#load-an-event-detail-page',
+    },
+    {
+      title: 'Read event properties',
+      description: 'Look up fields, publication status, recurrence, dates, and durations.',
+      icon: Icons.CodeIcon,
+      fullCardLink: '#event-object',
+    },
+  ]}
+/>
+
+## Parameters
+
+| Parameter | What it selects |
+| --- | --- |
+| `id`, `slug` | One or more event IDs or slugs. Use a criterion such as `'not 123'` to exclude an event ID. |
+| `calendar`, `calendarId`, `calendarUid` | Events in one or more calendars, selected by handle, ID, or UID. |
+| `site`, `siteId` | Events for the specified site. Defaults to the current site. |
+| `rangeStart`, `rangeEnd` | Parent events with a non-cancelled occurrence that overlaps the given range. |
+| `startDate`, `endDate` | Match an exact start or end date and time on the parent event. |
+| `startsBefore`, `startsBeforeOrAt`, `startsAfter`, `startsAfterOrAt` | Filter by the parent event’s start date. |
+| `endsBefore`, `endsBeforeOrAt`, `endsAfter`, `endsAfterOrAt` | Filter by the parent event’s end date. |
+| `seriesId` | Find the parent events that belong to a split recurring series. |
+| `allDay`, `authorId`, `timezone` | Filter by all-day status, author, or stored event timezone. |
+| `status`, `postDate`, `expiryDate` | Filter by publication. The default status for public queries is `live`. |
+| `search`, `relatedTo` | Use [Craft search syntax](https://craftcms.com/docs/5.x/system/searching.html) or [element relations](https://craftcms.com/docs/5.x/system/relations.html). |
+| `limit`, `orderBy` | Limit or sort results. The default order is the parent’s `startDate ASC`. |
+
+### How date ranges match repeating events
+
+If a weekly workshop began in March and has dates in April, an April range matches its parent once. The parent’s `startDate` still points to March. A `startsAfter` filter checks that March start, so it can exclude the parent even when there are April dates. Use an [occurrence query](./occurrences.mdx#occurrence-query) to display the April dates in chronological order.
+
+## Usage in templates
+
+### Paginate an event directory
+
+This directory lists parent events with at least one scheduled date in the next three months. Craft’s [`paginate` tag](https://craftcms.com/docs/5.x/reference/twig/tags.html#paginate) uses the query’s `limit` as the page size.
+
+```twig
+{% set eventQuery = craft.calendar.events({
+    calendar: 'workshops',
+    rangeStart: 'today',
+    rangeEnd: '+3 months',
+    limit: 12,
+}) %}
+
+{% paginate eventQuery as pageInfo, events %}
+
+{% for event in events %}
+    <h2>
+        {% if event.url %}
+            <a href="{{ event.url }}">{{ event.title }}</a>
+        {% else %}
+            {{ event.title }}
+        {% endif %}
+    </h2>
+    <p>{{ event.calendar.name }}</p>
+{% else %}
+    <p>No workshops are scheduled in this range.</p>
+{% endfor %}
+
+{% if pageInfo.prevUrl or pageInfo.nextUrl %}
+    <nav aria-label="Event pages">
+        {% if pageInfo.prevUrl %}<a href="{{ pageInfo.prevUrl }}">Previous page</a>{% endif %}
+        {% if pageInfo.nextUrl %}<a href="{{ pageInfo.nextUrl }}">Next page</a>{% endif %}
+    </nav>
+{% endif %}
+```
+
+<span id="methods" aria-hidden="true" />
+
+Use `.all()` to fetch the list without pagination, `.one()` to fetch one event, or `.count()` when you only need a total.
+
+### Load an event detail page
+
+For a custom route that supplies `eventId`, look up the event on the current site and return a 404 when it does not resolve. If the calendar has element URLs and a template configured, Craft already supplies the event to that template as `event`.
+
+```twig
+{% set event = craft.calendar.events({
+    id: eventId,
+    siteId: craft.app.sites.currentSite.id,
+}).one() %}
+
+{% if not event %}
+    {% exit 404 %}
+{% endif %}
+
+<h1>{{ event.title }}</h1>
+<p>{{ event.calendar.name }}</p>
+
+{% if event.repeating %}
+    {# Query upcoming occurrences with event.id to list the schedule. #}
+    <p>{{ event.readableRepeatRule }}</p>
+{% else %}
+    <time datetime="{{ event.startDate.format('c') }}">
+        {{ event.startDateLocalized.format(event.allDay ? 'M j, Y' : 'M j, Y g:ia') }}
+    </time>
+{% endif %}
+```
+
+Existing templates can still call the deprecated `craft.calendar.event(id)` helper. Use `craft.calendar.events({id: eventId}).one()` in new templates and `craft.calendar.createEvent()` to prepare a [new event form](../../guides/templating/events-front-end.mdx).
+
+### Group dates by month, week, or day {#grouping-events-by-month-week-day}
+
+Use [Calendar Views](./views.mdx) for a nested calendar grid. For an agenda with date headings, fetch [occurrences](./occurrences.mdx#usage-in-templates) and group them by their start date using Craft’s `group` filter. The [agenda recipe](./recipes.mdx#build-an-upcoming-agenda) uses one display timezone for the date headings and times, so events near midnight appear under the right day.
+
+<span id="occurrence-query" aria-hidden="true" />
+
+For the effective times or content of an individual date, use the [Occurrence query and object](./occurrences.mdx).
+
+## Event object
+
+| Properties | What they contain |
+| --- | --- |
+| `id`, `draftId`, `siteId` | Element ID, draft ID when applicable, and site ID. |
+| `title`, `slug`, `uri`, `url` | Event identity and URL when the calendar has URLs enabled. |
+| `status`, `enabled`, `postDate`, `expiryDate` | Publication state and timing. |
+| `calendar`, `author`, `authorId` | The related [calendar](../calendars.mdx#calendar-object) and Craft author. |
+| `startDate`, `endDate`, `startDateLocalized`, `endDateLocalized` | The event’s schedule. Format the localized values for site display. |
+| `timezone`, `allDay`, `multiDay` | Stored schedule timezone and date flags. |
+| `repeating`, `rrule`, `repeatType`, `repeatEndType`, `readableRepeatRule` | Recurrence state, normalized rule and end condition, and its descriptive label. |
+| `seriesId`, `series` | The split-series ID, when assigned, and the ordered parent elements that make up the series. |
+| `duration` | The [duration object](#duration-object) for the event. |
+
+Read custom fields by handle, for example `event.eventDescription`. Use `event.isHappeningOn(date)` to check the parent’s start and end window. To check the repeating schedule or read the edited title and fields for a particular date, use the [Occurrence object](./occurrences.mdx#properties).
+
+## Date object
+
+Calendar dates are Carbon values. Use `year`, `month`, `day`, `hour`, `minute`, `second`, and `timestamp` to get individual parts. Use `dateString`, `dateTimeString`, or `timeString` for standard formats. Check a weekday with `weekday`, `weekend`, or a named day such as `sunday`. Calendar view dates also support comparisons such as `lt()`, `gte()`, and `between()`.
+
+```twig
+{% if event.allDay %}
+    {{ event.startDateLocalized.format('l, F j') }}
+{% else %}
+    {{ event.startDateLocalized.format('M j, Y g:ia') }}
+{% endif %}
+```
+
+Carbon also supports `format()`, `eq()`, `ne()`, `gt()`, and `lte()`.
+
+## Duration object
+
+Use `duration.humanReadable` for a value such as `2d 1h 15m`. The `years`, `months`, `days`, `hours`, `minutes`, and `seconds` properties give individual parts of the interval. For example, `days` is the day component after accounting for months and years.
+
+```twig
+<p>{{ event.duration.humanReadable }}</p>
+```

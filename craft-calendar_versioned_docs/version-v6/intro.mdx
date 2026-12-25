@@ -1,0 +1,133 @@
+---
+sidebar_position: 1
+title: 'Overview'
+id: landing-page
+description: Publish events and take bookings with Solspace Calendar 6 for Craft CMS.
+slug: /
+hide_title: true
+hide_table_of_contents: true
+hide_developer_support: true
+pagination_next: null
+---
+
+import Link from '@docusaurus/Link';
+import PricingEditions from '@site/craft-freeform/PricingEditions';
+import PricingEditionCard from '@site/craft-freeform/PricingEditionCard';
+import ProductLandingHero from '@site/src/components/docs/ProductLandingHero';
+import CalendarOverviewTour from './CalendarOverviewTour';
+import DarkModeFeature from '@site/craft-freeform/DarkModeFeature';
+import CalendarOverviewIntegrations from './CalendarOverviewIntegrations';
+import OverviewReviews from '@site/craft-freeform/OverviewReviews';
+import { calendarEditionPricing, calendarPurchaseUrl } from './editionPricing';
+import { calendarLogo } from '@site/src/components/docs/calendarBrand';
+import styles from '@site/craft-freeform/intro.module.css';
+import ProductLandingFaq from '@site/src/components/docs/ProductLandingFaq';
+
+<ProductLandingHero
+  product="Calendar"
+  version="6.x"
+  logo={calendarLogo}
+  title="Publish events."
+  accentTitle="Take bookings."
+  summary="Manage one-time and recurring events in Craft and display them on your site. With Pro, let visitors reserve time for appointments, rooms, or equipment."
+  pricingAnchor="#compare"
+  releaseLink={{
+    to: './whats-new/',
+    description: 'Calendar 6 adds bookings, event drafts, and custom occurrences',
+  }}
+>
+  <div className={styles.preview}>
+    <div className={styles.previewFrame}>
+      <img src="/img/craft/calendar/v5/cp_month.png" alt="Calendar’s month view in the Craft control panel" width="2000" height="1200" />
+    </div>
+  </div>
+</ProductLandingHero>
+
+<div className={styles.content}>
+
+<span id="choose-a-workflow" aria-hidden="true" />
+<CalendarOverviewTour />
+
+<DarkModeFeature>
+  <p>Use the appearance button in Craft’s control panel to switch between light and dark. Calendar follows your appearance setting while you manage events and bookings.</p>
+</DarkModeFeature>
+
+<div className={styles.contentInner}>
+
+<OverviewReviews
+  id="ratings-reviews"
+  showAll
+  featured={{
+    author: 'Steven Grant',
+    quote: 'Provides exactly what it says on the tin. Incredibly powerful and flexible to meet the demands of any calendaring feature.',
+  }}
+  columns={[
+    [{ quote: "I had never dealt with your support until now... I'm seriously impressed." }],
+    [{ quote: 'I consider Solspace plugins to be top-notch, among the best in the Craft community!' }],
+    [{ quote: 'Very glad to find that Solspace has such great support. Never really needed it before, but now twice in one week, I was quickly helped back on track!' }],
+    [{ quote: "Calendar has so many repeating event options - it's awesome and my client loves it!" }],
+  ]}
+/>
+
+<CalendarOverviewIntegrations />
+
+<section id="compare" className={`${styles.pricing} ${styles.calendarPricing}`} aria-labelledby="calendar-pricing-heading">
+  <div className={`${styles.pricingHeader} ${styles.sectionIntro}`}>
+    <h2 id="calendar-pricing-heading">Editions and <span>pricing.</span></h2>
+    <p>Both editions require <Link to="./setup/installing-updating/#requirements">Craft 5.12 or later in the 5.x series</Link>. Choose Lite for one-time events or Pro to add recurring schedules and bookings.</p>
+    <p>Coming from Calendar 5? Follow the <Link to="./setup/upgrading-from-calendar-5/">upgrade checklist</Link>.</p>
+  </div>
+  <PricingEditions columns={2}>
+    <PricingEditionCard
+      {...calendarEditionPricing.Lite}
+      includes="Plan highlights"
+      purchaseUrl={calendarPurchaseUrl}
+      features={[
+        'Unlimited event calendars with their own colors and field layouts',
+        'One-time, all-day, and multi-day events',
+        'Month, Week, Day, Agenda, and Year views in Craft',
+        'Craft drafts, Live Preview, and scheduled publication',
+        'Calendar timezone defaults and per-event timezones',
+        'Calendar and event permissions for editors',
+        'Event fields that relate events to entries and other Craft elements',
+        'Front-end event forms with optional guest access and CAPTCHA',
+        'Twig queries, calendar views, and installable demo templates',
+        'GraphQL queries and mutations for event calendars and events',
+        'Calendar and event tools for AI clients through Craft MCP',
+        'Multi-site support and control panel translations',
+      ]}
+    />
+    <PricingEditionCard
+      {...calendarEditionPricing.Pro}
+      includes="Everything in Lite, plus"
+      purchaseUrl={calendarPurchaseUrl}
+      features={[
+        'Recurring events with additional and excluded dates',
+        'Custom occurrences and the ability to split future dates into a new series',
+        'ICS exports and site-specific calendar subscriptions',
+        'Booking calendars for appointments, rooms, and equipment',
+        'Weekly availability, date exceptions, and booking rules',
+        'Staff-managed reservations and online booking forms',
+        'Custom booking fields for staff and customer forms',
+        'Manual approval or automatic confirmation of booking requests',
+        'Email notifications with delivery history',
+        'Private links for customers to cancel or reschedule',
+        'Booking spam review, customer data export, and retention controls',
+        'Event and booking dashboard widgets',
+        'Booking availability and records through GraphQL and Craft MCP',
+        'AI-assisted event and calendar editing with 1,000 included SolspaceAI credits',
+        'Custom Calendar name and icon in Craft',
+      ]}
+    />
+  </PricingEditions>
+  <div className={styles.pricingFooter}>
+    <Link to="./guides/compare-editions/" className={styles.textAction}>
+      <span>View full comparison</span><span aria-hidden="true">→</span>
+    </Link>
+  </div>
+</section>
+
+<ProductLandingFaq product="Calendar" />
+
+</div>
+</div>

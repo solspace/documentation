@@ -25,10 +25,12 @@ const iconsByLabel: Readonly<Partial<Record<string, string>>> = {
   'plugin compatibility': styles.compatibility,
   templating: styles.templating,
   headless: styles.headless,
+  graphql: styles.graphql,
   developer: styles.developer,
   'plugin development': styles.developer,
   events: styles.events,
   calendars: styles.calendars,
+  bookings: styles.bookings,
   migrations: styles.migrations,
 };
 

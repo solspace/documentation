@@ -1,0 +1,93 @@
+---
+title: Booking Queries
+sidebar_label: Queries
+sidebar_position: 2
+description: Look up public booking calendars and available time slots in Calendar 6 Twig templates.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+
+# Booking Queries<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Use booking queries to list resources that accept guest requests and look up available times. The helpers return arrays you can loop over directly in Twig.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Find bookable resources',
+      description: 'List public booking calendars on the current site or find one by handle.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '#scheduling-calendars',
+    },
+    {
+      title: 'Check available times',
+      description: 'Look up open slots for a specific resource and date.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#available-slots',
+    },
+    {
+      title: 'Query booking records',
+      description: 'Find the customer and staff interfaces for saved bookings.',
+      icon: Icons.ReviewIcon,
+      fullCardLink: '#query-booking-records',
+    },
+  ]}
+/>
+
+## `craft.calendar.schedulingCalendars()` {#scheduling-calendars}
+
+Takes no arguments. Returns the [booking calendars](./objects.mdx#booking-calendar) with valid scheduling settings, guest requests enabled, and an active resource on the current site. Calendars past their final available date are excluded. The array is keyed by calendar ID. An eligible calendar can still have no slots on a given day.
+
+To show a specific resource, match its handle against the eligible calendars. This also works on multisite installs where the resource may be unavailable on the current site.
+
+```twig
+{% set resources = craft.calendar.schedulingCalendars() %}
+{% set room = resources|filter(resource => resource.handle == 'meetingRoom')|first %}
+
+{% if room %}
+    <p>{{ room.name }} accepts online booking requests.</p>
+{% else %}
+    <p>Online booking is unavailable for this room.</p>
+{% endif %}
+```
+
+For an editorial directory, `craft.calendar.calendars({type: 'booking'})` queries by type. Use `schedulingCalendars()` for a public booking chooser that applies guest and site eligibility.
+
+## `craft.calendar.availableSlots(calendar, date)` {#available-slots}
+
+| Parameter | Type | Use |
+| --- | --- | --- |
+| `calendar` | Calendar handle or numeric ID | Selects one booking resource. |
+| `date` | `YYYY-MM-DD` string | The day in that resource’s timezone. |
+
+Returns a list of [slot values](./objects.mdx#booking-slot) in chronological order. Calendar applies opening hours, exceptions, booking rules, and confirmed reservations. Pending requests do not reserve the time. An ineligible resource or a day with no bookable times returns an empty list.
+
+This example uses the `room` from the previous section and calculates tomorrow in the resource’s timezone. This keeps the query on the intended day when the site and resource use different timezones.
+
+```twig
+{% if room %}
+    {% set timezone = room.schedulingSettings.timezone %}
+    {% set tomorrow = date('now', timezone)|date_modify('+1 day') %}
+    {% set slots = craft.calendar.availableSlots(room.id, tomorrow.format('Y-m-d')) %}
+
+    <h2>Availability for {{ tomorrow.format('l, M j') }}</h2>
+    {% for slot in slots %}
+        <p><time datetime="{{ slot.start }}">{{ slot.label }}</time></p>
+    {% else %}
+        <p>No times are available on this date.</p>
+    {% endfor %}
+{% endif %}
+```
+
+### Load slots from the browser
+
+For a date picker that loads times without reloading the page, make a GET request to the public slots action. Generate the URL in Twig with `actionUrl('calendar/bookings/slots', {calendarId: room.id, date: selectedDate})`. Pass the numeric calendar ID and a local date in `YYYY-MM-DD` format. The JSON response contains `slots` and the resource’s `timezone`.
+
+Keep the selected slot’s `start` value intact when submitting a [booking request](./forms.mdx#submit-a-request). Calendar checks availability again at submission. For a complete server-rendered example, see the [weekly availability recipe](./recipes.mdx#preview-a-week-of-availability).
+
+## Query booking records
+
+Use the [customer management helper](./customer-management.mdx) to show customers their own booking through the link they received by email. Use [Booking GraphQL](../../headless/bookings-graphql.mdx) for authorized integrations that need saved booking records.

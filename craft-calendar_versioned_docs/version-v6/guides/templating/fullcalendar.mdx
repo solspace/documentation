@@ -1,0 +1,28 @@
+---
+title: FullCalendar JS Library
+sidebar_position: 5
+description: Display Calendar 6 event occurrences in FullCalendar from a Twig template.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# FullCalendar on the Front End<Badge type="feature" text="Improved in 6.0" />
+
+The [demo templates](../../configuration/demo-templates.mdx) include an example using the [FullCalendar JavaScript library](https://fullcalendar.io/) in both Tailwind and Bootstrap. Open **Full Calendar** in the installed demo. Use its Twig, `assets/js/full-calendar.js`, and `assets/css/full-calendar.css` as the starting point for your own site. See the [FullCalendar v6 documentation](https://legacy.fullcalendar.io/v6) for the library version used in the demo.
+
+Use [occurrence queries](../../templates/events/occurrences.mdx#occurrence-query) to supply one entry per date, including custom schedules. Query the current site, omit cancelled dates for ordinary listings, and limit the results to the visible calendar range. The `toFullcalendar()` method formats occurrences for FullCalendar:
+
+```twig
+{% header "Content-Type: application/json" %}
+{% set occurrences = craft.calendar.occurrences({
+    calendar: 'workshops',
+    rangeStart: 'today',
+    rangeEnd: '+1 month',
+    cancelled: false,
+    limit: 100,
+}) %}
+
+{{ occurrences.toFullcalendar()|json_encode|raw }}
+```
+
+When fetching ranges dynamically, validate the range and scope requests to the calendars you intend to publish. For drag and drop or editing, use the [front-end event API](./events-front-end.mdx) with the appropriate staff permissions. Displaying a calendar does not give visitors edit access. Use a separate [booking form](../../templates/bookings/forms.mdx) for reservable slots.

@@ -1,0 +1,93 @@
+---
+sidebar_position: 1.5
+title: Customer Management
+sidebar_label: Customer Management
+description: Let customers cancel or reschedule a booking through a private link and render a custom management page in Twig.
+---
+
+import { FlexCards, StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+
+# Customer Management<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Customers can use a private link to cancel or reschedule an existing booking when the resource allows it. Calendar provides a built-in management page, and you can render the same controls within your own site template.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Enable changes',
+      description: 'Set which changes a resource allows and how much notice customers must give.',
+      icon: Icons.SettingsIcon,
+      fullCardLink: '#enable-customer-changes',
+    },
+    {
+      title: 'Share the private link',
+      description: 'Use the private link in requester emails when an action is available.',
+      icon: Icons.EmailIcon,
+      fullCardLink: '#include-the-management-link',
+    },
+    {
+      title: 'Use a custom page',
+      description: 'Use the Twig helper in your site layout at a path you choose.',
+      icon: Icons.CodeIcon,
+      fullCardLink: '#render-a-custom-management-page',
+    },
+    {
+      title: 'Check change deadlines',
+      description: 'See what happens at the notice deadline and when a new time needs approval.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#when-customers-can-make-changes',
+    },
+  ]}
+/>
+
+## Enable customer changes
+
+In the booking calendar’s **Customer Booking Changes** settings, enable cancellation, rescheduling, or both. Set the minimum notice in hours for each enabled action. Leave **Booking Management Path** blank to use Calendar’s built-in page. See [Booking Calendars & Availability](../../bookings/availability.mdx#accept-and-manage-requests) for the related resource settings.
+
+## Include the management link
+
+Calendar provides `manageUrl` to [requester notification templates](../../bookings/notifications.mdx#template-variables) when a booking is eligible for a change. Check that the link exists before displaying it.
+
+```twig
+{% if manageUrl %}
+    <p><a href="{{ manageUrl }}">Manage your booking</a></p>
+{% endif %}
+```
+
+Treat the URL as private. Keep it in messages for the customer and leave the management page out of shared caches.
+
+## Render a custom management page
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Set the page path">
+    Create a template or route on the customer’s site, such as `manage-booking`. Set the calendar’s **Booking Management Path** to that site-relative path.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Render the management controls">
+    Add the helper to your template. Calendar reads `bookingKey` from the incoming URL and renders any actions available to the customer.
+
+    ```twig
+    <h1>Manage your booking</h1>
+
+    {{ craft.calendar.bookingManagement({
+        showHeading: false,
+        showActionChooser: true,
+    }) }}
+    ```
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+| Option | Default | What it controls |
+| --- | --- | --- |
+| `showHeading` | `true` | Shows the helper’s heading. Set it to `false` if your layout supplies one. |
+| `showActionChooser` | `false` | Shows a chooser when both cancellation and rescheduling are available. |
+
+The helper handles invalid links and displays the result after a submitted change. The [demo templates](../../configuration/demo-templates.mdx) include a **Manage booking** page with the helper in a site layout.
+
+## When customers can make changes
+
+Cancellation and rescheduling apply to upcoming bookings with a status of Requested or Confirmed. The customer must still be within the configured notice window for their chosen action. For example, a 24-hour cancellation notice closes the cancellation option once fewer than 24 hours remain.
+
+Rescheduling also requires an active resource and an available replacement time. If approval is required, the booking returns to Requested and the new time is reserved only after staff confirm it. Calendar checks eligibility and availability again when the customer submits the change.

@@ -1,0 +1,172 @@
+---
+title: Occurrences
+sidebar_position: 2
+description: Occurrence object for recurring events in Solspace Calendar 6.x templates.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Occurrences<Badge type="feature" text="New in 6.0" />
+
+The _occurrence_ object represents one generated occurrence of a Calendar event. Calendar 6 stores generated occurrences in dedicated occurrence tables, which gives recurrence-heavy sites more reliable date range filtering and a stable occurrence key for each event/date combination.
+
+## Occurrence query
+
+Use `craft.calendar.occurrences()` when you need generated recurrence results, date-range filtering across repeating events, or a specific occurrence of an event.
+
+### Occurrence Parameters
+
+- `event`
+  - An event ID or an array of event IDs. To apply a parent element query, pass an Event query as `eventQuery`.
+- `code`, `slug`, and `recurrenceId`
+  - Select specific dates. Pair a recurrence ID with its parent event. A generated slug matches the currently effective date.
+- `cancelled`
+  - Use `false` to omit cancelled dates and `true` to find only those dates. The default includes both.
+- `search` and `relatedTo`
+  - Match the event or occurrence content and relations. See the [Occurrence object](#properties) for effective fields.
+- `calendar`
+  - Handle of the calendar, e.g. `"holidays"`, or an array of handles: `["holidays", "football"]`.
+- `calendarId`
+  - An ID of the calendar, or array of IDs, e.g. `[1, 2, 3]`.
+- `site` / `siteId`
+  - The site handle or ID.
+- `startsBefore`, `startsBeforeOrAt`, `startsAfter`, `startsAfterOrAt`
+  - Filters occurrence start dates.
+- `endsBefore`, `endsBeforeOrAt`, `endsAfter`, `endsAfterOrAt`
+  - Filters occurrence end dates.
+- `rangeStart`, `rangeEnd`
+  - Filters occurrences that overlap a date range.
+
+```twig showLineNumbers
+{% set occurrences = craft.calendar.occurrences({
+  calendar: 'holidays',
+  rangeStart: 'today',
+  rangeEnd: '+3 months',
+  cancelled: false,
+  limit: 50,
+}) %}
+
+{% for occurrence in occurrences %}
+  <article>
+    <h2>{{ occurrence.content.title }}</h2>
+    <p>{{ occurrence.startDateLocalized|date('M j, Y g:ia') }}</p>
+  </article>
+{% endfor %}
+```
+
+## Properties
+
+- `id`
+  - The stable occurrence key. Calendar builds this from the parent event ID and the original scheduled date (`recurrenceId`), which stays fixed when an occurrence is moved.
+- `code` and `slug`
+  - The stable short code and the URL-friendly slug. The generated slug combines the date with the code. Editors can set a custom slug.
+- `recurrenceId`
+  - The original scheduled start for this occurrence, which can differ from its current `startDate`.
+- `cancelled`, `isEdited`, and `override`
+  - Cancellation state, whether the occurrence has an edit, and the optional underlying override element.
+- `content`
+  - Effective title and field values. Use `occurrence.content.title` or `occurrence.content.getFieldValue('description')` to read the override when present and fall back to the event otherwise.
+- `duration` and `multiDay`
+  - Effective duration and whether the occurrence spans multiple days.
+- `uid`
+  - The occurrence UID.
+- `startDate`
+  - a [Date object](./queries.mdx#date-object) in UTC.
+- `startDateLocalized`
+  - a localized [Date object](./queries.mdx#date-object).
+- `endDate`
+  - a [Date object](./queries.mdx#date-object) in UTC.
+- `endDateLocalized`
+  - a localized [Date object](./queries.mdx#date-object).
+- `allDay`
+  - a `boolean` value.
+- `event`
+  - the parent [Event object](./queries.mdx#event-object).
+- `calendar`
+  - the parent [Calendar object](../calendars.mdx#calendar-object).
+- `dateCreated`
+  - a `\DateTime` object for when the occurrence row was generated.
+- `dateUpdated`
+  - a `\DateTime` object for when the occurrence row was last updated.
+
+## Usage in Templates
+
+```twig showLineNumbers
+{% set event = craft.calendar.events({
+    id: craft.app.request.segment(2),
+}).one() %}
+
+{% if event.repeating %}
+
+    <h3>Upcoming Recurrences</h3>
+
+    {% set occurrences = craft.calendar.occurrences({
+        event: event.id,
+        rangeStart: 'today',
+        cancelled: false,
+        rangeEnd: '+6 months',
+        limit: 10,
+    }).all() %}
+
+    {% if occurrences %}
+        <ul class="list-group">
+            {% for occurrence in occurrences %}
+                <li class="list-group-item">
+                    {{ occurrence.startDate.format("l, F j, Y") }}
+                    {% if occurrence.allDay %}
+                        (all day)
+                    {% else %}
+                        at {{ occurrence.startDate.format("g:ia") }}
+                        {% if occurrence.multiDay %}
+                            <br />{{ occurrence.endDate.format("l, F j, Y \\a\\t g:ia") }}
+                        {% else %}
+                            {{ occurrence.endDate.format("g:ia") }}
+                        {% endif %}
+                    {% endif %}
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p>No occurrences found for this timeframe.</p>
+    {% endif %}
+
+{% endif %}
+```
+
+You can also access the parent event or calendar from each occurrence:
+
+```twig showLineNumbers
+{% for occurrence in craft.calendar.occurrences({
+    event: event.id,
+    rangeStart: 'today',
+    cancelled: false,
+    rangeEnd: '+3 months',
+}).all() %}
+    <article>
+        <h2>{{ occurrence.content.title }}</h2>
+        <p>{{ occurrence.calendar.name }}</p>
+        <time>{{ occurrence.startDateLocalized|date('M j, Y g:ia') }}</time>
+    </article>
+{% endfor %}
+```
+
+## Link to an occurrence
+
+Set up a Craft route that supplies the occurrence code to its template. Query the code on the current site before displaying dates or overridden fields.
+
+```twig
+{% set occurrence = craft.calendar.occurrences({
+    code: occurrenceCode,
+    siteId: craft.app.sites.currentSite.id,
+    cancelled: false,
+}).one() %}
+
+{% if occurrence %}
+    <h1>{{ occurrence.content.title }}</h1>
+    <time datetime="{{ occurrence.startDate.format('c') }}">
+        {{ occurrence.startDateLocalized|date('M j, Y g:ia') }}
+    </time>
+{% endif %}
+```
+
+A generated slug changes when a date moves. For a durable lookup use the code; use the slug when your route should match the exact current title or date. See [Custom Occurrences](../../events/occurrences.mdx) for the editor workflow.

@@ -1,0 +1,50 @@
+---
+sidebar_position: 2
+title: Element Field Type
+description: Use the Calendar Calendars field type to relate a calendar to other Craft content.
+---
+
+import { StepMarkdown, VerticalStepWrapper } from '@site/src/components/docs';
+
+# Element Field Type
+
+The Calendar Calendars field type relates a calendar to another element, such as a Craft entry. The value in Twig is a [Calendar object](../templates/calendars.mdx#calendar-object) when a calendar is selected.
+
+### Creating a Calendars field
+
+<VerticalStepWrapper>
+  <StepMarkdown stepTitle="Open the field editor">
+    In the Craft control panel, go to **Settings → Fields** and click **New field**.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Name the field and choose its type">
+    For example, enter **Related Calendars** with the handle `relatedCalendars`. Select **Calendar Calendars** as the field type.
+  </StepMarkdown>
+  <StepMarkdown stepTitle="Save the field">
+    Click **Save**, then add the field to the relevant field layout.
+  </StepMarkdown>
+</VerticalStepWrapper>
+
+### How the Fieldtype works
+
+The Calendar Calendars fieldtype lets the user choose 1 calendar to assign to any element: a section entry, categories, assets, etc.
+
+### Use the selected calendar in Twig
+
+```twig
+{% set calendar = entry.relatedCalendars %}
+{% if calendar and calendar.type == 'events' %}
+    {% set upcoming = craft.calendar.occurrences({
+        calendarId: calendar.id,
+        rangeStart: 'today',
+        rangeEnd: '+1 month',
+        cancelled: false,
+    }).all() %}
+    {% for occurrence in upcoming %}
+        <p>{{ occurrence.content.title }}</p>
+    {% endfor %}
+{% elseif calendar and calendar.isScheduling %}
+    {{ craft.calendar.bookingForm(calendar.id) }}
+{% endif %}
+```
+
+In this example, `relatedCalendars` is the custom field handle. The booking helper applies public eligibility using the current site.

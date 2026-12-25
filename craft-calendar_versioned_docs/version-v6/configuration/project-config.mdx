@@ -1,0 +1,36 @@
+---
+sidebar_position: 7
+title: Project Config
+description: Deploy Calendar controls, calendar definitions, and field layouts with Craft Project Config.
+---
+
+import { Badge } from '@site/src/components/utils';
+
+# Project Config
+
+Use Craft’s [Project Config](https://craftcms.com/docs/5.x/system/project-config.html) to deploy Calendar settings and definitions. Make changes in a development environment with administrative changes enabled, then commit the generated project configuration and apply it in the target environment. Calendar event and booking records are content in the database.
+
+## General config for Calendar
+
+The plugin settings in project config include the default control-panel page, display options, event and booking settings, and enabled control-panel features. For example, these settings expose both areas on a Calendar Pro installation:
+
+```yaml
+settings:
+  cpFeatures:
+    - events
+    - bookings
+  defaultView: overview
+  defaultCalendarView: month
+  defaultBookingView: bookings
+  defaultBookingScheduleLayout: combined
+```
+
+Use the control panel to generate the settings so values and references match your installation. Some settings also support overrides in `config/calendar.php`, such as `bookingResourceLabelSingular` and `bookingResourceLabelPlural`. Keep secrets out of checked-in examples and use supported environment variables where appropriate.
+
+## Settings & field layouts for calendars<Badge type="feature" text="Improved in 6.0" />
+
+Calendar configuration stores each calendar’s type, identity, site settings, and applicable field layout. Event calendars use `type: events`. Booking calendars use `type: booking` and have a `scheduling` configuration for the resource. Settings such as site IDs, field layout identifiers, and generated sharing configuration are installation-specific. Copying YAML directly between unrelated projects can leave invalid references.
+
+Booking settings also include the shared field layout and notification configuration. Changes to [Booking Defaults](../bookings/availability.mdx#set-availability) apply to new booking calendars. Existing resource schedules remain on their calendars. A calendar with events or bookings, including records in Trash, cannot change type through Project Config. Add a separate calendar instead.
+
+After applying configuration, check a supported site, its event editor or booking resource, and any public template or notification you changed.

@@ -1,0 +1,122 @@
+---
+title: Booking Objects
+sidebar_label: Objects
+sidebar_position: 3
+description: Reference booking calendars, available slot values, and booking models in Calendar 6 templates.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import { Badge } from '@site/src/components/utils';
+import Icons from '@site/static/icons/cards';
+
+# Booking Objects<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 6.0" />
+
+Use resource settings to describe what visitors can book, slot values to display times, and the Booking model to restore a customer’s own form inputs after validation.
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Booking calendar',
+      description: 'Show the resource’s duration, timezone, and approval rules.',
+      icon: Icons.DateTimeIcon,
+      fullCardLink: '#booking-calendar',
+    },
+    {
+      title: 'Booking slot',
+      description: 'Display a readable time range and keep its start value for submission.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '#booking-slot',
+    },
+    {
+      title: 'Booking model',
+      description: 'Prefill a booking form with details from the current submission.',
+      icon: Icons.ClipboardIcon,
+      fullCardLink: '#booking-model',
+    },
+  ]}
+/>
+
+## Booking calendar
+
+[`craft.calendar.schedulingCalendars()`](./queries.mdx#scheduling-calendars) returns the same [Calendar object](../calendars.mdx#calendar-object) used by calendar queries. For a booking resource, `type` is `booking` and `isScheduling` is `true`. Use `id`, `handle`, `name`, `description`, and `color` to identify and display the resource.
+
+Its `schedulingSettings` object supplies resource-specific settings that can be useful in public templates:
+
+| Property | Value |
+| --- | --- |
+| `timezone` | The resource’s timezone, such as `America/Winnipeg`. |
+| `duration` | The length of a booking in minutes. |
+| `effectiveIncrement` | The interval between potential start times, in minutes. |
+| `availableFrom`, `availableUntil` | Optional first and last bookable dates in the resource’s timezone. |
+| `minimumNotice`, `maximumAdvance` | The minimum guest notice in hours and the advance booking window in days. |
+| `allowGuests`, `requireApproval` | Whether public requests are allowed and whether staff must confirm them. |
+
+You can show the duration, timezone, and approval rules before a visitor opens the form.
+
+```twig
+{% for resource in craft.calendar.schedulingCalendars() %}
+    {% set settings = resource.schedulingSettings %}
+
+    <h2>{{ resource.name }}</h2>
+    <p>{{ settings.duration }} minutes · {{ settings.timezone|calendarTimezoneName }}</p>
+    {% if settings.requireApproval %}
+        <p>Staff will review your request before confirming the time.</p>
+    {% else %}
+        <p>You’ll receive a confirmation if the time is still available.</p>
+    {% endif %}
+{% endfor %}
+```
+
+Use the [availability query](./queries.mdx#available-slots) for actual times. It applies current reservations and rules. Keep staff settings such as notification addresses out of public markup.
+
+## Booking slot
+
+A slot is an associative array, so Twig can read its keys with dot notation.
+
+| Key | Value |
+| --- | --- |
+| `start` | ISO 8601 start time with the resource’s timezone offset. Use this value as the submitted selection. |
+| `end` | ISO 8601 end time with the resource’s timezone offset. |
+| `label` | A localized display label for the time range. |
+
+For a custom form, display `label` and use `start` as the input value. Two slots can have the same clock time when daylight saving time ends, so keep their original offsets. Add the other required fields and submission action from [Booking Forms](./forms.mdx#submit-a-request).
+
+```twig
+{% if slots %}
+    <label for="booking-start">Time</label>
+    <select id="booking-start" name="start" required>
+        <option value="">Choose a time</option>
+        {% for slot in slots %}
+            <option value="{{ slot.start }}">{{ slot.label }} (UTC{{ slot.start|slice(-6) }})</option>
+        {% endfor %}
+    </select>
+{% else %}
+    <p>Choose another date to see available times.</p>
+{% endif %}
+```
+
+## Booking model
+
+A server-rendered form can receive a `Booking` model when Calendar returns a failed submission to its template. Pass it back as the `booking` option to [`bookingForm()`](./forms.mdx#render-a-booking-form) to keep the entered name, email, selected date, and public custom fields. Use only the current submission to prefill a public form.
+
+| Property | Value |
+| --- | --- |
+| `calendarId` | The ID of the requested resource. |
+| `startDate`, `endDate` | The requested time range as date objects, when available. Format them in the resource’s timezone. |
+| `customerName`, `customerEmail` | The contact information supplied with the request. |
+| `bookingStatus` | The model’s status, such as `requested` or `confirmed`. Use the submission response to determine whether the request succeeded. |
+
+When showing a form for `resource`, only reuse the attempted submission if it belongs to that resource:
+
+```twig
+{% set attempt = booking ?? null %}
+
+{{ craft.calendar.bookingForm(resource.id, {
+    booking: attempt and attempt.calendarId == resource.id ? attempt : null,
+}) }}
+```
+
+An email template’s `booking` variable is [serialized notification data](../../bookings/notifications.mdx#template-variables) for the email context. For staff queries and mutations, use [Booking GraphQL](../../headless/bookings-graphql.mdx).
+
+See the [weekly availability recipe](./recipes.mdx#preview-a-week-of-availability) for an example that uses the calendar and slot objects together.

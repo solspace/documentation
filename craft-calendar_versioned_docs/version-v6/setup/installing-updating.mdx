@@ -1,0 +1,428 @@
+---
+title: Installing & Updating
+sidebar_position: 1
+description: Step-by-step instructions for installing and updating Calendar 6.x for Craft CMS, including requirements, editions, licensing, and troubleshooting.
+---
+
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+import { CraftEditionBadge, CraftPluginActions, CraftUpdates, PluginStoreSearch, PluginStoreEditions } from '@site/craft-freeform/setup/PluginStoreIllustrations';
+import styles from '@site/craft-freeform/setup/installing-updating.module.css';
+
+import { Badge } from '@site/src/components/utils';
+import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+import { calendarLogo } from '@site/src/components/docs/calendarBrand';
+import Icons from '@site/static/icons/cards';
+import BackupStepTitle from '@site/craft-freeform/setup/BackupStepTitle';
+
+# Installing & Updating
+
+export const calendar = { name: 'Calendar', icon: calendarLogo };
+
+export const updateBackupNote = 'Take a full backup before updating. If a migration fails, restore the backup before retrying. Downgrading after a failed migration can corrupt the database.';
+
+export const updateBackupTitle = (
+  <BackupStepTitle>Back up your database</BackupStepTitle>
+);
+
+export const RecommendedMethod = ({ children }) => (
+  <span className={styles.recommendedTab}>
+    {children} <Badge type="recommended" text="Recommended" />
+  </span>
+);
+
+<div className={styles.setupCards}>
+  <CompactJumpCards
+    label="Install, upgrade, and change editions"
+    themeIcons
+    items={[
+      { label: 'Install', to: '#installation', icon: `/icons/cards/${Icons.BoxIcon}.svg`, highlighted: true },
+      { label: 'Upgrade', to: '#updating', icon: `/icons/cards/${Icons.UpdateArrowsIcon}.svg`, highlighted: true },
+      { label: 'Changing Editions', to: '#changing-editions', icon: `/icons/cards/${Icons.SwapIcon}.svg`, highlighted: true },
+    ]}
+  />
+  <p className={styles.setupCardsLabel}>More setup topics</p>
+  <CompactJumpCards
+    label="More setup topics"
+    themeIcons
+    items={[
+      { label: 'Requirements', to: '#requirements', icon: `/icons/cards/${Icons.ClipboardIcon}.svg` },
+      { label: 'Disable', to: '#disable-calendar', icon: `/icons/cards/${Icons.StopIcon}.svg` },
+      { label: 'Uninstall', to: '#uninstall-calendar', icon: `/icons/cards/${Icons.ExportIcon}.svg` },
+      { label: 'Purchasing', to: '#purchasing', icon: `/icons/cards/${Icons.BagIcon}.svg` },
+      { label: 'Troubleshooting', to: '#troubleshooting', icon: `/icons/cards/${Icons.QuestionSignIcon}.svg` },
+    ]}
+  />
+</div>
+
+## Requirements
+
+- **Craft CMS:** 5.12 or later in the 5.x series.
+- **PHP:** 8.2 or later in the 8.x series.
+- **Carbon:** 3.15.2 or later in the 3.x series.
+
+Calendar needs at least 256 MB of PHP memory and the BCMath and GD extensions. Check the database and browser requirements for [Craft 5](https://craftcms.com/docs/5.x/requirements.html).
+
+<span id="migrating-from-craft-4-to-craft-5" aria-hidden="true" />
+
+If your site runs Craft 4, see the [Craft 4 migration step in the upgrade guide](/craft/calendar/v6/setup/upgrading-from-calendar-5/#migrating-from-craft-4-to-craft-5).
+
+## Installation
+
+<span id="install-from-the-cli" aria-hidden="true" />
+<span id="install-from-the-control-panel" aria-hidden="true" />
+
+<Tabs>
+  <TabItem
+    value="install-cli"
+    label={<RecommendedMethod>Composer</RecommendedMethod>}
+    default
+  >
+    Use Composer to add Calendar to your Craft project.
+
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle="Open your Craft project">
+        ```bash
+        cd /path/to/project
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Get Calendar">
+        ```bash
+        composer require "solspace/craft-calendar:^6.0.0" -w
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Get a specific version</summary>
+
+          Add the exact version to the package name. Check [compatibility](#requirements) before choosing a release.
+
+          ```bash
+          composer require solspace/craft-calendar:6.0.0 -w
+          ```
+        </details>
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Install Calendar">
+        Pass the edition you want to install (`lite` or `pro`).
+
+        ```bash
+        ./craft plugin/install calendar pro
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Install from Settings</summary>
+
+          To finish installing in the control panel after adding the package, go to **Settings → Plugins**, open the gear menu next to Calendar, and select **Install**.
+        </details>
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="install-cp" label="Control Panel">
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle="Get Calendar">
+        In the Craft control panel, search for **Calendar** in the **Plugin Store** and open its listing.
+
+        <PluginStoreSearch plugin={calendar} />
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Choose Edition">
+        On the Calendar listing, open **Editions**. Choose **Try** for Lite or Pro.
+
+        <PluginStoreEditions plugin={calendar} showExpress={false} />
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+</Tabs>
+
+You can [buy a Lite or Pro license](#purchasing) when you’re ready to launch.
+
+## Updating
+
+<span id="update-from-the-cli" aria-hidden="true" />
+<span id="update-via-composer-from-the-cli" aria-hidden="true" />
+<span id="update-from-the-control-panel" aria-hidden="true" />
+<span id="updating-from-calendar-5x-to-6x" aria-hidden="true" />
+
+:::tip[Before you update]
+
+Check the [requirements](#requirements) and [release notes](./release-notes.mdx), then back up your database, Composer files, and Project Config. If you’re moving from Calendar 5, follow the [upgrade checklist](/craft/calendar/v6/setup/upgrading-from-calendar-5/).
+
+:::
+
+<Tabs>
+  <TabItem value="update-cli" label={<RecommendedMethod>Craft Update</RecommendedMethod>} default>
+    Use Craft’s [update command](https://craftcms.com/docs/5.x/update.html#updating-from-the-terminal) to update Calendar.
+
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Open your Craft project">
+        ```bash
+        cd /path/to/project
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Check for Updates">
+        ```bash
+        ./craft update
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Update Calendar">
+        ```bash
+        ./craft update calendar
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Update to a specific version</summary>
+
+          Add the [compatible version](#requirements) you want to install after the plugin handle.
+
+          ```bash
+          ./craft update calendar:6.0.0
+          ```
+        </details>
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="update-cli-composer" label="Composer">
+    Composer updates the package files. Run Craft’s migrations afterward to update the database.
+
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Open your Craft project">
+        ```bash
+        cd /path/to/project
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Update the Calendar package">
+        If the target release falls outside your current [version constraint](#understanding-versions-and-composer-update), edit the `solspace/craft-calendar` entry in `composer.json` first. Allow any required Craft or dependency updates before running Composer.
+
+        ```bash
+        composer update solspace/craft-calendar --with-dependencies
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Run Migrations">
+        Apply pending migrations for Craft and all plugins.
+
+        ```bash
+        ./craft migrate/all
+        ```
+
+        <details className="doc-compact-disclosure">
+          <summary>Other migration options</summary>
+
+          To run only Calendar’s migrations, use:
+
+          ```bash
+          ./craft migrate --plugin=calendar
+          ```
+
+          If you’re using the control panel, select **Finish Updates** when prompted.
+        </details>
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="update-cp" label="Control Panel">
+    :::warning
+    Use the **Craft Update** tab for the recommended way to run updates and migrations.
+    :::
+
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle={updateBackupTitle}>
+        <p>{updateBackupNote}</p>
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Check for Updates">
+        Go to the Craft Updates area inside the control panel (**Utilities** → **Updates**) and review the changelog for Calendar.
+
+        <CraftUpdates plugin={calendar} />
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Run Updates">
+        Select **Update** for Calendar, then select **Finish Updates** if prompted.
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+</Tabs>
+
+### Composer version constraints {#understanding-versions-and-composer-update}
+
+The `solspace/craft-calendar` constraint in `composer.json` controls which Calendar releases Composer can install.
+
+- `6.0.0` pins Calendar to that exact release.
+- `~6.0.0` allows patches in the 6.0 series.
+- `^6.0.0` allows compatible Calendar 6 releases from 6.0.0 onward.
+
+Composer also checks your Craft, PHP, and dependency versions. [Composer’s version constraint guide](https://getcomposer.org/doc/articles/versions.md#writing-version-constraints)
+
+<details className="doc-compact-disclosure">
+  <summary id="getting-latest-unreleased-version">Test an unreleased version</summary>
+
+  Set the Calendar constraint in `composer.json` to the branch you want to test.
+
+  - `v6.x-dev` for the `v6` branch.
+  - `dev-feat/SFT-123 as 6.0.0-beta.1` for a feature branch aliased to a version that fits your project.
+
+  Fetch the branch with Composer.
+
+  ```bash
+  composer update solspace/craft-calendar --with-dependencies
+  ```
+</details>
+
+## Changing Editions
+
+:::info
+Already own **Lite**? Upgrade to **Pro** for the $100 price difference.
+:::
+
+If [`allowAdminChanges`](https://craftcms.com/docs/5.x/reference/config/general.html#allowadminchanges) is set to `false`, switch editions in your development environment and deploy the updated Project Config.
+
+<Tabs>
+  <TabItem value="change-edition-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle="Open your Craft project">
+        ```bash
+        cd /path/to/project
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Choose Edition">
+        Pass the edition you want to switch to (`lite` or `pro`).
+        ```bash
+        ./craft plugin/install calendar pro
+        ```
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="change-edition-project-config" label="Project Config">
+    <VerticalStepWrapper>
+      <StepMarkdown>
+        Open up your [Project Config](https://craftcms.com/docs/5.x/system/project-config.html) file (`/config/project/project.yaml`).
+      </StepMarkdown>
+      <StepMarkdown>
+        Search for `calendar`.
+      </StepMarkdown>
+      <StepMarkdown>
+        Switch the edition name to the one you'd like. For example, where it says `edition: lite`, switch that to `edition: pro`.
+
+        ```diff
+        calendar:
+        -   edition: lite
+        +   edition: pro
+            enabled: true
+        ```
+      </StepMarkdown>
+      <StepMarkdown>
+        Approve the update inside the CP.
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="change-edition-cp" label="Control Panel">
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle="Open the Calendar listing">
+        In **Settings → Plugins**, select the edition badge beside **Calendar** if it’s clickable. You can also open the **Plugin Store**, search for **Calendar**, and select its listing.
+
+        <CraftEditionBadge plugin={calendar} edition="Lite" />
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Choose an edition">
+        Open the **Editions** tab. Choose **Try** for the edition you want to trial, or **Reactivate** to return to the edition licensed for this site.
+
+        <PluginStoreEditions plugin={calendar} showExpress={false} />
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+</Tabs>
+
+## Disable Calendar
+
+You can temporarily disable Calendar from the command line or control panel to troubleshoot issues without removing your data.
+
+<Tabs>
+  <TabItem value="disable-plugin-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle="Open your Craft project">
+        ```bash
+        cd /path/to/project
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Disable Calendar">
+        ```bash
+        ./craft plugin/disable calendar
+        ```
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="disable-plugin-cp" label="Control Panel">
+    <VerticalStepWrapper>
+      <StepMarkdown>
+        Go to _Settings → Plugins_.
+      </StepMarkdown>
+      <StepMarkdown>
+        Click the **Cog button** for Calendar
+      </StepMarkdown>
+      <StepMarkdown>
+        Select **Disable**.
+
+        <CraftPluginActions action="Disable" plugin={calendar} />
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+</Tabs>
+
+## Uninstall Calendar
+
+:::danger
+Uninstalling permanently deletes your Calendar data. Back up your database first if you need to keep it.
+:::
+
+<Tabs>
+  <TabItem value="uninstall-plugin-cli" label={<RecommendedMethod>Command Line</RecommendedMethod>} default>
+    <VerticalStepWrapper>
+      <StepMarkdown stepTitle="Open your Craft project">
+        ```bash
+        cd /path/to/project
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Uninstall Calendar">
+        ```bash
+        ./craft plugin/uninstall calendar
+        ```
+      </StepMarkdown>
+      <StepMarkdown stepTitle="Remove the package">
+        Run this after uninstalling Calendar from Craft.
+
+        ```bash
+        composer remove solspace/craft-calendar
+        ```
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+  <TabItem value="uninstall-plugin-cp" label="Control Panel">
+    <VerticalStepWrapper>
+      <StepMarkdown>
+        Go to _Settings → Plugins_.
+      </StepMarkdown>
+      <StepMarkdown>
+        Click the **Cog button** for Calendar
+      </StepMarkdown>
+      <StepMarkdown>
+        Select **Uninstall**.
+
+        <CraftPluginActions action="Uninstall" plugin={calendar} />
+      </StepMarkdown>
+    </VerticalStepWrapper>
+  </TabItem>
+</Tabs>
+
+## Purchasing
+
+- **Try Lite or Pro.** On a [development site](https://craftcms.com/knowledge-base/how-craft-license-enforcement-works), find Calendar in Craft’s Plugin Store and select **Try** for the edition you want.
+- **Buy a license.** In Craft’s Plugin Store, open the cart and add Calendar from **Active Trials**. Checkout activates the license on your site. If you buy separately from the [online Plugin Store](https://plugins.craftcms.com/calendar), enter the license key under **Settings → Plugins**.
+- **Renew for updates and support.** Your purchase includes one year of updates and support. Renew or enable auto-renew under **Licenses → Plugins** in [Craft Console](https://console.craftcms.com/). You can keep using your licensed version if you let renewals lapse.
+
+If a license isn’t working, see [licensing issues](#licensing-issues).
+
+## Troubleshooting
+
+### Licensing issues
+
+Craft manages Calendar license activation, validation, and renewals. For help resolving a licensing issue, see [Craft’s plugin licensing guide](https://craftcms.com/docs/5.x/system/plugins.html#plugin-licensing).

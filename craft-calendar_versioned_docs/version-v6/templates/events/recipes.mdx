@@ -1,0 +1,114 @@
+---
+title: Event Recipes
+sidebar_label: Recipes
+sidebar_position: 5
+description: Build an upcoming event agenda and display the next scheduled dates for a related venue in Twig.
+---
+
+import { FlexCards } from '@site/src/components/docs';
+import Icons from '@site/static/icons/cards';
+
+# Event Recipes
+
+<FlexCards
+  navCards
+  items={[
+    {
+      title: 'Build an upcoming agenda',
+      description: 'Group scheduled occurrences by day and link to their detail pages.',
+      icon: Icons.ListChecksIcon,
+      fullCardLink: '#build-an-upcoming-agenda',
+    },
+    {
+      title: 'Show dates at a venue',
+      description: 'Use an event relationship to find the next scheduled dates on a venue entry.',
+      icon: Icons.ReviewIcon,
+      fullCardLink: '#show-upcoming-dates-at-a-venue',
+    },
+  ]}
+/>
+
+## Build an upcoming agenda
+
+Use an occurrence query when each date in a repeating series should be a separate agenda item. This example shows the first 50 dates that start in the next two weeks, grouped by calendar day in a single display timezone. A multi-day event appears under its start date.
+
+Replace `workshops` with your calendar handle and set `timezone` to the zone you use for the agenda. To link directly to each date, configure a route such as `event-date/<occurrenceCode>` and use the [occurrence detail example](./occurrences.mdx#link-to-an-occurrence) in the route’s template.
+
+```twig
+{% set timezone = 'America/Winnipeg' %}
+{% set firstDay = date('now', timezone).setTime(0, 0) %}
+{% set afterLastDay = firstDay|date_modify('+14 days') %}
+{% set occurrences = craft.calendar.occurrences({
+    calendar: 'workshops',
+    siteId: craft.app.sites.currentSite.id,
+    rangeStart: firstDay.format('c'),
+    rangeEnd: afterLastDay.format('c'),
+    startsAfterOrAt: firstDay.format('c'),
+    startsBefore: afterLastDay.format('c'),
+    cancelled: false,
+    orderBy: 'startDate ASC',
+    limit: 50,
+}).all() %}
+
+{% for day, dates in occurrences|group(item => item.startDate|date('Y-m-d', timezone)) %}
+    {% set first = dates|first %}
+    <h2><time datetime="{{ day }}">{{ first.startDate|date('l, F j', timezone) }}</time></h2>
+    <ul>
+        {% for occurrence in dates %}
+            <li>
+                {% if occurrence.allDay %}
+                    All day
+                {% else %}
+                    <time datetime="{{ occurrence.startDate.format('c') }}">
+                        {{ occurrence.startDate|date('g:ia', timezone) }}
+                    </time>
+                {% endif %}
+                <a href="{{ url('event-date/' ~ occurrence.code) }}">{{ occurrence.content.title }}</a>
+            </li>
+        {% endfor %}
+    </ul>
+{% else %}
+    <p>No workshops are scheduled for the next two weeks.</p>
+{% endfor %}
+```
+
+Use the same timezone for date headings and timed occurrences. If your calendars have all-day events from different timezones, group those events by their scheduled local date to preserve the day the editor selected.
+
+## Show upcoming dates at a venue
+
+On a venue entry’s template, show the next six dates for events that reference it. This example assumes the event field layout has an Entries field with the handle `venue`. The event query selects the parent events whose venue points to the current `entry`. The occurrence query then applies the date window and returns the dates in order.
+
+```twig
+{% set venueEvents = craft.calendar.events({
+    relatedTo: {targetElement: entry, field: 'venue'},
+}) %}
+{% set upcoming = craft.calendar.occurrences({
+    eventQuery: venueEvents,
+    rangeStart: now.format('c'),
+    rangeEnd: (now|date_modify('+3 months')).format('c'),
+    startsAfterOrAt: now.format('c'),
+    cancelled: false,
+    orderBy: 'startDate ASC',
+    limit: 6,
+}).all() %}
+
+<h2>Coming up at {{ entry.title }}</h2>
+<ul>
+    {% for occurrence in upcoming %}
+        <li>
+            <time datetime="{{ occurrence.startDate.format('c') }}">
+                {{ occurrence.startDateLocalized.format(occurrence.allDay ? 'M j' : 'M j, g:ia') }}
+            </time>
+            {% if occurrence.event.url %}
+                <a href="{{ occurrence.event.url }}">{{ occurrence.content.title }}</a>
+            {% else %}
+                {{ occurrence.content.title }}
+            {% endif %}
+        </li>
+    {% else %}
+        <li>No upcoming dates are scheduled at this venue.</li>
+    {% endfor %}
+</ul>
+```
+
+See [Relating Elements](../../guides/templating/relating-elements.mdx) for more patterns that use Craft relation fields.

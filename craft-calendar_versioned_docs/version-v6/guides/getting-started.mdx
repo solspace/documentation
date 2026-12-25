@@ -1,0 +1,133 @@
+---
+sidebar_position: 1
+title: 'Getting Started'
+description: Getting started guide for Solspace Calendar 6.x in Craft CMS.
+---
+
+import Icons from '@site/static/icons/cards';
+
+# Introduction
+
+The _Solspace Calendar_ add-on is very powerful and flexible, and therefore complex, and can require a bit of time to learn and understand how all things work. Included with _Solspace Calendar_ is a set of [Demo Templates](../configuration/demo-templates.mdx) that can be installed on your site, instantaneously giving you a real-world set of styled, working templates. To help you better understand each template query and their use, we've also included this resource.
+
+## Choose your workflow
+
+- **Publish events** with an [event calendar](../calendars/index.mdx#event-calendar-settings), then use [Events](../events/index.mdx) to create content and [Twig](../templates/events/queries.mdx) to render it.
+- **Take bookings** with a [booking calendar](../bookings/availability.mdx). Staff review requests in [Managing Bookings](../bookings/managing-bookings.mdx), and visitors use a [booking form](../templates/bookings/forms.mdx).
+- **Use both** by creating calendars of each type. Choose the visible workflows in [Settings → General](../configuration/settings.mdx#general-settings) and grant permissions for each workflow separately.
+
+## Overview
+
+The document below serves as a templating guide. For information about creating events and adding them to other entries, view the [Managing Events](../events/managing-events.mdx) documentation.
+
+Calendar includes the following template queries:
+
+- [calendar.events](#calendarevents)
+- [calendar.occurrences](#calendaroccurrences)
+- [calendar.calendars](#calendarcalendars)
+- [calendar.calendar](#calendarcalendar)
+- [calendar.month](#calendarmonth)
+- [calendar.week](#calendarweek)
+- [calendar.day](#calendarday)
+- [calendar.hour](#calendarhour)
+- [calendar.export](#calendarexport)
+
+### calendar.events
+
+The [calendar.events](../templates/events/queries.mdx) template query allows you to display lists of Calendar Event elements. You can filter events by calendars, authors, statuses, date fields, custom fields, and more.
+
+It would be most common to use this template query when you want the actual Event element records. If you need each generated recurring date in chronological order, use `calendar.occurrences`.
+
+### calendar.occurrences
+
+The [calendar.occurrences](../templates/events/occurrences.mdx#occurrence-query) template query allows you to display generated event occurrences ordered chronologically. Calendar 6 stores occurrences in dedicated occurrence tables, so this is the preferred query for date-range calendar views, upcoming event lists, and specific recurrence detail pages.
+
+### calendar.calendars
+
+The [calendar.calendars](../templates/calendars.mdx#list-calendars) template query simply lets you display lists of calendars and information about each one. You would commonly use this template query to display a list of available calendars, letting your users filters lists of events by calendars, etc. If you wish to display the calendar that is assigned to your event, each event contains a calendar object which contains the calendar data.
+
+### calendar.calendar
+
+The [calendar.calendar](../templates/calendars.mdx#find-one-calendar) template query simply lets you display a single calendar and information about it.
+
+### calendar.month
+
+The [calendar.month](../templates/events/views.mdx) template query lets you to display a traditional month calendar grid view for a specified month, or the current month. It comes ready to go with nested week, day and hour lists, event lists and queries that help you create the full month view table. It also automatically knows to make sure each week at the beginning and end of the month is displayed as full week with the previous and next months overflowing. For example, if the current month is **March**, and **March 1st** starts on **Tuesday**, [calendar.month](../templates/events/views.mdx) will automatically include **Sunday & Monday** of **February** at the beginning of the month table.
+
+The result is that your calendar full month view will feel and look similar to _Apple Calendar_ or _Google Calendar_, etc.
+
+### calendar.week
+
+The [calendar.week](../templates/events/views.mdx) template query lets you display a week view of events for a specified week, or the current week. It comes ready to go with nested day and hour lists, event lists and queries to assist with formatting. It also automatically knows to make sure each week is displayed as full week.
+
+The result is that you're able to build a week view with the dates and content of individual occurrences.
+
+### calendar.day
+
+The [calendar.day](../templates/events/views.mdx) template query lets you to display a full day view of events for a specified day, or the current day / today. It comes ready to go with a nested hour list, event lists and queries to assist with formatting.
+
+The result is that you're able to build a day view with the dates and content of individual occurrences.
+
+### calendar.hour
+
+The [calendar.hour](../templates/events/views.mdx) template query lets you display events for a specific hour of the day. It comes ready to go with an event list and queries to assist with formatting.
+
+### calendar.export
+
+The [calendar.export](../templates/events/export.mdx) template query is available for event exporting purposes. It outputs an **ICS** compatible file, which can then be imported into other programs such as _Google Calendar_, _Apple Calendar_, _Microsoft Outlook_, etc.
+
+This query contains pre-formatted info, so you just need to specify the template query and apply some parameters and link to it. When the template that contains this query is accessed, the browser will instantly provide users with a download dialog of an **ICS** file.
+
+## Understanding how Recurrences are handled
+
+Calendar 6 stores generated occurrences in dedicated occurrence tables and refreshes them when events are saved. This makes date-range queries more reliable and gives each occurrence a stable occurrence key while the event itself remains a single Craft element.
+
+Use an [event query](../templates/events/queries.mdx) when you want the parent Craft elements and an [occurrence query](../templates/events/occurrences.mdx#occurrence-query) when each result should represent one date. Occurrence content falls back to the parent event wherever a field has not been overridden.
+
+## Getting around recurrence date limitations on event detail pages {#getting-around-recurrence-date-limitations-on-event-detail-page}
+
+For new links, [route by occurrence code](../templates/events/occurrences.mdx#link-to-an-occurrence) and render that occurrence’s content and schedule. The stable code avoids ambiguity when a series has several dates or an occurrence moves. If you maintain existing date-based URLs, filter by parent event, site, and the requested date, and handle missing or cancelled dates before rendering the detail page.
+
+## Preventing Endless Search Engine Crawling
+
+When using some of Calendar's template queries to generate month calendar views, a mini calendar, etc, these will inadvertently create neverending links to dynamically generated URL's to account for endless date possibilities. What can then happen is that search engine crawlers can get stuck on this endlessly. To work around this, you can use some simple Twig conditional checks to wrap around **Previous** and **Next** month/week/day links to prevent them from showing after a certain number of days.
+
+```twig {7,11,16,29,34} showLineNumbers
+<div id="month_calendar">
+    {% set month = craft.calendar.month({
+        date: targetDate,
+        calendar: calendarHandle,
+    }) %}
+
+    {% set dateBoundsHelper = now.diff(month.nextDate)|date('%r%a') %}
+
+    <div class="row justify-content-between mb-3">
+        <div class="col-3">
+        {% if dateBoundsHelper > -365 %}
+            <a class="btn btn-outline-secondary"
+                href="{{ siteUrl }}calendar-demo/month/{{ segment3 == "calendar" ? "calendar/"~segment4~"/" }}{{ month.previousDate.format('Y/m') }}">
+                <span class="fas fa-arrow-left"></span> {{ month.previousDate.format('F') }}
+            </a>
+        {% endif %}
+        </div>
+
+        <div class="col-auto">
+            <h3>
+                {{ date.format('F Y') }} &nbsp;
+                <span class="badge {{ month.eventCount ? "badge-warning" : "badge-secondary" }}">
+                    {{ month.eventCount }} event{{ month.eventCount > 1 or month.eventCount == 0 ? "s" }}
+                </span>
+            </h3>
+        </div>
+
+        <div class="col-3 clearfix">
+        {% if dateBoundsHelper < 365 %}
+            <a class="btn btn-outline-secondary float-right"
+                href="{{ siteUrl }}calendar-demo/month/{{ segment3 == "calendar" ? "calendar/"~segment4~"/" }}{{ month.nextDate.format('Y/m') }}">
+                {{ month.nextDate.format('F') }} <span class="fas fa-arrow-right"></span>
+            </a>
+        {% endif %}
+        </div>
+    </div>
+    ...
+```

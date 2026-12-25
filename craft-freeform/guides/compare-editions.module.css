@@ -108,7 +108,7 @@
 
 .pricing {
   display: grid;
-  grid-template-columns: var(--feature-column-width) repeat(3, minmax(0, 1fr));
+  grid-template-columns: var(--feature-column-width) repeat(var(--edition-count, 3), minmax(0, 1fr));
   min-inline-size: var(--comparison-table-width);
 }
 
@@ -338,6 +338,14 @@
 .table tbody td:first-child {
   border-inline-start-width: 0;
   font-weight: 600;
+}
+
+[data-edition-count='2'] {
+  --edition-count: 2;
+}
+
+[data-edition-count='2'] .table table {
+  table-layout: fixed;
 }
 
 .table tbody tr:has(details) td {
@@ -621,7 +629,7 @@
   }
 
   .pricing {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(var(--edition-count, 3), minmax(0, 1fr));
     min-inline-size: calc(var(--comparison-table-width) - var(--feature-column-width));
   }
 
