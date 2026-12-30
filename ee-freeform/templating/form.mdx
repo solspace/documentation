@@ -7,9 +7,9 @@ import { Photo } from '@site/src/components/utils';
 
 # Freeform_Next:Form tag
 
-The _Freeform_Next:Form_ template tag displays your form contents. You can either loop through automated rendering of form pages/rows/columns/fields (based on what is in Composer), or manually enter each field if you need full control for complex forms.
+The _Freeform_Next:Form_ template tag displays your form contents. You can either loop through automated rendering of form pages/rows/columns/fields (based on what is in the form builder), or manually enter each field if you need full control for complex forms.
 
-If you're wanting to simply render a complete form based on Composer layout and the assigned formatting template, you can just use the [Freeform_Next:Render](#render-examples) template tag (all of the same parameters below are available for it).
+If you're wanting to simply render a complete form based on the form layout and the assigned formatting template, you can just use the [Freeform_Next:Render](#render-examples) template tag (all of the same parameters below are available for it).
 
 <Photo
   img={require('@site/static/img/ee/freeform/v3/templates_form-errors.png')}
@@ -72,7 +72,7 @@ Overrides the `<form>` ID attribute.
 
 ### `return_url` or `return`
 
-Overrides the return URL (set inside Composer) for the form.
+Overrides the return URL (set in the form builder) for the form.
 
 - Use `SUBMISSION_ID` to generate the future submission ID in the return URL.
 - Use `SUBMISSION_TOKEN` to generate the future submission token in the return URL (great for more securely displaying submission details on return page).
@@ -113,7 +113,7 @@ Attributes which will be added to all input fields. E.g. `input_attributes:reado
 
 ### `use_required_attribute="yes"`
 
-Adds `required` attribute to input fields that have been set to be required in Composer.
+Adds `required` attribute to input fields that have been set to be required in the form builder.
 
 ### `field_id_prefix="myform-"`
 
@@ -164,7 +164,7 @@ Returns the current page index, e.g. `0`, `1`, etc.
 
 ### Custom Attributes
 
-The following variables are available to help with formatting, based on what you have specified in Composer or the corresponding parameters:
+The following variables are available to help with formatting, based on what you have specified in the form builder or the corresponding parameters:
 
 - `{form:id_attribute}` - the ID attribute of the HTML form tag.
 - `{form:class}` - the CLASS attribute of the HTML form tag.
@@ -223,7 +223,7 @@ You can also render entire fields individually:
     - Attributes to be added to the input field, e.g. `input_attributes:readonly="true"`, `input_attributes:data-field-id="test"`
   - `override_value`
     - Override the value for the input field, e.g. `override_value="test"`
-- Manually rendering _reCAPTCHA_ fields need to be called like this (using the Hash value for _reCAPTCHA_ field in Property Editor of Composer, e.g. `MD1KzPw68`):
+- Manually rendering _reCAPTCHA_ fields need to be called like this (using the Hash value for _reCAPTCHA_ field in Property Editor in the form builder, e.g. `MD1KzPw68`):
   - `{field:grecaptcha_MD1KzPw68:render}`
 - `{field:field_name:render_label}` - renders the complete label. The following override parameters are available: - `label_class`
   `{field:field_name:render_input}` - renders the complete input. The following override parameters are available: - `class` - `input_attributes` - Attributes to be added to the input field, e.g. `input_attributes:readonly="true"`, `input_attributes:data-field-id="test"` - `override_value` - Override the value for the input field, e.g. `override_value="test"`
@@ -243,7 +243,7 @@ For a more robust automated rendering of fields, see the [\{fields}\{/fields}](#
 Handles formatting options for displaying list of pages for multi-page forms.
 
 - `{page:index}` - page number
-- `{page:label}` - name of the page (set in Composer)
+- `{page:label}` - name of the page (set in the form builder)
 - `{current_page:index}` - page number of currently viewed page
 - `{form:page_count}` - total number of pages for the form
 
@@ -263,11 +263,11 @@ Typical usage looks something like this:
 
 ### `{rows}{/rows}`
 
-Handles formatting options for displaying rows of fields in layout (set by Composer).
+Handles formatting options for displaying rows of fields in layout (set in the form builder).
 
 ### `{fields}{/fields}`
 
-Handles formatting options for displaying columns of fields in layout (set by Composer). Not required if rendering a form manually.
+Handles formatting options for displaying columns of fields in layout (set in the form builder). Not required if rendering a form manually.
 
 The following variables and variable pairs are available for use when rendering your form:
 

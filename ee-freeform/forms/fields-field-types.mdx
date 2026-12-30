@@ -7,7 +7,7 @@ import { Badge, Photo } from '@site/src/components/utils';
 
 # Fields & Field Types
 
-Freeform uses its own set of fields and field types. Using a predefined set of fields also gives us the control to more easily account for how each form field should be displayed in Composer's live preview, and provides a smoother experience.
+Freeform uses its own set of fields and field types. Using a predefined set of fields also gives us the control to more easily account for how each form field should be displayed in the form builderâ€™s live preview, and provides a smoother experience.
 
 ## Fields Overview
 
@@ -17,9 +17,9 @@ Fields can be created and managed in the main field creation area (**Freeform â†
 
 Some important notes:
 
-- All field properties can be overwritten at form level inside Composer, including the field Handle.
+- All field properties can be overwritten for each form in the form builder, including the field Handle.
 - Once a field is created, you cannot change the field type after.
-- Freeform will load fields of [Hidden](#fields-hidden) type at the beginning of the form, regardless of where they are placed in Composer layout.
+- Freeform will load fields of [Hidden](#fields-hidden) type at the beginning of the form, regardless of where they are placed in the form layout.
 
 <Photo
   img={require('@site/static/img/ee/freeform/v3/cp_fields-list.png')}
@@ -57,7 +57,7 @@ A simple multi-line input field. Its handle inside a formatting template is `tex
 
 An input field that is flagged in Freeform to expect an email address value as well as possibility for receiving email notifications. Its handle inside a formatting template is `email`.
 
-- In the Property Editor (right column) in Composer, select a notification template if you want the email entered for this field to receive an email notification.
+- In the Property Editor (right column) in the form builder, select a notification template if you want the email entered for this field to receive an email notification.
 - To allow sending of email notifications to more than 1 email address (e.g. in the case of a "Tell-a-Friend" type form), you can add multiple input fields, each with the name `email[]`. This approach would require that you code this part manually however.
 - Required field type if you wish for your users to receive an email notification.
 - Required field type if you're using with a Mailing List API integration.
@@ -71,7 +71,7 @@ A hidden field. Its handle inside a formatting template is `hidden`.
 - Can only include text strings at this time (no variables allowed).
   - If you need you pass a value to your hidden field dynamically, you can do so with the `override_values` parameter, e.g. `override_values:FIELD_NAME="myvalue"`
 - Cannot be marked as required.
-- Freeform will load fields of this type at the beginning of the form, regardless of where they are placed in Composer layout.
+- Freeform will load fields of this type at the beginning of the form, regardless of where they are placed in the form layout.
 
 ### Select
 
@@ -151,7 +151,7 @@ Can allow a single file or multiple files (applies `multiple` attribute to the s
 
 A select dropdown menu field that contains protected email addresses and labels for each. Its handle inside a formatting template is `dynamic_recipients`.
 
-- Can be switched to Radio or Checkbox group options at form level inside Composer.
+- Can be switched to Radio or Checkbox group options for each form in the form builder.
 - Specify labels and email address values.
 
   - Emails are never parsed in source code (they're replaced with **0**, **1**, **2**, etc).
@@ -171,7 +171,7 @@ A select dropdown menu field that contains protected email addresses and labels 
 
   - To make the first option empty, specify `--` or `Please select...`, etc for the label, and leave option blank.
 
-- In the Property Editor (right column) in Composer, select a notification template you want the selected recipient for this field to receive.
+- In the Property Editor (right column) in the form builder, select a notification template you want the selected recipient for this field to receive.
   - Users/groups need to have permissions access for **Email Notifications** to create new formatting templates.
 - Can be marked as required.
 - Can specify default option(s) to be selected.
@@ -462,13 +462,13 @@ An HTML block for adding your own HTML into the form layout.
 
 ### reCAPTCHA v2 Checkbox
 
-Built in support for [reCAPTCHA](https://www.google.com/recaptcha). _reCAPTCHA_ fields will render automatically like the rest of your fields in your form, but if you're building a form manually, you'd call it like this (using the Hash value for _reCAPTCHA_ field in Property Editor of Composer): `{field:grecaptcha_MD1KzPw68:render}`
+Built in support for [reCAPTCHA](https://www.google.com/recaptcha). _reCAPTCHA_ fields will render automatically like the rest of your fields in your form, but if you're building a form manually, you'd call it like this (using the Hash value for _reCAPTCHA_ field in Property Editor in the form builder): `{field:grecaptcha_MD1KzPw68:render}`
 
 See [reCAPTCHA documentation](./spam-protection.mdx#recaptcha) for more information.
 
 ## Populating Fields with EE Data & Predefined Options
 
-Inside Composer (only), basic field types with options have the ability to be automatically fed options from EE Data or Predefined Options. This allows you to quickly build forms by having fields auto-generated.
+In the form builder, basic field types with options have the ability to be automatically fed options from EE Data or Predefined Options. This allows you to quickly build forms by having fields auto-generated.
 
 ### Available Fields
 

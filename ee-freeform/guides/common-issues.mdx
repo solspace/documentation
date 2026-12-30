@@ -46,10 +46,10 @@ How come email notifications are not sending out when a form is submitted?
       text: (
         <span>
           Have you assigned an email notification template to the <i>Email</i>{' '}
-          field, *Dynamic Recipients* field, or admin <i>Notify</i> area inside
-          Composer for the given form? For all types of email notifications, they
+          field, *Dynamic Recipients* field, or admin <i>Notify</i> area in
+          the form builder for the given form? For all types of email notifications, they
           are assigned to fields or the form itself inside the Property Editor column
-          (right side) in Composer.
+          (right side) in the form builder.
           <ul>
             <li>
               If using the{' '}
@@ -293,12 +293,12 @@ When I submit my form, it errors unexpectedly or doesn't do anything.
 
 </AnswerCard>
 
-## Composer Form Builder is blank / not loading correctly
+## Form builder is blank or fails to load {#composer-form-builder-is-blank--not-loading-correctly}
 
 When attempting to view my form in the form builder, I get a blank page or it isn't loading correctly.
 
 <AnswerCard>
-If the Composer interface inside the Freeform control panel is not loading correctly, it's very likely to do with the Freeform **themes** folder missing / being old / being corrupt. Remove the **freeform_next** themes folder and try uploading it again. It may also be an issue with folder/file permissions. Please make sure the correct permissions are set as well.
+If the form builder in the Freeform control panel is not loading correctly, it's very likely to do with the Freeform **themes** folder missing / being old / being corrupt. Remove the **freeform_next** themes folder and try uploading it again. It may also be an issue with folder/file permissions. Please make sure the correct permissions are set as well.
 
 </AnswerCard>
 
@@ -309,7 +309,7 @@ When I update a field's options or settings inside the Field Manager area, those
 <AnswerCard>
 Freeform takes a bit of a unique - but flexible - approach to [fields](../forms/fields-field-types.mdx). Fields are global and available to all forms, but they can also be overwritten per form. This allows you to save time reusing existing fields when making other forms, but also gives you flexibility to make adjustments to them when needed. So to clarify, you can create fields with labels and options that are common to all forms, but also override those on each form. For example, if you have a field named Cell Phone, on the form level, you can rename the field name to Mobile Phone, or if you have a Checkbox Group field with options: Option A, Option B, and Option C, you could override it to just have 2 options with values of Option A and Option B, and/or add Option D.
 
-The possibly confusing part here is that when you edit/add/remove options at Composer level for each form, they will NOT update the "master" field options/labels. And likewise, if you edit/add/remove options at the "master" field level (**Freeform** -> **Fields**), they will NOT update any existing usage of this field in the forms they're assigned to. It would be chaos if it did in either case, and prevent you from being able to tweak field labels and options per form.
+The possibly confusing part here is that when you edit/add/remove options in the form builder for each form, they will NOT update the "master" field options/labels. And likewise, if you edit/add/remove options at the "master" field level (**Freeform** -> **Fields**), they will NOT update any existing usage of this field in the forms they're assigned to. It would be chaos if it did in either case, and prevent you from being able to tweak field labels and options per form.
 
 If you plan on building several forms with matching fields (that have matching options, etc), we strongly encourage you to create the field(s) in main Field area (**Freeform** -> **Fields**) first with all the options you'd like. Then when you construct your forms, you'll see all the default options available. It's better to think of the main fields area as defaults for new forms (or new assignments of that field to existing forms).
 
@@ -456,7 +456,7 @@ This is a [known issue](https://github.com/google/google-api-javascript-client/i
 
 ## "The request response is empty" error when saving a Form or "fatal error of ../freeform_next/vendor/symfony/polyfill-mbstring/Mbstring.php"
 
-I'm seeing the error **The request response is empty** or **fatal error of ../freeform_next/vendor/symfony/polyfill-mbstring/Mbstring.php** when attempting to save my form inside the Freeform CP Composer page.
+I'm seeing the error **The request response is empty** or **fatal error of ../freeform_next/vendor/symfony/polyfill-mbstring/Mbstring.php** when attempting to save my form in the Freeform form builder.
 
 <AnswerCard>
 This error is likely due to your server not having [PHP iconv](http://php.net/manual/en/book.iconv.php) enabled. The Freeform dependency [symfony/polyfill-mbstring](https://packagist.org/packages/symfony/polyfill-mbstring) requires it. It's not very common that a server does not have **iconv**, but does happen.
@@ -520,20 +520,13 @@ The most common reason why data doesn't get sent to an API integration is becaus
 
 ## Issues with Salesforce API connection
 
-I am seeing errors about Salesforce in my error log.
+I am seeing Salesforce connection errors or my submissions are failing to create Leads.
 
 <AnswerCard>
-Salesforce usually disables the API access entirely with their Trial version. You will need to contact Salesforce support to manually enable it for you.
 
-If you're seeing any errors as follows:
+Check your org’s API access, the integration user’s permissions, and the app credentials. For a sandbox connection using Client Credentials, enter that sandbox’s **My Domain URL**. See [Troubleshoot Salesforce Lead](../integrations/crm/salesforce-lead.mdx#troubleshoot-salesforce-lead) for the setup and form mapping checks.
 
-> 'Client error response [status code] 400 [reason phrase] Bad Request [url] https://login.salesforce.com/services/oauth2/token'
-
-- This is because Salesforce runs differently when in Sandbox mode, so be sure to enable the **Sandbox Mode** option inside the CRM integration setting in the Freeform control panel.
-
-> No 'refresh_token' present in auth response for SalesforceLead. Enable offline-access for your app.
-
-- Make sure that the **Perform requests on your behalf at any time (refresh_token, offline_access)** setting is added to the **Selected OAuth Scopes** field for your app in Salesforce.
+If you use **Username-Password (legacy)** or an older Freeform release reports a missing refresh token, upgrade to Freeform 3.3.11 or later and [migrate the existing connection to Client Credentials](../integrations/crm/salesforce-lead.mdx#migrate-an-existing-connection) before **February 20, 2027**.
 
 </AnswerCard>
 
@@ -567,7 +560,7 @@ The simple answer is, YES! The longer answer is... the new Freeform has a differ
 
 Freeform allows you to send [email notifications](../forms/email-notifications.mdx) upon submittal of a form 5 different ways, each with their own content/template:
 
-- To admin email address(es) for the form (set inside _Notify_ area of Composer)
+- To admin email address(es) for the form (set inside _Notify_ area in the form builder)
 - To a predefined select menu/radios of email addresses (and labels) for the user to choose ([Dynamic Recipients](../forms/fields-field-types.mdx#dynamic-recipients) field type).
 - To the user submitting the form, with the email addresses specified/selected in the [Email](../forms/fields-field-types.mdx#email) field type.
 - To a user-defined email address (e.g Tell-a-Friend form), with the email addresses specified/selected in the [Email](../forms/fields-field-types.mdx#email) field type.
@@ -581,7 +574,7 @@ Freeform allows you to send [email notifications](../forms/email-notifications.m
 
 There is currently a limitation of around 85-125 Freeform fields for each install of ExpressionEngine, due to the MySQL column limit, since all fields are stored in a single table. The total limit is also dependent on the type of fields you have, your server setup and encoding type, etc. However, it's very important to note that Freeform fields can be used across all forms, and even be relabelled for each form.
 
-If you plan on having many forms on your site, it may make sense to have some generic naming of fields, and relabel them for each individual form inside Composer. For example, if you need a checkbox for each form that essentially has your site user accept terms and conditions (but the label needs to be a bit different for each form), it'd be better to create a checkbox field once with the name **Accept Terms**, and then relabel it for each form as necessary, rather than creating 10 different variations of fields.
+If you plan on having many forms on your site, it may make sense to have some generic naming of fields, and relabel them for each individual form in the form builder. For example, if you need a checkbox for each form that essentially has your site user accept terms and conditions (but the label needs to be a bit different for each form), it'd be better to create a checkbox field once with the name **Accept Terms**, and then relabel it for each form as necessary, rather than creating 10 different variations of fields.
 
 You can read more about [Freeform Fields and Field Types here](../forms/fields-field-types.mdx).
 
@@ -593,7 +586,7 @@ You can read more about [Freeform Fields and Field Types here](../forms/fields-f
 
 Unfortunately you cannot because that data is cleared upon submission, which is done because for security reasons and preventing forms from being submitted more than once, etc.
 
-You can however, consider another approach. Freeform allows you to [display submissions on the front end](../templating/submissions.mdx). It also allows you to set the return URL to include the future submission ID. You can set this either in the **Return URL** field for the form in Composer, or at template level like:
+You can however, consider another approach. Freeform allows you to [display submissions on the front end](../templating/submissions.mdx). It also allows you to set the return URL to include the future submission ID. You can set this either in the **Return URL** field for the form in the form builder, or at template level like:
 
 ```
 return="{site_url}your-page/success/SUBMISSION_ID"

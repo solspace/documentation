@@ -22,8 +22,8 @@ We figured it'd be helpful to place some of the large limitations of the migrati
 
 - Your <span className="text-emerald-600 font-semibold italic">Next</span> install needs to be fresh and untouched. The migration will overwrite any of your existing Freeform data. If you have modified your <span className="text-emerald-600 font-semibold italic">Next</span> install (created fields, etc) and you don't mind losing the data, you can reinstall Freeform <span className="text-emerald-600 font-semibold italic">Next</span> to run the migration.
 - <span className="text-amber-600 font-semibold italic">Classic</span> Freeform fields that are loaded with Channel Entry data will be migrated over as empty fields, as support for this does not yet exist in Freeform <span className="text-emerald-600 font-semibold italic">Next</span>.
-- Manually built EE Template based forms will be loaded into a new Composer-based form for Freeform <span className="text-emerald-600 font-semibold italic">Next</span>, as all forms are now setup inside Composer.
-- Composer Templates (formatting templates for Composer-based forms) in <span className="text-amber-600 font-semibold italic">Classic</span> will not be migrated over. Freeform <span className="text-emerald-600 font-semibold italic">Next</span> has these as well, but the templating syntax is much more improved and very different.
+- Manually built EE Template based forms will be loaded into a new form for Freeform <span className="text-emerald-600 font-semibold italic">Next</span>, where you can edit them in the form builder.
+- Recreate **Composer Templates** from Freeform <span className="text-amber-600 font-semibold italic">Classic</span> as **Formatting Templates** in Freeform <span className="text-emerald-600 font-semibold italic">Next</span>, which uses a different template syntax.
 - File Upload fields with _multiple files_ will be converted to having a single file upload input that can select multiple files at once (rather than showing multiple inputs).
 - All associated _member data_ in <span className="text-amber-600 font-semibold italic">Classic</span> will not be migrated over, as Freeform <span className="text-emerald-600 font-semibold italic">Next</span> does not currently store any of that information.
 - Currently not compatible with Multiple Site Manager (MSM). The migration will only migrate <span className="text-amber-600 font-semibold italic">Classic</span> data from Site 1. A future version might allow MSM compatibility.
@@ -108,9 +108,9 @@ Classic stores statuses in the Preferences page, whereas Freeform <span classNam
 
 ## Forms
 
-The biggest improvement to Freeform <span className="text-emerald-600 font-semibold italic">Next</span> is the way forms are handled and the intuitive Composer interface. Freeform <span className="text-amber-600 font-semibold italic">Classic</span> allowed _Composer_-based forms and _EE Template_-based forms, whereas Freeform <span className="text-emerald-600 font-semibold italic">Next</span> only offers _Composer_-based forms (though you can similarly built very manual forms if you still wish to). Because of this, the migration has a little more work to do, but it should get most of the work done for you.
+The biggest improvement to Freeform <span className="text-emerald-600 font-semibold italic">Next</span> is the way forms are handled and the form builder. Freeform <span className="text-amber-600 font-semibold italic">Classic</span> allowed _Composer_-based forms and _EE Template_-based forms, whereas Freeform <span className="text-emerald-600 font-semibold italic">Next</span> uses the form builder for every form, with the option to render fields manually in a template. Because of this, the migration has a little more work to do, but it should get most of the work done for you.
 
-Freeform <span className="text-amber-600 font-semibold italic">Classic</span> manual _EE Template_-based forms still have to have fields assigned to the form, so the Migration utility will know which fields to grab and assign to forms (and place into Composer). The following mapping of data will happen for each Form during migration (<span className="text-amber-600 font-semibold italic">Classic</span> → <span className="text-emerald-600 font-semibold italic">Next</span>):
+Freeform <span className="text-amber-600 font-semibold italic">Classic</span> manual _EE Template_-based forms still have to have fields assigned to the form, so the Migration utility will know which fields to grab and assign to forms (and place into the form builder). The following mapping of data will happen for each Form during migration (<span className="text-amber-600 font-semibold italic">Classic</span> → <span className="text-emerald-600 font-semibold italic">Next</span>):
 
 - _Form Type_ → <span className="inline-flex items-center rounded-md bg-red-50 dark:bg-red-400/10 px-1.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 ring-1 ring-inset ring-red-600/10 dark:ring-red-400/20">Ignored</span>
 - _Form Label_ → **Name**
@@ -123,14 +123,14 @@ Freeform <span className="text-amber-600 font-semibold italic">Classic</span> ma
 - _Notify Admin_ → if YES, attempt to connect form the options below:
   - _Admin Notification Template_ → **Email Template**
   - _Admin Email Notification Email Address_ → **Admin Recipients**
-- _Form Fields_ (if EE Template-based) → **Inserted into Composer layout** in order of how fields were set in <span className="text-amber-600 font-semibold italic">Classic</span>. 
-  - Migration adds a **Submit button** at the end of the Composer form.
+- _Form Fields_ (if EE Template-based) → **Inserted into the form layout** in order of how fields were set in <span className="text-amber-600 font-semibold italic">Classic</span>.
+  - Migration adds a **Submit button** at the end of the new form.
   - Fields can of course be rearrange later as desired.
-- _Form Fields in Composer interface_ (if Composer-based) → **Inserted into Composer layout** in position order from <span className="text-amber-600 font-semibold italic">Classic</span>. 
+- _Form Fields_ (if built with the Classic form builder) → **Inserted into the form layout** in position order from <span className="text-amber-600 font-semibold italic">Classic</span>.
   - Rows and columns will attempt to be respected.
   - _Dynamic Recipients_ and _User Recipients_ fields → <span className="inline-flex items-center rounded-md bg-red-50 dark:bg-red-400/10 px-1.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 ring-1 ring-inset ring-red-600/10 dark:ring-red-400/20">Ignored</span> (due to how things are different in <span className="text-emerald-600 font-semibold italic">Next</span> - will have to be recreated manually.
-  - _Title block_ in Composer → <span className="inline-flex items-center rounded-md bg-red-50 dark:bg-red-400/10 px-1.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 ring-1 ring-inset ring-red-600/10 dark:ring-red-400/20">Ignored</span>
-  - _Paragraph block_ in Composer → Converted to **HTML block**
+  - _Title block_ in the Classic form builder → <span className="inline-flex items-center rounded-md bg-red-50 dark:bg-red-400/10 px-1.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 ring-1 ring-inset ring-red-600/10 dark:ring-red-400/20">Ignored</span>
+  - _Paragraph block_ in the Classic form builder → Converted to **HTML block**
   - _Page breaks_ in <span className="text-amber-600 font-semibold italic">Classic</span> → Converted to **Page tabs**
 - _View Freeform Entry URL_ → <span className="inline-flex items-center rounded-md bg-red-50 dark:bg-red-400/10 px-1.5 py-0.5 text-xs font-medium text-red-700 dark:text-red-400 ring-1 ring-inset ring-red-600/10 dark:ring-red-400/20">Ignored</span>
 
