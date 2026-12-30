@@ -1,4 +1,4 @@
-type BadgeType = 'lite' | 'pro' | 'feature' | 'addon' | 'recommended' | 'deprecated' | 'critical' | 'security';
+type BadgeType = 'lite' | 'pro' | 'feature' | 'addon' | 'recommended' | 'deprecated' | 'critical' | 'security' | 'security-setting';
 
 interface BadgeProps {
   type: BadgeType;

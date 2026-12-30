@@ -27,14 +27,15 @@ The Submit button settings let you edit button labels, adjust placement, and add
 - When using with multi-page forms, Freeform will detect when you're on a page after first page, and provide you with the option to toggle a **Back** button.
 - When using with the **Pro** edition, Freeform will provide you with the option to toggle a **Save** button.
 
-<Photo
-  img={require('@site/static/img/craft/freeform/v5/cp/builder-submit-buttons-settings.jpg')}
-  alt="Submit Buttons settings inside form builder"
-/>
-
 ## Button Alignment<Badge type="feature" text="Improved in 5.18+" />
 
-The page-button layout editor offers visual alignment and arrangement choices. Choose the alignment, then an available button order. The choices reflect whether Previous and Save & Continue Later are enabled for the current page. These controls preserve the selected layout used by the formatting template.
+Choose an alignment under **Button Layout**, then select a **Button order**. The choices reflect which buttons are enabled on the current page. In the example below, **Left** and the order with **Submit** before **Save** put **Save and continue later** beside **Register**.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/cp/save-continue.png')}
+  alt="Workshop registration in the Form Builder with Left alignment and Submit then Save selected. The preview shows Register beside Save and continue later."
+  framed
+/>
 
 ### Icons<Badge type="feature" text="New in 5.12+" /> {#icons}
 
@@ -57,9 +58,8 @@ How it may look on the front end:
 
 ### Additional Configuration
 
-- A return URL must be configured. This is where the user should be returned to if they click the button.
-  - Special `token` and `key` variables are available to include in the return path.
-  - The return URL can be wherever you like, and fully customizable. This is where you'd include instructions to the user including a URL for where to return to complete the form later.
+- **Redirect URL** is optional. If it’s blank and your template supplies no [override](../save-continue-later.mdx#template-level-return-url), Freeform returns visitors to the current form page with the resume token and key.
+  - To send visitors to a separate confirmation page, use `{token}` and `{key}` in the redirect URL so the page can build a resume link. See [Set up the resume link](../save-continue-later.mdx#how-to-use).
 - You may optionally specify that an email notification be sent to the user if they click the **Save** button.
   - Choose a special Freeform email notification template.
   - The message of this email notification is completely customizable, but be sure to include instructions to the user including a URL for where to return to complete the form later.

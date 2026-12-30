@@ -26,6 +26,19 @@ Accepting payments on your site with PayPal is now supported. Setup is simpler t
   alt="PayPal Flow in Freeform"
 />
 
+## Checkout verification<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#checkout-verification}
+
+Freeform verifies that the PayPal order matches the current checkout, amount, and currency before capturing payment. Freeform’s built-in PayPal buttons handle checkout verification automatically.
+
+If your frontend calls Freeform’s PayPal endpoints directly, read the order ID and `checkoutToken` from the create-order response. Send that same token as `checkoutToken` in the JSON body of the capture request for that order, along with the form values.
+
+- If the response asks you to restart checkout (`restart: true`), keep the entered form values and let the customer start a new PayPal order.
+- If the payment is still awaiting confirmation, retry confirmation for the existing order before asking the customer to pay again.
+
+:::info[Upgrade note for Freeform 5.19.14]
+Deploy the updated payment scripts with the [5.19.14 update](../setup/release-notes.mdx#v5-19-14). Test a new checkout and a confirmation retry in the [PayPal sandbox](#sandbox-testing), especially if you customize the buttons or call the payment endpoints directly.
+:::
+
 ## Compatibility
 
 Uses a private app on `v1` of the REST API.

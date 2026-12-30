@@ -1,148 +1,94 @@
 ---
 sidebar_position: 4
 title: 'Save & Continue Later'
-description: Implement Save & Continue Later functionality in Freeform 5.x for Craft CMS to let users save form progress and resume later.
+description: Let visitors save a Freeform draft and return to finish it later.
 ---
 
 import { VerticalStepWrapper, StepMarkdown } from '@site/src/components/docs';
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import { Badge, Photo } from '@site/src/components/utils';
 
-# Save & Continue Later
+export const DraftStatus = ({ children, status = 'warning' }) => (
+  <span
+    className="docs-diagnostic-status"
+    data-status={status}
+    style={{ whiteSpace: 'normal', '--ifm-link-color': 'currentColor' }}
+  >
+    <svg
+      width="16"
+      height="16"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      style={{ verticalAlign: '-0.15em', marginInlineEnd: '0.3em' }}
+    >
+      {status === 'passed' ? (
+        <path d="m5 12 4 4L19 6" />
+      ) : (
+        <path d="M11 4.5a1.15 1.15 0 0 1 2 0l8 14a1.1 1.1 0 0 1-1 1.65H4a1.1 1.1 0 0 1-1-1.65zM12 9v4.5m0 3v.1" />
+      )}
+    </svg>
+    {children}
+  </span>
+);
 
-Freeform includes a _Save & Continue Later_ feature which allows your users to securely save their form progress and immediately continue or come back later to complete it.
+# Save & Continue Later<Badge type="pro" text="Pro" />
+
+Visitors can save a draft and return to finish the form using a resume link. You can show that link after saving, email it to the visitor, or do both.
+
+<CompactJumpCards
+  label="Save & Continue Later guide sections"
+  themeIcons
+  items={[
+    { label: 'Configure the Save button', to: '#configuration', icon: '/icons/cards/settings.svg', highlighted: true },
+    { label: 'Set up the resume link', to: '#how-to-use', icon: '/icons/cards/rewind-time.svg' },
+    { label: 'Email the resume link', to: '#create-an-email-notification-template', icon: '/icons/cards/email-plane.svg' },
+    { label: 'Redirects and Twig', to: '#redirects-and-twig', icon: '/icons/cards/update-arrows.svg' },
+    { label: 'Manage saved drafts', to: '#manage-saved-drafts', icon: '/icons/cards/data-manage.svg' },
+    { label: 'Compatibility', to: '#caveats', icon: '/icons/cards/check-list.svg' },
+  ]}
+/>
 
 ## Overview
 
-Inside the form builder you can toggle the **Save** feature for the Submit buttons. It can then be configured with a special email notification as well as where the user is returned to once they click that button. These will offer you full control over instructions to the user about how to return and complete the form (including a URL with special token/key) and the amount of time they have to complete it before it expires (configurable).
+When someone clicks **Save**, Freeform stores the draft separately from submitted entries in an encrypted database table. Usual required fields can wait until the visitor submits the form. [Spam protection](#spam-protection-behavior) and any required [email recipient](#create-an-email-notification-template) still apply.
 
-All saved form progress submissions are stored in a separate encrypted database table. When a user clicks the **Save** button, all field validation is circumvented. Other validation such as spam protection measures still apply.
+## Configure the Save button {#configuration}
+
+In the form builder, open **Layout**, select the [submit buttons row](./fields/submit-buttons.mdx#submit-buttons), and turn on **Enable Save Button**. For the layout shown below, choose **Left** under **Button Layout**, then select **Submit** followed by **Save** under **Button order**. Repeat this on each page where visitors can save a draft. Each page can use a different button label, redirect, or email template.
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/cp/save-continue.png')}
-  alt="Save & Continue Later feature"
+  alt="Workshop registration in the Form Builder. Button order shows Save then Submit and Submit then Save, with the second option selected. The preview shows Register beside Save and continue later. The Save settings are visible through Email Notification Template."
+  framed
 />
 
-## Configuration
+| Setting | What to enter |
+| --- | --- |
+| **Label** | The text on the button. The default is **Save**. |
+| **Redirect URL** | Where the visitor goes after saving. Leave this blank to return to the current form page, or enter a URL that includes the resume credentials. |
+| **Email Notification Recipient** | Optionally choose a recipient field, such as the form’s [Email field](./fields/email.mdx#email). |
+| **Email Notification Template** | Optionally choose the template that emails the resume link. |
 
-The **Save** feature can be enabled or disabled for each form page by toggling the **Save** setting inside the [Submit button](./fields/submit-buttons.mdx#submit-buttons), and can each have separate configuration including button label and email notification template. For example, you can optionally choose different return paths/email notification templates that could be customized based on the progress on the form (e.g. _"Thanks for starting your application!"_, _"You're almost done..."_, _"Thanks for completing the first 3 steps..."_, etc).
+The Save button’s **Redirect URL** applies to drafts. The form’s [**Success Behavior**](./builder/settings.mdx#success--errors) applies when someone submits the completed form.
 
-:::info
-Submit buttons are handled automatically by Freeform. They are automatically inserted at the end of your form in the form builder.
-:::
+## Set up the resume link {#how-to-use}
 
-- **Button Label** - defaults to `Save`.
-- **Return URL** - where the user should be returned to if they click the **Save** button.
-  - This setting supports Twig. Use `{token}`, `{key}`, and form values such as `{{ form.handle }}` to build the resume URL.
-  - If you leave the **Return URL** blank and there is no [template-level override](#template-level-return-url), a classic form uses the current request URL as literal text and adds the resume token and key. Twig expressions in the incoming URL stay unevaluated.
-- **Target Email field** (optional) - the [Email](./fields/email.mdx#email) field that will contain the user's email address in order to send the email notification.
-  - If the user hasn't yet filled out an email address and the field is NOT required, the email notification attempt will be suppressed. If the email address field is marked as required, the form will run through regular field validation until it contains a valid value. A good way around this would be to have the first page include basic info like _name_ and _email_ and/or no option to save the form until the second page.
-  - **Email Notification Template** - the email notification sent to the user if they click the **Save** button.
-    - Choose a special Freeform email notification template.
-    - The message of this email notification is completely customizable, but be sure to include instructions to the user including a URL for where to return to complete the form later.
-    - The following special variables are available for this email template:
-    ```twig showLineNumbers
-    {{ token }} - the session token
-    {{ key }} - the form submission key
-    ```
+The simplest setup uses the same page for starting and resuming the form. Leave the Save button’s **Redirect URL** blank and use the example below on the page that renders the form. When no [template override](#template-level-return-url) or builder redirect is configured, a classic form returns to the current request URL and adds `session-token` and `key` as query parameters. Freeform treats the incoming URL as literal text.
 
-There are also 2 general settings specific to the _Save & Continue Later_ feature:
+### Render the form with the saved draft {#create-a-continue-template}
 
-- **Number of Days to Keep Saved Form Data** - the number of days to store saved form progress in the database before clearing.
-- **Maximum Number of Saved Forms Per Session** - the maximum number of saved forms per session (per user, though it's possible a user may have multiple sessions when returning to the site over a span of several days). Default is 10, which should be a comfortable and reasonable number. Once the maximum has been reached, Freeform will begin overwriting existing older entries to create new ones.
-
-### Templating
-
-Controlling the format for submit buttons is now done through the new `buttons` namespace available in the [Template Overrides](../templates/formatting/overrides.mdx) feature.
-
-```twig {2,9,13} showLineNumbers
-{{ form.render({
-    buttons: {
-        attributes: {
-            container: { ... },
-            column: { ... },
-            buttonWrapper: { ... },
-            submit: { class: "form-field-button blue" },
-            back: { class: "form-field-button gray" },
-            save: { class: "form-field-button blue" },
-        },
-        submitLabel: "Send",
-        backLabel: "Previous",
-        saveLabel: "Save",
-    }
-}) }}
-```
-
-### Template-level Return URL<Badge type="feature" text="Updated in 5.19.13+" /> {#template-level-return-url}
-
-Use `savedFormRedirect` in your Craft template to override the builder’s **Return URL**. Freeform substitutes `{token}`, `{key}`, and `{form.handle}`, as well as `{{ token }}`, `{{ key }}`, and `{{ form.handle }}`. Freeform generates the resume token and key when the form is saved, so keep those placeholders in the URL.
-
-:::warning[Twig in template overrides]
-Other expressions stay literal in `savedFormRedirect`. For example, `{{ form.handle|upper }}` still works in the builder’s **Return URL**. To use an uppercase handle in a template override, evaluate the filter in your Craft template and URL-encode the result before passing it to Freeform. Validate any dynamic destination before using it. See the [5.19.13 release notes](../setup/release-notes.mdx#v5-19-13) for upgrade guidance.
-:::
-
-This example builds the URL in Twig and leaves the resume token and key for Freeform to fill in later.
-
-```twig showLineNumbers
-{% set submissionToken = craft.app.request.getQueryParam('session-token') %}
-{% set submissionKey = craft.app.request.getQueryParam('key') %}
-{% set form = freeform.form('yourFormHandle') %}
-{% set uppercaseHandle = form.handle|upper|url_encode %}
-
-{{ form.render({
-    savedFormRedirect: '/apply/form-save?form=' ~ uppercaseHandle ~ '&session-token={token}&key={key}',
-    savedSession: {
-        key: submissionKey,
-        token: submissionToken,
-    },
-}) }}
-```
-
-:::info
-If `savedSession` does not contain a valid key and token, the form will just render a fresh copy of the form with no saved data present and work as usual. This means that you don't necessarily need to have a unique template page to handle the continuation part.
-:::
-
-## How to Use
-
-The general flow for making use of this feature is to have a "success" page specifically designed to educate and inform the customer about what happens next. This success page would likely have instructions as well as a link to where the form can be continued (making use of the unique submission token and key).
-
-<VerticalStepWrapper>
-<StepMarkdown>
-
-### Create the 'Success' Template
-
-Create a brand new template that contains something along the lines of this:
+Pass the query parameters to `savedSession` when you render the form. This example uses `/apply/form-save` as the form page.
 
 ```twig showLineNumbers
 {% set submissionToken = craft.app.request.getQueryParam('session-token') %}
 {% set submissionKey = craft.app.request.getQueryParam('key') %}
 
-<h3>Progress Saved!</h3>
-<p>
-  Your form progress has successfully been saved! Whenever you're ready to
-  complete the form, please return by visiting this URL:
-</p>
-<p>
-  <a
-    href="{{ siteUrl }}apply/form-save?session-token={{ submissionToken }}&key={{ submissionKey }}"
-  >
-    {{ siteUrl }}apply/form-save?session-token={{ submissionToken }}&key={{
-    submissionKey }}
-  </a>
-</p>
-```
-
-</StepMarkdown>
-<StepMarkdown>
-
-### Create a 'Continue' Template
-
-It's entirely possible to resuse the existing template structure and path, but to make this as clear as possible, we'll create an extra page template to handle this. This form will contain a new parameter called `savedSession` to handle the _Save & Continue Later_ feature. It'll be located at `/apply/form-save` and contain something like this:
-
-```twig {5-8} showLineNumbers
-{% set submissionToken = craft.app.request.getQueryParam('session-token') %}
-{% set submissionKey = craft.app.request.getQueryParam('key') %}
-
-{{ freeform.form("yourFormHandle").render({
+{{ freeform.form('yourFormHandle').render({
     savedSession: {
         token: submissionToken,
         key: submissionKey,
@@ -150,152 +96,185 @@ It's entirely possible to resuse the existing template structure and path, but t
 }) }}
 ```
 
-Just like above in step 1, this example assumes that you will be passing the token and key into the URL as a query with `session-token` and `key`. This can be done in a variety of other ways if you wish.
+Freeform renders a fresh form if the key and token are missing or invalid. On a dedicated resume page, you can use `savedSessionLoaded` to show a message when a link is invalid or has expired.
 
-:::info
+<details>
+<summary>Show the form only when a draft loads</summary>
 
-If you wish to conditionally display an error message and/or display the form only if the session is valid, you can include a check on `savedSessionLoaded`, as follows:
-
-```twig {11-18} showLineNumbers
-{% set submissionToken = craft.app.request.getQueryParam('session-token') %}
-{% set submissionKey = craft.app.request.getQueryParam('key') %}
-
-{% set form = freeform.form("yourFormHandle", {
+```twig showLineNumbers
+{% set form = freeform.form('yourFormHandle', {
     savedSession: {
-        key: submissionKey,
-        token: submissionToken,
-    }
+        token: craft.app.request.getQueryParam('session-token'),
+        key: craft.app.request.getQueryParam('key'),
+    },
 }) %}
 
 {% do form.registerContext %}
 {% if form.properties.get('savedSessionLoaded') %}
     {{ form.render() }}
 {% else %}
-    <div class="warning">
-        <h4>This session is invalid.</h4>
-    </div>
+    <p>This resume link is invalid or has expired.</p>
 {% endif %}
 ```
 
-:::
+</details>
 
-</StepMarkdown>
-<StepMarkdown>
+### Show a separate confirmation page {#create-the-success-template}
 
-### Create an Email Notification template
+If you want a confirmation page after saving, create a Craft template at `/apply/saved`. Set the Save button’s **Redirect URL** to:
 
-Create a brand new email notification template so that this feature can send an email notification to the user with instructions on how to continue later. This is optional. Keeping with the examples in the steps above, be sure to match the URL structure and link to the template you just created in Step 2:
+```text
+/apply/saved?session-token={token}&key={key}
+```
+
+On that page, read the query parameters and link back to the form.
 
 ```twig showLineNumbers
-<h3>Progress Saved!</h3>
+{% set submissionToken = craft.app.request.getQueryParam('session-token') %}
+{% set submissionKey = craft.app.request.getQueryParam('key') %}
+
+<h2>Progress saved</h2>
+{% if submissionToken and submissionKey %}
+    {% set resumeUrl = url('apply/form-save', {
+        'session-token': submissionToken,
+        key: submissionKey,
+    }) %}
+    <p>Save this link to finish your form later.</p>
+    <p><a href="{{ resumeUrl|e }}">Continue your form</a></p>
+{% endif %}
+```
+
+### Email the resume link {#create-an-email-notification-template}
+
+Create an email notification template and choose it under the Save button’s **Email Notification Template** setting. Select an **Email Notification Recipient**. Freeform supplies `token` and `key` to the email template. Replace `https://example.com` with your site’s address.
+
+```twig showLineNumbers
+<h2>Progress saved</h2>
+<p>Use this link when you’re ready to finish your form.</p>
 <p>
-    Your form progress has successfully been saved! Whenever you're ready
-    to complete the form, please return by visiting this URL:
-</p>
-<p>
-    <a href="{{ siteUrl }}apply/form-save?session-token={{ token }}&key={{ key }}">
-        {{ siteUrl }}apply/form-save?session-token={{ token }}&key={{ key }}
+    <a href="https://example.com/apply/form-save?session-token={{ token|url_encode }}&amp;key={{ key|url_encode }}">
+        Continue your form
     </a>
 </p>
 ```
 
-Just like above in step 1, this example assumes that you will be passing the token and key into the URL as a query with `session-token` and `key`. This can be done in a variety of other ways if you wish.
+If the selected email field is optional and empty, the draft saves without an email. If that field is required, the visitor needs to enter a valid address before saving. Put the email field on an earlier page if you want visitors to receive the link when they save later in a multi-page form.
 
-</StepMarkdown>
-<StepMarkdown>
+### Test saving and resuming {#user-flow}
 
-### Set up the Form
+Enter some data, advance to a later page on a multi-page form, and click **Save**. Follow the resume link from the confirmation page or email and confirm that the form restores the current page and any earlier progress. Then finish and submit the form. If the form is translated, repeat the test in each language that has a different redirect.
 
-- Inside the form builder click on the _Submit_ button field row.
-- Toggle ON the **Save Button** setting.
-- Edit the label as you wish, and then set the return URL to wherever you have your _success/info_ page set up. Continuing from the steps above, let's assume the _Continue_ page location is located at `/apply/form-save` and is looking for a query in the URL with `session-token` and `key`, e.g.:
-  ```twig showLineNumbers
-  /apply/form-save?form={{ form.handle }}&session-token={token}&key={key}
-  ```
-- You may include the `{token}` and `{key}` variables as well as `form` variables, e.g. `form.handle`, etc.
-- Select an _Email_ field type in the **Target Email Field** dropdown setting (optional).
-  - Then select the email notification template you just created in Step 3.
+## Redirects and Twig
 
-Repeat this for all pages you'd like to have the ability to save progress on.
+### Advanced Twig in Save redirects<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig-in-save-redirects}
 
-</StepMarkdown>
-<StepMarkdown>
-### User Flow
+Use `{token}`, `{key}`, and `{form.handle}` in the Save button’s **Redirect URL**. The equivalents `{{ token }}`, `{{ key }}`, and `{{ form.handle }}` also work. Freeform supplies the token and key when it saves the draft. These placeholders work with either Twig mode.
 
-Let's pretend you have a 6-page form and have added the _Save_ buttons to all of the pages.
+If the URL needs Craft functions, queries, or filters, a Craft admin can enable **Allow advanced Twig in Save & Continue redirects** in both places.
 
-- The user begins filling out the 6-page form.
-- Once they make it to page 3, they decide to save the form and continue later, so they click on your _Save & Continue Later_ button.
-- The form skips validation for that page, but saves the existing data on that page including the progress of previous pages.
-- Freeform generates a special submission entry in the database for the `token` that will be used. It will encrypt all data with the generated `key` + `server secret` and store it in the database.
-- Freeform sends the user to the [template-level Return URL](#template-level-return-url) if one is set, or to the builder’s **Return URL**. If neither is set, a classic form uses the current request URL. The destination includes the token and key. In this example, the user reaches the success page at `/apply/form-save?form=yourFormHandle&session-token=TOKEN&key=KEY`.
-- If configured, the user will also receive an email notification with instructions and a link with the token and key to come back to finish the form later.
-- The user would need to take note of this special URL or hang on to the email notification they received.
-- For the user to resume the form, they would visit that special URL.
+<VerticalStepWrapper>
+  <StepMarkdown>
+    Open [**Freeform → Settings → Form Behavior**](../configuration/settings/form-behavior.mdx#advanced-save-redirect-twig) and turn on the site-wide switch under **Save & Continue Later**.
 
-</StepMarkdown>
-<StepMarkdown>
-### View Activity<Badge type="feature" text="New in 5.9+" />
+    <Photo
+      img={require('@site/static/img/craft/freeform/v5/configuration/save-continue-site-wide-twig.png')}
+      alt="Freeform settings with Form Behavior selected in the sidebar. The Save & Continue Later section shows the site-wide Allow advanced Twig in Save & Continue redirects switch enabled."
+      framed
+    />
+  </StepMarkdown>
+  <StepMarkdown>
+    In the form builder, open [**Settings → Advanced Twig**](./builder/settings.mdx#advanced-twig) and turn on the per-form switch.
 
-To see how many active saved form submissions exist for each form, navigate to the _Card_ view in the [Forms Dashboard](builder/managing-forms.mdx). Any forms with submissions that have saved progress will be displayed as a statistic on the card.
-
-</StepMarkdown>
+    <Photo
+      img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/builder-advanced-twig.png')}
+      alt="Workshop registration in the Form Builder with Settings and Advanced Twig selected. Five admin-only switches are visible, with advanced Twig for Save & Continue redirects enabled."
+      framed
+    />
+  </StepMarkdown>
 </VerticalStepWrapper>
 
+If a saved redirect needs advanced Twig and either switch is off, a classic form still saves the draft and returns the visitor to the current page with the resume token and key.
 
-## Caveats
+:::info
+The [5.19.14 update](../setup/release-notes.mdx#v5-19-14) preserves advanced Twig for existing Save button redirects that need it, including translated redirects. Leave `allowAdvancedSaveRedirectTwig` unset in configuration to use the migrated default. Setting it to `false` disables advanced Twig for these redirects site-wide.
+
+Use [Security Checkup → Twig Scan](../security/security-checkup.mdx#twig-scan) to review saved redirects. After changing a switch, test saving and resuming a draft in each affected language.
+:::
+
+### Template-level Return URL<Badge type="feature" text="Updated in 5.19.13+" /> {#template-level-return-url}
+
+Set `savedFormRedirect` in your Craft template to override the Save button’s **Redirect URL**. Freeform fills in the same three resume placeholders. Other Twig expressions in the override stay literal. Evaluate any Craft Twig in your site template before passing in the URL, then validate the destination and URL-encode the values you add.
+
+This example passes an uppercase form handle and leaves placeholders for the token and key.
+
+```twig showLineNumbers
+{% set form = freeform.form('yourFormHandle') %}
+{% set uppercaseHandle = form.handle|upper|url_encode %}
+
+{{ form.render({
+    savedFormRedirect: '/apply/form-save?form=' ~ uppercaseHandle ~ '&session-token={token}&key={key}',
+    savedSession: {
+        token: craft.app.request.getQueryParam('session-token'),
+        key: craft.app.request.getQueryParam('key'),
+    },
+}) }}
+```
+
+:::info
+The [5.19.13 update](../setup/release-notes.mdx#v5-19-13) limited `savedFormRedirect` to resume placeholders. If an older template override contains Twig filters or functions, compute those values in the Craft template first, as shown above. The [advanced Twig switches](#advanced-twig-in-save-redirects) apply to redirects saved in the builder.
+:::
+
+### Style the buttons {#templating}
+
+Use the `buttons` namespace in [Template Overrides](../templates/formatting/overrides.mdx) to set button labels and classes when rendering the form.
+
+```twig showLineNumbers
+{{ form.render({
+    buttons: {
+        attributes: {
+            submit: { class: 'form-field-button blue' },
+            back: { class: 'form-field-button gray' },
+            save: { class: 'form-field-button blue' },
+        },
+        submitLabel: 'Send',
+        backLabel: 'Previous',
+        saveLabel: 'Save draft',
+    }
+}) }}
+```
+
+## Manage saved drafts
+
+Set retention and session limits under [**Freeform → Settings → Form Behavior → Save & Continue Later**](../configuration/settings/form-behavior.mdx#save--continue-later).
+
+- **Number of Days to Keep Saved Form Data** controls how long drafts are retained. The default is 30 days.
+- **Maximum Number of Saved Forms Per Session** defaults to 10. When the session reaches its limit, new drafts replace the oldest ones.
+
+### View Activity<Badge type="feature" text="New in 5.9+" />
+
+The **Card** view in the [Forms Dashboard](builder/managing-forms.mdx) shows each form’s active saved-draft count when it has drafts.
+
+### Cleanup Events<Badge type="feature" text="New in 5.17.7+" />
+
+Custom modules can listen for draft records removed because of retention or session limits, including headless drafts. The event supplies deleted record IDs and a cleanup reason. Deletion has already happened when the event fires. See [Saved-Form Cleanup](../developer/events/form.mdx#saved-form-cleanup) for registration, batching, and delivery details.
+
+## Compatibility and limitations {#caveats}
 
 ### Spam Protection Behavior
 
-The **Save & Continue Later** feature still respects most spam protection, but because the form is being *saved* instead of submitted, behavior may differ slightly.
+| Check | What happens when a visitor saves |
+| --- | --- |
+| **reCAPTCHA v2 Checkbox or Invisible** | <DraftStatus status="passed">Freeform lets visitors save a draft with the check incomplete.</DraftStatus> The visitor must pass the check before submitting the completed form. |
+| **Honeypot** | <DraftStatus>A filled honeypot prevents the draft from saving.</DraftStatus> Freeform runs regular validation and displays any errors. If there are none, Freeform treats the attempt as spam. A multi-page form may advance to the next page. |
+| **reCAPTCHA v3** | <DraftStatus status="passed">A passing score lets visitors save the draft.</DraftStatus> <DraftStatus>A failing score prevents the draft from saving.</DraftStatus> Freeform runs regular validation and treats the attempt as spam if there are no validation errors. |
+| **Minimum Submit Time** | <DraftStatus>If a visitor clicks **Save** too soon, Freeform skips saving the draft.</DraftStatus> Freeform runs regular validation. The visitor can save again once the minimum time has passed. |
+| **Blocked Email, Keywords, or IP** | <DraftStatus>A matching block rule prevents the draft from saving.</DraftStatus> Freeform marks the attempt as spam. |
+| **Form Submit Expiration** | <DraftStatus>Exceeding the maximum submit time prevents the draft from saving.</DraftStatus> Freeform marks the attempt as spam. |
 
-When a user attempts to **Save** a form:
+### Uploads, payments, and existing submissions {#other-considerations}
 
-- 🟢 **reCAPTCHA v2 Checkbox / Invisible**
-  - If the check is not completed, Freeform will still **allow the form to be saved**.
-  - The user must pass reCAPTCHA before the form can be fully submitted.
-- 🟡 **Honeypot**
-  - If the honeypot field contains a value, Freeform will **bypass saving** and run normal validation.
-  - If validation errors exist, they are shown to the user.
-  - If there are no validation errors, the submission is treated as spam.
-  - On multi-page forms, the form may simply advance to the next page.
-- 🟡 **reCAPTCHA v3**
-  - If the score **fails**, saving is bypassed and normal validation runs.
-  - If there are no validation errors, the submission is treated as spam.
-  - If the check **passes**, saving works normally.
-- 🟡 **Minimum Submit Time**
-  - If the form is saved **too quickly**, saving is bypassed and normal validation runs.
-  - If the minimum time is later met, saving will work.
-- 🔴 **Blocked Email, Keywords, or IP**
-  - If any block rules are triggered, saving is bypassed and the submission is treated as spam.
-- 🔴 **Form Submit Expiration**
-  - If the maximum submit time has passed, saving is bypassed and the submission is treated as spam.
-
----
-
-### Other Considerations
-
-Some features have limitations when using **Save & Continue Later**.
-
-- 🟢 **Uploaded Files**
-  - Only the [File Upload Drag & Drop](./fields/file-drag-drop.mdx#file-upload-drag--drop) field type fully supports saved forms.
-  - Standard file inputs cannot restore previously selected files due to browser restrictions.
-  - When using saved forms, uploaded files are preserved until the saved form expires based on the **Number of Days to Keep Saved Form Data** setting.
-  :::warning
-  Changing this setting will **not retroactively affect existing uploaded files**.
-  :::
-- 🟡 **Stripe Payments**
-  - If a **Stripe Payment Element** field is on the page:
-    - Stripe may require valid payment fields before saving.
-    - Payment details are **not saved** with the form.
-    - Saving after entering payment details **may still process the payment**.
-    :::info
-    **Recommendation:** Place payment fields on the **last page** and **disable saving on that page**.
-    :::
-- 🔴 **Editing Submissions**
-  - Saving progress is **not supported when editing existing submissions**.
-  - Attempting this will create a **duplicate submission**.
-
-## Cleanup Events<Badge type="feature" text="New in 5.17.7+" />
-
-Custom modules can listen for saved-form records removed by TTL or session-limit cleanup, including headless drafts. The event supplies deleted record IDs and a cleanup reason. It cannot cancel deletion. See [Saved-Form Cleanup](../developer/events/form.mdx#saved-form-cleanup) for registration, batching, and delivery limitations.
+| Feature | How it works with saved drafts |
+| --- | --- |
+| **Uploaded files** | <DraftStatus status="passed">[**File Upload Drag & Drop**](./fields/file-drag-drop.mdx#file-upload-drag--drop) restores uploads when a draft resumes.</DraftStatus> <DraftStatus>Visitors must reselect files in standard file inputs.</DraftStatus> Uploaded files associated with a draft are retained until it expires. Changes to the retention setting apply to newly saved files. |
+| **Stripe Payment Element** | Stripe may require valid payment fields before saving. Drafts omit payment details. <DraftStatus status="error">Clicking **Save** after entering payment details can still process a payment.</DraftStatus> Put payment fields on the last page and disable the Save button on that page. |
+| **Editing submissions** | Save & Continue Later is for drafts of new submissions. <DraftStatus status="error">Using it while editing a submitted entry can create a duplicate.</DraftStatus> |

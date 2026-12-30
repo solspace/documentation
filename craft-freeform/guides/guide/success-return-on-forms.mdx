@@ -263,10 +263,10 @@ If you'd like to redirect the form submitter to a different return URL, this can
         Go to the **Success & Errors** section under the **Settings** tab in the form builder.
       </StepMarkdown>
       <StepMarkdown>
-        For the **Success Behavior** setting, select the `Redirect to another URL` option.
+        For the **Success Behavior** setting, select **Redirect to URL**.
       </StepMarkdown>
       <StepMarkdown>
-        For the **Return URL** setting, enter the URL path you'd like. The path is relative, so you may need to begin the URL with `/`.
+        For **Return URL**, enter a same-site path such as `/thank-you` or a complete HTTP or HTTPS address. If Twig chooses the website, ask an admin to configure [Allowed Return URL Origins](../../forms/builder/settings.mdx#return-url-security).
 
         You can also use any of the following:
         - `{{ form.handle }}` - handle of the form.
@@ -274,7 +274,7 @@ If you'd like to redirect the form submitter to a different return URL, this can
         - `{{ submission.id }}` - the newly created unique submission ID in the URL. This (and `submission.token`) would allow you to use the [Submissions query](../../templates/queries/submissions.mdx) to display some or all of the users' submission on the success page.
 
         :::warning
-        If the `returnUrl` parameter is specified at the template level, Freeform will ignore the value set inside the form builder.
+        A `returnUrl` set in a site template takes precedence over the builder value. Freeform validates the final URL. If the destination needs Craft functions or queries, compute it in your site template and pass the resulting URL.
         :::
 
       </StepMarkdown>

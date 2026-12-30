@@ -266,18 +266,16 @@ Profiles are explicit config entries under `headless.profiles` — never inferre
 
 **Submit the same allow-listed `properties` on POST** that you used for the manifest GET (JSON body `properties`, or nested under multipart `_freeform`). Required properties missing on submit are rejected.
 
-When a context provider is configured, the manifesto may include:
+When a context provider is configured, the manifest may include:
 
 - `context.defaultValues` — seeded field values
 - `context.hiddenFields` / `context.lockedFields` — handles the client should hide or treat as read-only (official packages honor these; server also re-applies provider defaults for those handles on submit)
 
-If the profile sets `requiresSignedToken: true`, include a non-empty token via:
+#### Signed profile context<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#signed-profile-context}
 
-- header `X-Freeform-Context: …`, or
-- `context.token` in the submit body (or nested under multipart `_freeform`), or
-- query `contextToken` on the manifest request
+If the profile sets `requiresSignedToken: true`, Freeform verifies the token for both manifest and submit requests. Issue it from trusted Craft server code after authorizing the visitor and their profile properties, using `Craft::$container->get(ProfileContextToken::class)->issue($profileName, $authorizedProperties)`. The class is `Solspace\Freeform\Services\Headless\Profile\ProfileContextToken`.
 
-Cryptographic verification of that token is planned; until then Freeform **requires the token to be present** so the flag is not a silent no-op.
+Prefer the `X-Freeform-Context` header for both requests. Freeform also accepts `context.token` in the submit body, including under multipart `_freeform`, or `contextToken` in the manifest query. Pass the same profile, site, and properties on both requests. Tokens expire after 30 minutes. Request a fresh token when they expire or your context changes. Manifests for these profiles use private, non-cacheable responses.
 
 ## Field Configuration<Badge type="feature" text="Improved in 5.17+ & 5.18+" />
 

@@ -4,11 +4,25 @@ sidebar_position: 3
 description: Customize notification bodies with field loops, uploads, signatures, tables, translations, and reusable layouts.
 ---
 
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import { Badge } from '@site/src/components/utils';
 
 # Notification Examples & Recipes
 
-These examples use Twig in the email body. Replace field handles and template paths with your own. For the full list of variables and template file metadata, see the [Twig Reference](./twig-reference.mdx).
+These examples use Twig in the email body. Replace field handles and template paths with your own. Recipes marked **Full Craft Twig** work in file-based notifications or in shared database templates with [**Allow advanced Craft Twig** enabled](./templates.mdx#advanced-twig-in-shared-templates). See the [Twig Reference](./twig-reference.mdx) for available variables and file metadata.
+
+<CompactJumpCards
+  label="Notification Examples & Recipes sections"
+  themeIcons
+  items={[
+    { label: 'Basic email body', to: '#basic-automated-email-body', icon: '/icons/cards/email.svg', highlighted: true },
+    { label: 'Format tables', to: '#format-table-fields', icon: '/icons/cards/table.svg' },
+    { label: 'Translated emails', to: '#translatable-notifications', icon: '/icons/cards/globe.svg' },
+    { label: 'Shared layouts', to: '#using-layouts', icon: '/icons/cards/multiple-email-template.svg' },
+    { label: 'Uploaded files', to: '#including-file-upload-data', icon: '/icons/cards/attached.svg' },
+    { label: 'Signatures', to: '#including-signatures', icon: '/icons/cards/signature.svg' },
+  ]}
+/>
 
 ## Basic Automated Email Body
 
@@ -85,22 +99,24 @@ Skip empty string values while retaining values such as `0`:
 
 ```twig
 <ul>
-{% for field in allFields|filter(field => field.valueAsString != '') %}
-  <li>
-    {{ field.label }}:
-    {% if field.implements('options') %}
-      {{ field.labelsAsString }}
-    {% else %}
-      {{ field.valueAsString }}
-    {% endif %}
-  </li>
+{% for field in allFields %}
+  {% if field.valueAsString != '' %}
+    <li>
+      {{ field.label }}:
+      {% if field.implements('options') %}
+        {{ field.labelsAsString }}
+      {% else %}
+        {{ field.valueAsString }}
+      {% endif %}
+    </li>
+  {% endif %}
 {% endfor %}
 </ul>
 ```
 
-## Include HTML and Rich Text Blocks
+## Include HTML and Rich Text Blocks<Badge type="security-setting" text="Full Craft Twig" /> {#include-html-and-rich-text-blocks}
 
-Use `allFieldsAndBlocks` and output a block's configured content instead of its submitted value:
+Loop over `allFieldsAndBlocks` and use `field.content|raw` to render the block’s configured HTML.
 
 ```twig
 {% for field in allFieldsAndBlocks %}
@@ -114,9 +130,9 @@ Use `allFieldsAndBlocks` and output a block's configured content instead of its 
 
 Use `raw` for the trusted HTML or Rich Text block content. Keep submitted values escaped.
 
-## Format Table Fields
+## Format Table Fields<Badge type="security-setting" text="Full Craft Twig" /> {#format-table-fields}
 
-Render a Table field's rows and columns as an HTML table:
+Use `field.tableLayout` for the column labels and `field.value` for the submitted rows.
 
 ```twig showLineNumbers
 {% for field in allFields %}
@@ -158,7 +174,11 @@ See the [Table field reference](../fields/table.mdx) for its data structure.
 
 ## Translatable Notifications
 
-With [Site-Aware Forms](../../configuration/sites.mdx), field labels translated in the builder appear in `allFields` for the submission's site. Translate the surrounding email text inside the template:
+With [Site-Aware Forms](../../configuration/sites.mdx), field labels translated in the builder appear in `allFields` for the submission’s site.
+
+### Choose message text by site<Badge type="security-setting" text="Full Craft Twig" />
+
+Use `currentSite.language` to choose the surrounding email text.
 
 ```twig
 {% if currentSite.language == 'de' %}
@@ -186,15 +206,11 @@ Use `allFields` for ordinary field values and `loops.uploads` for uploaded files
 
 ## Using Layouts
 
-Use [Template Wrappers](./templates.mdx#template-wrappers) to share headers, footers, and styling across notification templates. Choose a wrapper in the template settings, or set its `wrapperId` in a file template. Put `{{ emailBody }}` in the wrapper where the message should appear.
+Use [Template Wrappers](./templates.mdx#template-wrappers) to share headers, footers, and styling in either Twig mode. Choose a wrapper in the template settings or set its `wrapperId` in a file template. Put `{{ emailBody }}` in the wrapper where the message should appear.
 
-Form-specific notification templates render in a Twig sandbox. Use a wrapper for these templates. Global database and file-based templates support Twig layouts.
+### Extend a Twig layout<Badge type="security-setting" text="Full Craft Twig" />
 
-:::warning
-A future Freeform version may disable Twig’s `extends` by default for security, because it can load templates outside the notification template directory. Use Template Wrappers for shared layouts to avoid relying on `extends`.
-:::
-
-For file-based notification templates, you can use Twig's `extends` and blocks to share a layout. Create the layout outside the configured email template directory, for example `templates/_layouts/email.twig`:
+For file-based notification templates, use Twig’s `extends` and blocks to share a layout. Create the layout outside the configured email template directory, for example `templates/_layouts/email.twig`:
 
 ```twig
 <html>
@@ -262,7 +278,11 @@ For an uploaded image, use `<img src="{{ file.url }}" alt="{{ file.filename }}" 
 
 ## Including Signatures
 
-Signature fields are excluded from `allFields`. In **5.17.3+**, use `imageDataUrl` to embed only validated inline PNG or JPEG data from the submission. It returns `null` for an empty or invalid value. Replace `signature` with your field handle:
+Enable [**Include Attachments**](./templates.mdx#signatures) to send a signature as an image file. Signature fields are excluded from `allFields`.
+
+### Embed a signature in the email body<Badge type="security-setting" text="Full Craft Twig" />
+
+In **5.17.3+**, use `imageDataUrl` to embed only validated inline PNG or JPEG data from the submission. It returns `null` for an empty or invalid value. Replace `signature` with your field handle:
 
 ```twig
 {% if submission is not null and submission.signature.imageDataUrl %}
@@ -270,11 +290,11 @@ Signature fields are excluded from `allFields`. In **5.17.3+**, use `imageDataUr
 {% endif %}
 ```
 
-For earlier Freeform versions, the raw image data is available as `submission.signature.value`. Rendering an inline signature depends on the email client's support for data-URL images. To send it as a file instead, enable [Include Attachments](./templates.mdx#signatures). Newly drawn signatures in 5.17.3+ contain black ink on a transparent background; existing saved images retain their original appearance.
+For earlier Freeform versions, the raw image data is available as `submission.signature.value`. Rendering an inline signature depends on the email client’s support for data-URL images. Newly drawn signatures in 5.17.3+ contain black ink on a transparent background; existing saved images retain their original appearance.
 
-## Passing Freeform Data to Another Template Query
+## Passing Freeform Data to Another Template Query<Badge type="security-setting" text="Full Craft Twig" /> {#passing-freeform-data-to-another-template-query}
 
-Pass the field's `.value` to Craft queries, rather than passing the field object:
+Pass the field’s `.value` to a Craft element query.
 
 ```twig
 {% set entry = craft.entries.section('resources').id(resourceId.value).one() %}

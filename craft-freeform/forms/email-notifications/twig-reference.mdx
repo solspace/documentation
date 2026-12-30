@@ -10,6 +10,24 @@ import { Badge } from '@site/src/components/utils';
 
 Use this reference when adding Twig to an email body, configuring a global template file, or supplying recipients from the Twig template that displays a form. For visual editing and token insertion, see [Notification Templates](./templates.mdx).
 
+## Restricted Twig<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#restricted-twig}
+
+Form-specific templates and shared database templates with **Allow advanced Craft Twig** off use restricted Twig. Use the Freeform variables below, tags such as `if` and `for`, and filters such as `date`, `default`, and `nl2br`. The form-specific editor [flags unsupported expressions](./templates.mdx#restricted-twig-warnings) as you type.
+
+Craft globals such as `currentSite`, Craft element queries, template includes, and the `raw` filter require [full Craft Twig](./templates.mdx#advanced-twig-in-shared-templates). File-based templates and shared database templates with full Craft Twig can also use the full [Form object](../../templates/objects/form.mdx) and [Submission object](../../templates/objects/submission.mdx).
+
+### Craft sender defaults
+
+Restricted templates can still use the Craft mail defaults in their matching fields:
+
+| Field | Default expression |
+| --- | --- |
+| **From Email** | `{{ general.systemEmail }}` |
+| **From Name** | `{{ general.systemName }}` |
+| **Reply-To Email** | `{{ general.systemReplyToEmail }}` |
+
+Freeform resolves these values from Craft’s mail settings, including site overrides. Enter address defaults on their own. **From Name** can also include literal text, such as `Support at {{ general.systemName }}`. If Freeform’s configured **From Email** or **From Name** default is an environment variable, the matching field can use that variable in restricted mode.
+
 ## Available Variables {#templating-guide}
 
 | Variable | Use |
@@ -22,9 +40,7 @@ Use this reference when adding Twig to an email body, configuring a global templ
 | `submission` | Submission metadata, when available. See [Submission & Elements Data](#submission--elements-data). |
 | `loops.uploadLinks` | Ready-to-use list of uploaded filenames and download links, grouped by field. |
 | `loops.uploads` | Uploaded files grouped by field handle for custom layouts. |
-| `element` | Data added by an Elements integration, when available. |
-
-The form-specific notification sandbox exposes a limited set of form, field, and submission properties. Global database and file-based templates can also use the full [Form object](../../templates/objects/form.mdx) and [Submission object](../../templates/objects/submission.mdx).
+| `element` | The object created by an Elements integration. Requires full Craft Twig. |
 
 ### Field Values & Labels
 
@@ -35,11 +51,11 @@ A field handle refers to a field object. Use string helpers when inserting its d
 | `firstName.valueAsString` | Submitted value as a string. Multiple values are joined into a string. |
 | `interests.labelsAsString` | Selected option labels as a string, such as `Apples, Oranges`. |
 | `interests.value` | Raw submitted value or values, such as `apples` or an array. |
-| `interests.labels` | Raw selected option labels, which may be an array. |
+| `interests.labels` | Raw selected option labels, which may be an array. Requires full Craft Twig. |
 | `firstName.label` | The field's label. |
 | `firstName.handle` | Its handle. |
-| `firstName.instructions` | Its instructions. |
-| `firstName.placeholder` | Its placeholder, where supported by the field type. |
+| `firstName.instructions` | Its instructions. Requires full Craft Twig. |
+| `firstName.placeholder` | Its placeholder, where supported by the field type. Requires full Craft Twig. |
 
 ```twig
 <p>Name: {{ firstName.valueAsString }}</p>
@@ -67,11 +83,11 @@ Use `allFields` to iterate over ordinary email-visible fields. Select option lab
 
 Fields hidden by conditional rules are excluded. File Upload and Signature fields are also excluded from this list; use the [upload](./examples.mdx#including-file-upload-data) and [signature](./examples.mdx#including-signatures) recipes to display their data explicitly. Password values are not stored with submissions or exposed in notification output.
 
-HTML and Rich Text blocks require `allFieldsAndBlocks`. Use `field.content` for their markup, as shown in the [blocks recipe](./examples.mdx#include-html-and-rich-text-blocks).
+To render HTML and Rich Text block markup with full Craft Twig, loop over `allFieldsAndBlocks` and use `field.content`. See the [blocks recipe](./examples.mdx#include-html-and-rich-text-blocks).
 
 ### Submission & Elements Data {#submission--elements-data}
 
-Check for a submission before reading its metadata. In form-specific notifications, `submission` exposes `id`, `incrementalId`, `token`, `title`, `dateCreated`, `status`, `cpEditUrl`, `userId`, `ip`, and `sourceUrl`. Migrate loops over `submission.fieldCollection` to `allFields` for ordinary fields and `loops.uploads` for file uploads.
+Check for a submission before reading its metadata. In restricted Twig, `submission` exposes `id`, `incrementalId`, `token`, `title`, `dateCreated`, `status`, `cpEditUrl`, `userId`, `ip`, and `sourceUrl`. Migrate loops over `submission.fieldCollection` to `allFields` for ordinary fields and `loops.uploads` for file uploads.
 
 ```twig
 {% if submission is not null %}
@@ -91,7 +107,7 @@ Print `{{ loops.uploadLinks }}` for a ready-made list in HTML or plain text. To 
 
 Empty or conditionally hidden upload fields are omitted. See [Including File Upload Data](./examples.mdx#including-file-upload-data) for examples.
 
-#### Elements Integrations
+#### Elements Integrations<Badge type="security-setting" text="Full Craft Twig" /> {#elements-integrations}
 
 An [Elements integration](../../integrations/elements.mdx) can expose properties of the created element through `element`, such as `element.id`, `element.title`, or `element.username`. When the form creates several elements, iterate over the collection or access a specific item, such as `element[0].id`.
 
@@ -109,7 +125,7 @@ An [Elements integration](../../integrations/elements.mdx) can expose properties
 
 ## Global Template Files {#configuration}
 
-Create files in the [email template directory](../../configuration/settings/template-manager.mdx#email-template-directory). Metadata comments configure the message; the remaining template supplies its body.
+Create files in the [email template directory](../../configuration/settings/template-manager.mdx#email-template-directory). File-based templates use full Craft Twig. Metadata comments configure the message, and the rest of the file supplies its body.
 
 This complete example uses field handles `email`, `firstName`, and `lastName`. Replace those handles with the ones on your form. The wrapper, asset, and PDF lines are optional; use IDs from your site or remove them.
 

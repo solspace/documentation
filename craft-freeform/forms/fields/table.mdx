@@ -46,6 +46,16 @@ A field that allows you to collect and handle repeating data. The `field.type` p
 
 File Upload columns use the global [Allowed Upload Volumes](../../configuration/settings/general.mdx#allowed-upload-volumes) choices when configuring their destinations. Existing forms retain their saved volume selections.
 
+#### Advanced Twig in upload locations<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig-in-upload-locations}
+
+New Table fields use restricted Twig for File Upload column subfolders. A fixed path such as `registrations` or a path using a standard Freeform variable such as `registrations/{{ form.handle }}` works in this mode.
+
+If a subfolder needs Craft functions or queries, an admin can enable **Allow advanced Craft Twig** on the Table field. The switch applies to all File Upload columns in that Table field. Editors who manage the form also need [advanced Twig editing access](../../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig) to change protected paths.
+
+:::info[Upgrade note for Freeform 5.19.14]
+The [5.19.14 update](../../setup/release-notes.mdx#upload-location-twig-upgrade) keeps advanced Twig enabled for existing Table fields with File Upload columns, including translated upload locations. If you turn it off, test an upload and confirm the destination folder in each affected language.
+:::
+
 ## Styling & Customization
 
 ### Choice Controls<Badge type="feature" text="Improved in 5.17.3+" />

@@ -23,11 +23,19 @@ POST forwarding transmits data in the background. If it is crucial for your proj
 The following settings are available to you for usage of this feature:
 
 - **URL**
-  - Provide the custom URL here to have the POST data of this form submitted to an external API.
+  - Enter the URL of the receiving API. Standard Twig variables such as `form` and `submission` work in the path or query string.
 - **Error Trigger**
   - Provide a keyword or phrase Freeform should check for in the output of the external POST URL to know if and when there's an error to log, e.g. `error` or `an error occurred`.
 - **Include Uploaded Files**<Badge type="feature" text="New in 5.5+" />
   - If files are present in the form submission, they will be attached to the payload and sent as multipart form data.
+
+### Forwarding destinations<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#forwarding-destinations}
+
+New setups require a fixed public HTTP or HTTPS destination, such as `https://crm.example.com/leads/{{ submission.id }}`. Use the final receiving URL because standard forwarding does not follow HTTP redirects. Environment variables and Craft aliases can be resolved at delivery time. Their resolved URLs must pass the same destination checks.
+
+Only an admin can turn on **Allow advanced forwarding destinations**, for trusted private destinations or hosts chosen by Twig. While it is enabled, the **URL** is read-only for editors. Existing forwarding integrations stay in advanced mode on upgrade to preserve delivery.
+
+Review existing URLs in [Security Checkup](../security/security-checkup.mdx#twig-scan). If an integration uses a fixed public destination, turn the advanced setting off and test delivery. For a destination supplied by an environment variable, verify the configured value in your environment before switching modes.
 
 ## Data
 

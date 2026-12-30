@@ -1,10 +1,47 @@
 import { FlexCards } from '@site/src/components/docs';
+import { PrimaryButtonWithLink } from '@site/src/components/utils';
+import mediaFrameStyles from '@site/src/components/utils/MediaFrame.module.css';
 
 import Icons from '@site/static/icons/cards';
 
 # Developer
 
-Freeform has a wide variety of developer events and is very customizable, allowing you to easily extend Freeform for all of your needs!
+Use Freeform’s PHP and JavaScript APIs to build custom form workflows in Craft.
+
+<div className="docs-landing-feature">
+  <section className="docs-landing-feature__panel" aria-labelledby="extend-freeform">
+    <div className="docs-landing-feature__copy">
+
+## Extend Freeform {#extend-freeform}
+
+      <p>Hook into form events from a Craft module to add validation or run your own logic after a submission.</p>
+      <ul>
+        <li>Query forms and submissions for reports and dashboards.</li>
+        <li>Build custom field types, integrations, and exports.</li>
+      </ul>
+      <PrimaryButtonWithLink label="Build a custom module" to="../guides/guide/building-a-custom-module/" />
+    </div>
+    <div className={`docs-landing-feature__media ${mediaFrameStyles.frame}`}>
+
+```php title="Count workshop registrations"
+use Solspace\Freeform\Elements\Submission;
+use Solspace\Freeform\Freeform;
+
+$forms = Freeform::getInstance()->forms;
+$form = $forms->getFormByHandle('workshops');
+
+if ($form) {
+    $registrations = Submission::find()
+        ->formId($form->getId())
+        ->count();
+}
+```
+
+    </div>
+  </section>
+</div>
+
+## Developer guides and reference
 
 <FlexCards
   navCards

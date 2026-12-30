@@ -1,0 +1,150 @@
+---
+title: Security Settings
+sidebar_position: 3
+sidebar_label: Settings
+description: Understand who can change Freeform security settings and when to use advanced Twig, public API access, or advanced forwarding.
+---
+
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
+import { Badge, Photo } from '@site/src/components/utils';
+import TwigEditingIllustration, { TwigEditingExamples } from './TwigEditingIllustration';
+
+# Security Settings
+
+Settings marked **Admin only** control what Freeform can run, publish, or send. You can see which options are enabled and open the affected forms, templates, or integrations from [Security Checkup](./security-checkup.mdx).
+
+<CompactJumpCards
+  label="Security Settings sections"
+  themeIcons
+  items={[
+    { label: 'Editor permissions', to: '#who-can-edit-advanced-twig', icon: '/icons/cards/user-shield.svg' },
+    { label: 'Find the switches', to: '#where-to-find-the-switches', icon: '/icons/cards/settings.svg' },
+    { label: 'URLs and access', to: '#destinations-and-access', icon: '/icons/cards/shield.svg' },
+    { label: 'After an upgrade', to: '#review-settings-after-an-upgrade', icon: '/icons/cards/update-arrows.svg' },
+  ]}
+/>
+
+## Advanced Twig<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig}
+
+Restricted Twig supports everyday tasks such as displaying form values, formatting dates, and using loops or conditions. Enable advanced Twig for a trusted workflow that needs more, such as Craft functions, queries, or template includes where the editor supports them.
+
+## Who can edit advanced Twig?
+
+Try the switches to preview what each role can do. In Craft, only admins can change these settings.
+
+<TwigEditingExamples>
+
+### Admin editing a database notification template
+
+An admin chooses the Twig mode on the template itself. The Message Body starts with plain HTML. Click **Try advanced Twig**, then turn off **Allow advanced Craft Twig** to see the warnings.
+
+<TwigEditingIllustration example="admin" />
+
+### Non-admin editor editing the same template
+
+The editor already has permission to manage the template. To edit advanced Twig, they need both **Allow advanced Craft Twig** on the template and the [site-wide editor permission](../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig). The Subject is read-only because it already contains advanced Twig. The Message Body uses the form name and stays editable. Turn on the site-wide switch to unlock the Subject and allow advanced Twig in both fields.
+
+<TwigEditingIllustration example="advanced-editor" />
+
+<span id="try-typing-advanced-twig-with-editor-access-off" />
+
+### Non-admin editor editing a notification with restricted Twig {#non-admin-editor-editing-a-subject-with-restricted-twig}
+
+The Subject and HTML Message Body start with the form name and stay editable when the site-wide permission is off. Click **Try advanced Twig** on either field to add `{{ currentSite.name }}` and see its warning. Remove the expression or turn on both switches to clear it. The demo checks common restricted Twig rules as you type. Freeform validates the full template on save.
+
+<TwigEditingIllustration example="basic-editor" />
+
+</TwigEditingExamples>
+
+## Where to find the switches
+
+### Site-wide editor permission
+
+In **Freeform → Settings → General**, **Allow editors to use advanced Twig** controls who can edit advanced Twig on forms, templates, and integrations that already allow it. It starts off. Turning it off makes fields with saved advanced Twig read-only for those editors. The saved code continues to run wherever advanced Twig is enabled.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/editor-permission.png')}
+  alt="Advanced Twig section in General Settings with Allow editors to use advanced Twig switched off."
+  framed
+/>
+
+---
+
+### Advanced Twig on a shared template
+
+On a shared notification template, **Allow advanced Craft Twig** sets the rendering mode. Here it is switched on.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/template-advanced-twig.png')}
+  alt="Notification template with Allow advanced Craft Twig switched on and marked Admin only."
+  framed
+/>
+
+---
+
+### Restricted Twig on a shared template
+
+This workshop confirmation is in restricted mode because its **Allow advanced Craft Twig** switch is off. The template can still use `form.name` and `submission.id`. Freeform flags `currentSite.name` in **From Name** and **Email Body (HTML)**, along with the `include` that loads a shared footer. To keep the template restricted, use a fixed sender name, write the site name directly in the body, and put the shared footer in a [notification wrapper](../forms/email-notifications/templates.mdx#advanced-twig-in-shared-templates). If the template needs the Craft features shown here, an admin can enable **Allow advanced Craft Twig** on that template.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/template-restricted-twig.png')}
+  alt="Database notification template with Allow advanced Craft Twig switched off. Amber warnings flag currentSite.name in From Name and Email Body, and a Twig include for a shared footer."
+  framed
+/>
+
+---
+
+### Advanced Twig in the Form Builder<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig-in-the-form-builder}
+
+Open a form and choose **Settings → Advanced Twig**. Admins can enable these options individually for that form. They start off on new forms.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/builder-advanced-twig.png')}
+  alt="Workshop registration in the Form Builder with Settings and Advanced Twig selected. Five admin-only switches are visible, with advanced Twig for Save & Continue redirects enabled."
+  framed
+/>
+
+- **HTML blocks** governs Twig in HTML blocks on the form. Full Craft Twig also requires the site-wide switch in [Form Builder settings](../configuration/settings/form-builder.mdx#defaults-twig-isolation).
+- **Manual notification recipients** applies to address expressions when using **Send Additional Notification**. Automatic notification addresses use restricted Twig.
+- **Field attributes** covers field placeholders and custom attributes.
+- **Integration mappings** covers custom Twig expressions in mappings. Direct mappings and fixed values work with either mode.
+- **Save & Continue redirects** <Badge type="pro" text="Pro" /> covers the URL visitors see after saving a draft. The per-form switch appears when the [site-wide switch in Form Behavior](../configuration/settings/form-behavior.mdx#advanced-save-redirect-twig) is on.
+
+[Per-form Twig settings and upgrade behavior](../forms/builder/settings.mdx#advanced-twig)
+
+| Where | What to review |
+| --- | --- |
+| [Shared notifications and wrappers](../forms/email-notifications/templates.mdx#advanced-twig-in-shared-templates) | New database templates and wrappers use restricted Twig by default. Test email previews and delivery when switching modes. |
+| [PDF templates](../configuration/settings/pdf-templates.mdx#advanced-craft-twig) | New PDFs also use restricted Twig by default. Test both the preview and a PDF attached to an email when switching modes. |
+| [Scheduled export notifications](../submissions/exporting.mdx#export-email-notifications) | New schedules use restricted Twig for the filename, subject, and HTML message. Schedules saved before 5.19.14 keep full Craft Twig. Review each schedule’s switch in [Security Checkup](./security-checkup.mdx#find-a-form-template-or-integration) and test delivery after changing modes. |
+| [Form-specific notifications](../forms/email-notifications/templates.mdx#restricted-twig-warnings) | These always use restricted Twig. The editor highlights code that restricted Twig cannot run. |
+| [File-based notification templates](../configuration/settings/template-manager.mdx#allow-file-template-edit) | These run full Craft Twig. An admin can decide whether permitted users can edit them in the control panel. |
+| [File upload locations](../forms/fields/file-upload.mdx#settings) | Review Twig in custom upload folders, including translated locations. |
+| [Payment fields](../integrations/stripe-payments.mdx#advanced-twig-in-payment-fields) | Review the Twig mode for custom values in payment fields. |
+| [Slack messages](../integrations/slack.mdx#advanced-twig-in-slack-messages) | New integrations use restricted Twig for the message. An admin can enable advanced Twig when a trusted message needs Craft functions. |
+| [Return URLs](../forms/builder/settings.mdx#return-url-security) | Standard Twig variables work in restricted mode. Enable advanced Twig if the redirect needs Craft functions. |
+| [Save & Continue Later redirects](../forms/save-continue-later.mdx#advanced-twig-in-save-redirects) | A save redirect that needs advanced Twig requires both the site-wide and per-form switches. |
+
+## Destinations and access<Badge type="security-setting" text="Security" /> {#destinations-and-access}
+
+A Return URL has its own controls. **Allowed Return URL Origins** lists the websites Twig can choose. The **Allow advanced Craft Twig** switch controls access to Craft functions in that URL.
+
+The example uses `form.handle|lower` in the hostname. A form with the handle `workshops` redirects to `https://workshops.example.com/thank-you`. This expression works with either Twig mode.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/return-url-controls.png')}
+  alt="Return URL with the form handle in the hostname. Workshops and webinars are listed as allowed origins, above the separate advanced Twig switch."
+  framed
+/>
+
+| Setting | When to review it |
+| --- | --- |
+| [Allowed Return URL Origins](../forms/builder/settings.mdx#return-url-security) | Add the approved websites when Twig builds the website address in a new or edited Return URL. Same-site paths and complete HTTP(S) addresses work without a list. Editors can see the list where it applies and ask an admin to update it. |
+| [Allow advanced forwarding destinations](../integrations/post-forwarding.mdx#forwarding-destinations) | Enable only for a trusted integration that needs a private destination or a host chosen by Twig. While enabled, the forwarding URL is read-only for editors. For a fixed public destination, Twig can still fill in the path or query string in standard mode. |
+| [Enable Headless API](../configuration/settings/general.mdx#enable-headless-api) | Turn on the site-wide API first. Then choose who can view or submit each form under [Public Headless Access](../forms/builder/settings.mdx#public-headless-access). |
+| [Allow destructive MCP actions without confirmation](../configuration/settings/general.mdx#require-confirmation-for-destructive-mcp-actions) | Controls whether approval for destructive actions happens in Craft or in the connected client. |
+| [Allow MCP clients to read submission answers](../configuration/settings/general.mdx#allow-mcp-clients-to-read-submission-answers) | Controls whether authorized clients can read selected answers under the user’s existing submission permissions. |
+
+## Review settings after an upgrade
+
+Some existing forms, templates, and integrations keep their previous behavior on upgrade. To see what your saved content uses, run [Twig Scan](./security-checkup.mdx#twig-scan). When you switch to a more restrictive setting, test the affected submission, redirect, email, upload, or integration. For changes that may affect your setup, see the [upgrade notes](../setup/release-notes.mdx#v5-19-14).

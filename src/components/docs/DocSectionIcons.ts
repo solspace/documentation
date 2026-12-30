@@ -10,6 +10,7 @@ const iconsByLabel: Readonly<Partial<Record<string, string>>> = {
   'setup & upgrades': styles.install,
   'getting started': styles.guides,
   guides: styles.guides,
+  security: styles.security,
   'user guides': styles.guides,
   mcp: styles.mcp,
   'using darkmode': styles.guides,

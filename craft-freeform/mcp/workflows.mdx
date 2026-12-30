@@ -265,16 +265,11 @@ Freeform requires Craft approval by default to remove a field or its choices, sw
 
 If a field is used by a rule or the duplicate-submission check, the request may be blocked until that dependency is addressed in the builder. Review related notifications, templates, and integration mappings before approving. Removing a field removes its values from normal submission views and exports while preserving the underlying database column. Changing a field or its choices preserves stored answers, which may display differently or no longer match the available choices.
 
-### Turn Off Craft Confirmation
+### Turn Off Craft Confirmation<Badge type="feature" text="Updated in 5.19.14+" />
 
-As a Craft administrator, open **Freeform → Settings → General Settings → MCP**. Turn off [Require confirmation for destructive MCP actions](../configuration/settings/general.mdx#require-confirmation-for-destructive-mcp-actions) and save. This section appears when Craft's authenticated MCP server is enabled. If your project manages the setting in `config/freeform.php`, set `requireMcpDestructiveConfirmation` to `false` there.
+Starting in Freeform 5.19.14, an admin can open **Freeform → Settings → General Settings → MCP**, turn on [Allow destructive MCP actions without confirmation](../configuration/settings/general.mdx#require-confirmation-for-destructive-mcp-actions), and save. This section appears when Craft’s authenticated MCP server is enabled. In `config/freeform.php`, the corresponding setting is `allowMcpDestructiveActionsWithoutConfirmation: true`. Existing confirmation preferences are preserved on upgrade.
 
-<Photo
-  img={require('@site/static/img/craft/freeform/v5/guides/mcp-confirmation-setting.jpg')}
-  alt="Freeform's MCP settings in the Craft control panel with the Require confirmation for destructive MCP actions toggle in its default on position."
-/>
-
-Ask the client for a fresh impact preview after changing the setting. The preview returns a `reviewId` that the same authorized account can pass to `freeform.fields.remove` or `freeform.fields.apply-change` within 10 minutes. Freeform still checks the account's permissions, the current impact, and any blocking dependencies. In 5.19.10+, this setting also governs [notification delivery reviews](#review-notification-delivery). Re-enable the setting to require Craft approval again. [Destructive field tools](/craft/freeform/v5/mcp/tools-reference/#destructive-field-changes)
+Ask the client for a fresh impact preview after changing the setting. The preview returns a `reviewId` that the same authorized account can pass to `freeform.fields.remove` or `freeform.fields.apply-change` within 10 minutes. Freeform still checks the account's permissions, the current impact, and any blocking dependencies. In 5.19.10+, this setting also governs [notification delivery reviews](#review-notification-delivery). Turn the setting off to require Craft approval again. [Destructive field tools](/craft/freeform/v5/mcp/tools-reference/#destructive-field-changes)
 
 ## Prepare for Launch and Investigate Delivery
 

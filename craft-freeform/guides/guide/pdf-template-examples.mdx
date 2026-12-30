@@ -7,25 +7,26 @@ import { Badge, Photo } from '@site/src/components/utils';
 
 # PDF Template Examples<Badge type="pro" text="Pro" />
 
-PDF templates are managed in the control panel. Create a template in **Freeform → Settings → PDF Templates**, set its file name and HTML body, then assign it to an email notification. See [PDF Templates](../../configuration/settings/pdf-templates.mdx) for the template fields and attachment settings.
+Create a template in **Freeform → Notifications → PDFs**. Set its file name and HTML body, then select it in the **PDF Templates** field on the shared email notification template. See [PDF Templates](../../configuration/settings/pdf-templates.mdx) for the full setup.
 
 ## Loading Images
 
-When using images in your PDF template, it's important to use `dataUrl(asset)` to create an _inline Base64 image_ to avoid PDF image loading issues.
+Use `dataUrl(asset)` to embed a Craft asset directly in the PDF as a Base64 image. Both the asset query and `dataUrl()` require [**Allow advanced Craft Twig**](../../configuration/settings/pdf-templates.mdx#advanced-craft-twig) on the PDF template. Ask a Craft admin to enable it if the template needs the image.
 
 ```twig
 <div class="ticket-image">
   {% set image = craft.assets.id(123).one() %}
   {% if image %}
-    <img src="{{ dataUrl(image) }}" alt="{{ image.alt ?? image.title }}" />
+    <img src="{{ dataUrl(image) }}" alt="{{ (image.alt ?? image.title)|e }}" />
   {% endif %}
 </div>
 ```
 
 ## Event Ticket
 
+This example generates a ticket for a registration submission. Set **File Name** to `event-ticket-{{ submission.id }}.pdf` and paste the example into **PDF Body**. Match `firstName`, `lastName`, and `companyName` to your form’s field handles. Replace asset ID `123` with your own image, or remove the entire `ticket-image` block to use the example with restricted Twig.
 
-The example below will generate an event ticket for the form submitter:
+Use **Preview PDF** and select a form and submission to check the result. If you kept the image, save the template with advanced Twig enabled before previewing.
 
 ```twig showLineNumbers
 <!DOCTYPE html>
@@ -35,14 +36,14 @@ The example below will generate an event ticket for the form submitter:
   <title>Event Ticket</title>
   <style>
     body { font-family: Helvetica, Arial, sans-serif; font-size: 12px; color: #222; margin: 0; padding: 20px; }
-    .ticket { border: 2px dashed #444; padding: 20px; width: 100%; }
+    .ticket { border: 2px dashed #444; padding: 20px; }
     .ticket-header { text-align: center; border-bottom: 1px solid #ccc; padding-bottom: 10px; margin-bottom: 15px; }
     .ticket-header h1 { font-size: 20px; margin: 0; letter-spacing: 1px; }
     .ticket-header h3 { font-size: 14px; margin: 5px 0 0; font-weight: normal; }
     .event-details { text-align: center; margin-bottom: 15px; }
     .event-details p { margin: 3px 0; }
     .ticket-image { text-align: center; margin: 15px 0; }
-    .ticket-image img { max-width: 100%; height: auto; border: 1px solid #ccc; }
+    .ticket-image img { width: 320px; max-width: 100%; height: auto; border: 1px solid #ccc; }
     .ticket-holder { border-top: 1px solid #ccc; padding-top: 10px; margin-top: 15px; }
     .ticket-holder h4 { font-size: 13px; margin: 0 0 5px; text-transform: uppercase; }
     .ticket-holder ul { list-style: none; padding: 0; margin: 0; }
@@ -57,24 +58,25 @@ The example below will generate an event ticket for the form submitter:
       <h3>Competitive Duck Watching Championship</h3>
     </div>
     <div class="event-details">
-      <p>Saturday, April 12, 2025 · 10:00 AM – 2:00 PM</p>
+      <p>Saturday, April 17, 2027 · 10:00 AM – 2:00 PM</p>
       <p>Riverside Community Park</p>
       <p>214 Waddle Way, Mapleton, BC</p>
     </div>
     <div class="ticket-image">
       {% set image = craft.assets.id(123).one() %}
       {% if image %}
-        <img src="{{ dataUrl(image) }}" alt="{{ image.alt ?? image.title }}" />
+        <img src="{{ dataUrl(image) }}" alt="{{ (image.alt ?? image.title)|e }}" />
       {% endif %}
     </div>
     <div class="ticket-holder">
       <h4>Ticketholder</h4>
       <ul>
-        <li>{{ firstName }} {{ lastName }}</li>
-        {% if companyName|length %}
-          <li>{{ companyName }}</li>
+        <li>{{ firstName|e }} {{ lastName|e }}</li>
+        {% set company = companyName|default('')|trim %}
+        {% if company %}
+          <li>{{ company|e }}</li>
         {% endif %}
-        <li>Purchased: {{ dateCreated|date('Y-m-d H:i') }}</li>
+        <li>Registered: {{ submission.dateCreated|date('Y-m-d H:i') }}</li>
       </ul>
     </div>
     <div class="ticket-footer">
@@ -85,11 +87,9 @@ The example below will generate an event ticket for the form submitter:
 </html>
 ```
 
-Which will generate a PDF that looks something like this:
+Here’s a sample ticket with the optional image included.
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/configuration/pdf-templates-output.jpg')}
-  alt="PDF Template output - Event Ticket example"
+  alt="Sample registration ticket with event details, a duck photo, and the ticketholder’s registration date."
 />
-
-The example uses `firstName`, `lastName`, and `companyName`; adjust these variables to match your form's field handles. Replace the example asset ID with an image from your own site.

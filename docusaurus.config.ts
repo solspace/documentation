@@ -503,6 +503,14 @@ const config: Config = {
       {
         redirects: [
           {
+            from: '/craft/freeform/v5/configuration/settings/security-checkup/',
+            to: '/craft/freeform/v5/security/security-checkup/',
+          },
+          {
+            from: '/craft/freeform/v5/guides/security/',
+            to: '/craft/freeform/v5/security/vulnerability-disclosure/',
+          },
+          {
             from: '/craft/freeform/v5/integrations/pardot/',
             to: '/craft/freeform/v5/integrations/salesforce-account-engagement-pardot/',
           },

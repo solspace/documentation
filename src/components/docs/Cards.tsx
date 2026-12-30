@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
+import type { InputHTMLAttributes } from 'react';
 import clsx from 'clsx';
 import Link from '@docusaurus/Link';
+import { useHistory, useLocation } from '@docusaurus/router';
 import Image from '@theme/IdealImage';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import { SimpleTextLink, Badge, BadgeGroup } from '@site/src/components/utils';
@@ -456,24 +458,53 @@ interface CatalogSearchProps {
   emptyMessage: string;
 }
 
+type CatalogSearchInputProps = { label: string } &
+  Pick<InputHTMLAttributes<HTMLInputElement>, 'name' | 'value' | 'onChange'>;
+
+function CatalogSearchInput({ label, ...input }: CatalogSearchInputProps) {
+  return (
+    <>
+      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+        <circle cx="11" cy="11" r="8" strokeWidth="1.4" />
+        <path d="m21 21-4.3-4.3" strokeLinecap="round" strokeLinejoin="round" />
+      </svg>
+      <input type="search" aria-label={label} placeholder={`${label}…`} {...input} />
+    </>
+  );
+}
+
 function CatalogSearch({ label, query, onQueryChange, emptyMessage }: CatalogSearchProps) {
   return (
     <>
       <div className={clsx(fieldStyles.search, "docs-catalog-search")} role="search" aria-label={label}>
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor">
-          <circle cx="11" cy="11" r="8" strokeWidth="1.4" />
-          <path d="m21 21-4.3-4.3" strokeLinecap="round" strokeLinejoin="round" />
-        </svg>
-        <input
-          type="search"
-          aria-label={label}
-          placeholder={`${label}…`}
-          value={query}
-          onChange={(event) => onQueryChange(event.target.value)}
-        />
+        <CatalogSearchInput label={label} value={query} onChange={(event) => onQueryChange(event.target.value)} />
       </div>
       <div className={fieldStyles.searchStatus} role="status">{emptyMessage}</div>
     </>
+  );
+}
+
+function CatalogSearchForm({ to, label }: { to: string; label: string }) {
+  const action = useBaseUrl(to);
+  const history = useHistory();
+
+  return (
+    <form
+      action={action}
+      method="get"
+      className={clsx(fieldStyles.search, fieldStyles.searchForm, 'docs-catalog-search')}
+      role="search"
+      aria-label={label}
+      onSubmit={(event) => {
+        event.preventDefault();
+        const query = String(new FormData(event.currentTarget).get('q') ?? '').trim();
+        const search = query ? `?${new URLSearchParams({ q: query })}` : '';
+        history.push({ pathname: action, search });
+      }}
+    >
+      <CatalogSearchInput name="q" label={label} />
+      <button type="submit">Search</button>
+    </form>
   );
 }
 
@@ -484,20 +515,45 @@ interface SearchableCardCatalogProps extends ChildrenProps {
   label: string;
   emptyMessage: string;
   shortcuts?: React.ReactNode;
+  renderSearch?: (search: React.ReactNode) => React.ReactNode;
+  useUrlQuery?: boolean;
 }
 
-function SearchableCardCatalog({ items, label, emptyMessage, shortcuts, children }: SearchableCardCatalogProps) {
-  const [query, setQuery] = useState('');
+function SearchableCardCatalog({
+  items, label, emptyMessage, shortcuts, renderSearch, useUrlQuery = false, children,
+}: SearchableCardCatalogProps) {
+  const history = useHistory();
+  const location = useLocation();
+  const [localQuery, setLocalQuery] = useState('');
+  const query = useUrlQuery ? new URLSearchParams(location.search).get('q') ?? '' : localQuery;
+
+  function setQuery(value: string) {
+    if (!useUrlQuery) {
+      setLocalQuery(value);
+      return;
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (value) params.set('q', value);
+    else params.delete('q');
+
+    const search = params.toString();
+    history.replace({ ...location, search: search ? `?${search}` : '', hash: '' });
+  }
+
   const hasResults = filterCatalogItems(items, query).length > 0;
+  const search = (
+    <CatalogSearch
+      label={label}
+      query={query}
+      onQueryChange={setQuery}
+      emptyMessage={hasResults ? '' : emptyMessage}
+    />
+  );
 
   return (
     <>
-      <CatalogSearch
-        label={label}
-        query={query}
-        onQueryChange={setQuery}
-        emptyMessage={hasResults ? '' : emptyMessage}
-      />
+      {renderSearch ? renderSearch(search) : search}
       {!query.trim() && shortcuts}
       <CatalogSearchContext.Provider value={query}>
         {children}
@@ -798,17 +854,20 @@ interface IntegrationCatalogProps extends ChildrenProps {
   items: IntegrationProps[];
 }
 
-function SearchableIntegrationCatalog({ items, children }: IntegrationCatalogProps) {
+function SearchableIntegrationCatalog({
+  items,
+  renderSearch,
+  children,
+}: IntegrationCatalogProps & Pick<SearchableCardCatalogProps, 'renderSearch'>) {
   return (
-    <div className={fieldStyles.integrationLanding}>
-      <SearchableCardCatalog
-        items={items}
-        label="Search integrations"
-        emptyMessage="No integrations match your search."
-      >
-        {children}
-      </SearchableCardCatalog>
-    </div>
+    <SearchableCardCatalog
+      items={items}
+      label="Search integrations"
+      emptyMessage="No integrations match your search."
+      renderSearch={renderSearch}
+    >
+      <div className={fieldStyles.integrationLanding}>{children}</div>
+    </SearchableCardCatalog>
   );
 }
 
@@ -969,6 +1028,7 @@ export {
   FieldCards,
   SettingsCards,
   SettingsCatalogGroup,
+  CatalogSearchForm,
   SearchableCardCatalog,
   SearchableIssues,
   ReviewCards,

@@ -51,13 +51,37 @@ Use `form.icon` for the configured Craft icon name and `form.iconSvg` to render 
 
 `form.iconSvg` returns safe SVG markup without needing `|raw`, or `null` when no icon can be resolved, including on Craft 4. SVGs are resolved only when requested and cached by icon name. Add your own dimensions and color styles to suit your layout. See the [Form object reference](../../templates/objects/form.mdx#iconsvg) for details.
 
-### Public Headless Access<Badge type="feature" text="New in 5.19.5+" /> {#public-headless-access}
+### Public Headless Access<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.5+" /> {#public-headless-access}
 
 Allow visitors to load this form's manifest and send submissions through the public headless API. An admin must [enable the Headless API](../../configuration/settings/general.mdx#enable-headless-api), and the editor needs [Manage Headless Access](../../configuration/permissions.mdx#access-forms) to change and save the switch.
 
 To manage access in code, set `exposeManifest` and `allowSubmit` under `headless.forms.{handle}` in `config/freeform.php`. That form entry overrides the switch. See [Headless API configuration](../../headless/rest-api.mdx#enable-the-api).
 
 <SettingMeta keyLabel="Per-form key" configKey="general.allowHeadlessAccess" defaultValue="false" />
+
+## Advanced Twig<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig}
+
+In the form builder, open **Settings → Advanced Twig**. Only admins can change these switches. They start off on new forms. The site-wide [**Allow editors to use advanced Twig** permission](../../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig) controls who can edit advanced Twig in areas where the form allows it.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/builder-advanced-twig.png')}
+  alt="Workshop registration in the Form Builder with Settings and Advanced Twig selected. Five admin-only switches are visible, with advanced Twig for Save & Continue redirects enabled."
+  framed
+/>
+
+| Setting | What it affects |
+| --- | --- |
+| **Allow advanced Twig in HTML blocks** | Uses standalone Twig in blocks that have **Allow Twig** turned on. The site-wide [HTML block Twig setting](../../configuration/settings/form-builder.mdx#defaults-twig-in-html) must also be on. For Craft functions and queries, enable the site-wide [Allow advanced Craft Twig](../../configuration/settings/form-builder.mdx#defaults-twig-isolation) setting as well. |
+| **Allow advanced Twig for manual notification recipients** | Uses broader Twig in recipient addresses when you choose **Send Additional Notification** on a submission. Typed email addresses and recipients taken directly from an Email field work in either mode. Automatic notifications always use restricted Twig for recipient addresses. |
+| **Allow advanced Twig in field attributes** | Uses broader Twig in field placeholders and custom field attributes. Standard field values work in either mode. |
+| **Allow advanced Twig in integration mappings** | Uses broader Twig in custom mapping expressions. Direct field mappings and fixed values work in either mode. |
+| **Allow advanced Twig in Save & Continue redirects** <Badge type="pro" text="Pro" /> | Uses advanced Twig in redirects after saving a draft. This switch appears when the [site-wide setting](../../configuration/settings/form-behavior.mdx#advanced-save-redirect-twig) is on. See [Save & Continue Later](../save-continue-later.mdx#advanced-twig-in-save-redirects). |
+
+:::info
+The [5.19.14 update](../../setup/release-notes.mdx#v5-19-14) enables advanced Twig for HTML blocks, manual notification recipients, field attributes, and integration mappings on existing forms. HTML blocks still follow the site-wide Twig settings. Existing Save & Continue redirects keep advanced Twig if a saved redirect needs it, including translated redirects.
+
+Use [Security Checkup → Twig Scan](../../security/security-checkup.mdx#twig-scan) to review saved expressions before turning a switch off. After making a change, test the affected form, manual notification, or integration.
+:::
 
 ## Data Storage
 
@@ -92,41 +116,67 @@ To manage access in code, set `exposeManifest` and `allowSubmit` under `headless
 
 ## Success & Errors<Badge type="feature" text="Improved in 5.15+" />
 
-:::tip
-[Configure what happens after submission](../../guides/guide/success-return-on-forms.mdx)
+Open **Settings → Success & Errors** in the form builder to choose what visitors see after submitting a form and customize its success and error banners.
+
+### Success Behavior
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/success-behavior-cards.png')}
+  alt="Success & Errors in the Form Builder with the Settings tab and sidebar visible. All four success behavior cards are shown, with Redirect to URL selected and custom success and error colors enabled."
+  framed
+/>
+
+| Option | What visitors see |
+| --- | --- |
+| **Reload form** | A success banner appears and Freeform resets the form for another submission. |
+| **Success template** | The selected **Success Template** replaces the form on the same page. This option appears when there’s a template in the [configured Success Templates directory](../../configuration/settings/template-manager.mdx#success-templates). |
+| **Redirect to URL** | Freeform sends the visitor to the **Return URL**, such as `/thank-you` or an external confirmation page. Use Twig such as `{{ form.handle }}` or `{{ submission.id }}` to fill in part of the URL. |
+| **Redirect to entry**<Badge type="feature" text="New in 5.15+" /> | Freeform sends the visitor to the URL of the Craft entry selected under **Redirect Entry**. |
+
+For template-level overrides and examples for each option, see [Success Return on Forms](../../guides/guide/success-return-on-forms.mdx).
+
+### Success and Error Messages
+
+- **Success Message** is the text in the success banner when Freeform displays one.
+- **Error Message** is the text above the form when a submission has errors. Individual field validation messages appear alongside their fields.
+
+Custom Twig templates can read the configured messages with `form.successMessage` and `form.errorMessage`.
+
+### Return URL security<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#return-url-security}
+
+For a Return URL saved in the form builder, Freeform checks the destination after Twig renders. If the URL is invalid or its origin is outside the configured destinations, the submission still succeeds and Freeform skips that redirect.
+
+- **Same-site paths and explicitly written websites.** A path like `/thank-you` or a complete address like `https://events.example.com/thanks` needs no approval list. Twig can fill in the path or query string. A checkbox can also choose between URLs whose websites are written out in the Twig expression.
+- **Websites built with Twig.** An admin adds each website Twig can choose to **Allowed Return URL Origins**, one origin per line. Enter the scheme, hostname, and port if needed, such as `https://events.example.com`. Leave out the page path, query string, and fragment. Freeform checks the final origin after each submission.
+- **Twig permissions.** **Allow advanced Craft Twig** lets the saved Return URL use Craft functions and queries. Standard Freeform variables work with either mode. Approve origins whenever Twig builds the website address, even when the URL only uses standard variables.
+
+Under **Redirect to URL**, the origins field appears beneath **Return URL** when Twig builds the website address or the form already has approved origins. Editors can see the list, and only admins can change it. Switching success behaviors hides the field and keeps the saved URL and origins available if you switch back.
+
+In this example, `form.handle|lower` builds part of the hostname. A form with the handle `workshops` can redirect to `https://workshops.example.com/thank-you` because that origin is on the list. The expression works with either Twig mode.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/return-url-controls.png')}
+  alt="The Return URL uses the form handle in the hostname. The allowed origins list shows workshops.example.com and webinars.example.com above the advanced Twig switch."
+  framed
+/>
+
+A [`returnUrl` set in a Craft site template](../../guides/guide/success-return-on-forms.mdx#redirect-to-another-url) can supply its own destination. Freeform still validates that final URL. If it needs Craft functions or queries, compute the destination in the site template before passing it to Freeform.
+
+:::info
+Forms with a Return URL saved before the [5.19.14 update](../../setup/release-notes.mdx#return-url-twig-upgrade) keep full Craft Twig for that field. If Twig builds the website address, the existing redirect can keep working without immediate admin action while the saved URL and origins stay unchanged and the destination passes URL validation.
+
+Find these forms under **Review manually** in [Security Checkup → Twig Scan](../../security/security-checkup.mdx#twig-scan). When you review a form, approve the websites it can use or write each website address directly in the Return URL.
 :::
-
-- **Success Behavior** - set how you'd like the success return of this form to be handled. Some of these may also conflict with template-level approaches to controlling the form behavior, most typically [JS Overrides](../../templates/ajax.mdx).
-  - Options are:
-    - **Reload form with banner**
-      - Upon successful submit of the form, Freeform will reload the form again and display a success banner above the form.
-      - **Success Message**
-        - The text to be shown at the top of the form if the submit is successful (AJAX), or load in your template with `form.successMessage`.
-    - **Replace with success message**
-      - Upon successful submit of the form, Freeform will stay on the same page but replace the form contents with the contents of the _Success Template_ that you specify. Please note that this will not work when manually rendering form formatting directly inside a regular template (not using a [Formatting Template](../../templates/formatting/index.mdx)).
-      - **Success Template**
-        - Specify which [Success Template](../../configuration/settings/template-manager.mdx) you'd like to be used for this form.
-    - **Redirect to another URL**
-      - Upon successful submit of the form, Freeform will redirect the user to the URL specified in the _Return URL_ setting.
-      - **Return URL**
-        - The URL that the form will redirect to after successful submit.
-        - May contain:
-          - `form.handle` - handle of form.
-          - `submission.token` - secure token created for the submission.
-          - `submission.id` - newly created unique submission ID in the URL. This would allow you to use the [Submissions query](../../templates/queries/submissions.mdx) to display some or all of the users' submission on the success page.
-    - **Redirect to an entry**<Badge type="feature" text="New in 5.15+" />
-      - Upon successful submit of the form, Freeform will redirect the user to the URL path configured for the Craft Entry selected.
-      - **Redirect Entry**
-        - Select an entry for the user to be redirected to.
-- **Error Message**
-  - The text to be shown at the top of the form if there are any errors upon submit (AJAX), or load in your template with `form.errorMessage`.
-
 
 ### Custom Success and Error Colors<Badge type="feature" text="New in 5.18+" />
 
-Enable **Custom Success and Error Colors** under **Success & Errors** to override the formatting template's colors. Choose **Success Color**, **Error Color**, and a **Banner Style**: **Soft** uses a tinted background and **Bold** uses a solid color. Error Color also applies to invalid field borders and validation messages.
+Turn on **Custom Success and Error Colors** to choose the colors for this form.
 
-Existing forms keep their template colors until this option is enabled. Administrators can set defaults in [Form Builder settings](../../configuration/settings/form-builder.mdx), lock them, and control access through [Limited Users](../../configuration/limited-users.mdx). Custom templates should preserve Freeform's rendering and error hooks to use the configured presentation.
+- **Success Color** sets the success banner color.
+- **Error Color** sets the error banner, invalid field borders, and validation message colors.
+- **Banner Style** applies to both banners. **Soft** uses a tinted background. **Bold** uses a solid background.
+
+With the switch off, the form uses its formatting template’s colors. Admins can set and lock defaults in [Form Builder Settings](../../configuration/settings/form-builder.mdx). [Limited Users](../../configuration/limited-users.mdx) presets control which editors can see these options. Custom formatting templates need Freeform’s rendering hooks to use the configured colors and styles.
 
 ## Limits
 

@@ -1,160 +1,142 @@
 ---
 sidebar_position: 2
-description: Export submissions from Freeform 5.x in Craft CMS using Quick Export or advanced Export Profiles (Pro).
+description: Download Freeform submissions, save reusable export profiles, or schedule email delivery from the Craft control panel.
 ---
 
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import { Badge, BadgeGroup, Photo } from '@site/src/components/utils';
 
 # Exporting
 
-Freeform includes a variety of options for exporting:
+Download submissions from the control panel, save an export profile for recurring reports, or schedule an email with the export attached.
+
+<CompactJumpCards
+  label="Exporting sections"
+  themeIcons
+  items={[
+    { label: 'Quick Export', to: '#quick-export', icon: '/icons/cards/export.svg' },
+    { label: 'Export Profiles', to: '#export-profiles', icon: '/icons/cards/list-checks.svg' },
+    { label: 'Scheduled Emails', to: '#export-email-notifications', icon: '/icons/cards/email-file.svg' },
+    { label: 'Selected Submissions', to: '#basic-csv-export', icon: '/icons/cards/table.svg' },
+  ]}
+/>
 
 ## Quick Export
 
-:::info
-In Freeform 5.9+, _Quick Export_ became available to all editions of Freeform.
-:::
+Open **Freeform → Submissions** and click **Quick Export**. Choose a form and file type, then select the fields to include. Quick Export is available in all editions and supports **Excel**, **CSV**, **JSON**, **XML**, and **Text**.
 
-:::tip
-[Build a custom export type](../developer/export-types.mdx)
-:::
-
-The _Quick Export_ feature displays inside the Submissions page of the Freeform control panel. Clicking the _Quick Export_ button at the top of the page allows you to export all submissions for a given form, in your choice of **Excel**, **CSV**, **JSON**, **XML** or **Text**. You can then exclude whichever fields you don't want exported.
-
-Quick Export and [Basic CSV Export](#basic-csv-export) enforce [Access Quick Exporting](../configuration/permissions.mdx#access-quick-exporting) starting in Freeform 5.19.11. You also need permission to read or manage submissions for the form.
-
-File Upload fields will export as a complete URL to the file if a public URL is specified for the Asset. If not, it will just export as the file name only (e.g. `my-precious.gif`).
+Quick Export and [Basic CSV Export](#basic-csv-export) require [Access Quick Exporting](../configuration/permissions.mdx#access-quick-exporting) and permission to read or manage the form’s submissions.
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/cp/submissions-quick-export.png')}
-  alt="Quick Export"
+  alt="Quick Export dialog with controls for the form, file format, and fields to export"
 />
 
 ## Export Profiles<BadgeGroup><Badge type="lite" text="Lite" /><Badge type="pro" text="Pro" /></BadgeGroup>
 
-:::info
-In Freeform 5.9+, _Export Profiles_ became available to the _Lite_ edition of Freeform.
-:::
+Go to **Freeform → Import / Export → Profiles** and create a profile for the form you want to export. A profile saves the same settings for future downloads and scheduled emails.
 
-:::tip
-[Build a custom export type](../developer/export-types.mdx)
-:::
+| Setting | What it controls |
+| --- | --- |
+| **Name** | How the profile appears in the control panel. |
+| **Allowed export formats** | Which file types users can choose when running this profile or scheduling its delivery. |
+| **Statuses** | Which submission statuses to include. |
+| **Date Range** | Include all dates, use a preset such as **Last 7 days**, or enter a custom range. Start and end dates accept exact dates such as `2026-09-01` and relative dates such as `15 days ago`. |
+| **Limit** | The maximum number of submissions to include. |
+| **Fields to export** | Which fields to include and their order in the file. |
+| **Filters** | Which submissions match the field values you specify. |
 
-The _Export Profiles_ feature allows admins to create more complex pre-defined export profiles that can be run by any user with proper permissions at any time. Options for export profiles are as follows:
-
-- **Name**
-  - Create an intuitive name of the profile that is easy for your clients / administrators to figure out.
-- **Statuses**
-  - Select which statuses, if any, to filter the results by.
-- **Date Range**
-  - Select a date range, if any, you want the results limited by. Current options are:
-    - None
-    - Custom Range
-      - Range Start (an exact date (e.g. `2020-09-01`) or use something relative like `15 days ago`. Default is `today`.
-      - Range End (an exact date (e.g. `2020-09-30`) or use something relative like `15 days ago`. Default is `today`.
-    - Presets
-      - Today
-      - Yesterday
-      - Last 7 days
-      - Last 30 days
-      - Last 365 days
-- **Limit**
-  - Maximum number of submissions the export should generate.
-- **Fields to Export**
-  - Select the fields you'd like to be included and rearrange their order.
-- **Filters**
-  - Add filters to narrow down your results.
-  - Select a field name and check if it's **Equal To** / **Not Equal To** / **Like** / **Not Like** a value specified. - When searching on wildcards, use **Like** or **Not Like** and the `%` symbol, e.g. `cat%` will return values like `cat`, `catsup`, and `category`. - For searching into arrays (_Checkboxes_ fields), use **Like** or **Not Like**, quotes, and wrap values with `%`, e.g. `%"option a"%`.
-  - Specify as many filters as you wish.
-
-:::info
-When searching on fields that contain an array of values (such as Checkboxes fields, etc), the data will be stored in the database like `["whatever","else"]`, so doing a search on `whatever` will never return any results. In this case, you'll need to use the following syntax: `%"whatever"%`.
-:::
-
-File Upload fields will export as a complete URL to the file if a public URL is specified for the Asset. If not, it will just export as the file name only (e.g. `my-precious.gif`).
+Use **Like** or **Not Like** with `%` for partial matches. For example, `workshop%` matches values that start with `workshop`. For Checkboxes, put the option value in double quotes with a wildcard on each side, such as `%"morning"%`.
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/cp/export-profiles-create.png')}
-  alt="Create a New Export Profile"
+  alt="Export profile settings for submission fields and filters"
 />
 
-Once a profile exists, users with [Access Export Profiles](../configuration/permissions.mdx#access-export-profiles) can run it in **Excel**, **CSV**, **JSON**, **XML** or **Text**, depending on the formats enabled in the profile. Starting in Freeform 5.19.10, they also need permission to read or manage submissions for the profile's form.
+To run a saved profile, open **Profiles** and choose an allowed format from that profile’s row. You need [Access Export Profiles](../configuration/permissions.mdx#access-export-profiles) and access to the form’s submissions for the selected site. Creating or editing a profile also requires **Manage Export Profiles**.
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/cp/export-profiles-list.png')}
-  alt="Export Profiles List"
+  alt="Saved export profiles with options to run an export"
 />
 
-## Export Email Notifications<Badge type="pro" text="Pro" />
+Developers can also [build a custom export type](../developer/export-types.mdx).
 
-To be used in conjunction with Export Profiles, you can automate email notifications containing export files to be generated and sent to email address(es) of your choice.
+## Export Email Notifications<Badge type="pro" text="Pro" /><Badge type="feature" text="Updated in 5.19.14+" />
 
-- **Enabled**<Badge type="feature" text="New in 5.14+" />
-  - Controls whether this notification is currently active.
-  - Useful if you have some forms that are only active for periods of time.
-- **Name**
-  - What this export notification will be called in the control panel.
-- **Export Profile**
-  - Choose the Export Profile to use for this notification.
-- **File Type**
-  - Choose the export file type to use for this notification:
-    - **Excel**
-    - **CSV**
-    - **JSON**
-    - **XML**
-    - **Text**
-- **Frequency**
-  - Specify how often and which days (if applicable) you'd like to receive the email notifications. The chosen date will attempt to send a notification in the morning (around 6am):
-    - **Daily**
-    - **Weekly on Sundays**
-    - **Weekly on Mondays**
-    - **Weekly on Tuesdays**
-    - **Weekly on Wednesdays**
-    - **Weekly on Thursdays**
-    - **Weekly on Fridays**
-    - **Weekly on Saturdays**
-    - **Custom Cron Schedule**<Badge type="feature" text="New in 5.15.27+" />
-      - **Cron Expression**
-        - Enter a standard five-part cron expression (minute, hour, day of month, month, day of week).
-        - For example, `0 0 1 * *` runs monthly on the 1st, `0 0 15 * *` runs monthly on the 15th, and `0 0 1,15 * *` runs on both.
-        :::info
-        For reliable delivery, configure your server to run `php craft freeform/export-notifications/run` routinely. Use [Crontab.guru](https://crontab.guru/) to help with building and validating expressions.
-        :::
-- **Emails to Notify**
-  - Enter the email address(es) that should be notified. If more than one, enter each one on a new line.
-- **File Name**
-  - The file name to be generated for the export. You can use the `form`, `profile` and `date` objects as a Twig template here to name your file. The extension will be added automatically. E.g. to generate a filename of `some-form-handle-2022-01-01.csv`, use:
-    ```
-    {{ form.handle }}-{{ date.toDateString }}
-    ```
-- **Email Subject**
-  - The subject line for the email notification.
-- **Email Message**
-  - The plain text content of the email notification.
+To send an export on a schedule, open **Freeform → Import / Export → Notifications** and click **New Export Notification**. Choose a saved export profile, a file format, a frequency, and the recipients.
+
+Creating or editing a schedule requires [Manage Export Notifications](../configuration/permissions.mdx#access-export-notifications) and access to the profile’s submissions for the selected site. An enabled schedule runs on behalf of the site and keeps running if the person who set it up loses access.
+
+### Schedule settings
+
+| Setting | What it controls |
+| --- | --- |
+| **Enabled** | Starts or pauses automatic delivery. |
+| **Name** | How the schedule appears in the control panel. |
+| **Export Profile** | Which submissions and fields the attachment includes. |
+| **File Type** | Which of the profile’s allowed formats to attach. |
+| **Frequency** | Send daily, weekly on a selected day, or on a **Custom Cron Schedule**. |
+| **Emails to Notify** | Who receives the export. Enter one email address per line. |
+| [**Allow advanced Craft Twig**](#allow-advanced-craft-twig) | Which Twig features the filename, subject, and HTML message can use. Only Craft admins can change this switch. |
+| **File Name** | The attachment’s base name. Freeform adds the extension for the selected format. |
+| **Email Subject** | The subject line for the email. |
+| **Email Message (HTML)** | The message text or HTML, entered in the code editor. Freeform generates the plain-text version automatically. |
+
+For a **Custom Cron Schedule**, enter a five-part **Cron Expression** in the Craft site’s time zone. For example, `0 9 1 * *` runs at 9:00 a.m. on the first day of each month. Run `php craft freeform/export-notifications/run` every minute to process custom schedules. Use [Crontab.guru](https://crontab.guru/) to check an expression.
+
+### Allow advanced Craft Twig<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#allow-advanced-craft-twig}
+
+On the notification, the switch appears above **File Name**. It starts off for new schedules. In restricted mode, you can use standard values such as `form.name`, `profile.name`, and `date.toDateString`. **File Name**, **Email Subject**, and **Email Message (HTML)** flag unsupported Twig as you type.
+
+Enable the switch for a trusted schedule that needs full Craft Twig, such as Craft functions, queries, or template includes. Editors who can manage the schedule can use advanced Twig only when they have the [site-wide permission to edit advanced Twig](../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig). Without that permission, fields with saved advanced Twig are read-only, and editors can still change fields that use restricted Twig.
 
 <Photo
-  img={require('@site/static/img/craft/freeform/v5/cp/export-profiles-notifications.png')}
-  alt="Export Profle Email Notifications"
+  img={require('@site/static/img/craft/freeform/v5/cp/export-notifications-advanced-twig.jpg')}
+  alt="Export notification with Allow advanced Craft Twig enabled above the File Name, Email Subject, and Email Message (HTML) fields"
 />
+
+:::info[Upgrade note for Freeform 5.19.14]
+Existing schedules stay on their saved forms, and schedules saved before the [5.19.14 update](../setup/release-notes.mdx#scheduled-export-upgrade) keep **Allow advanced Craft Twig** enabled. Open **Export Notifications Twig** in [Security Checkup](../security/security-checkup.mdx#find-a-form-template-or-integration) to review the switches. If [Twig Scan](../security/security-checkup.mdx#twig-scan) finds a schedule that only needs restricted Twig, try turning the switch off and verify the filename, subject, and message in a test delivery.
+:::
+
+### Twig in the filename and email
+
+With restricted Twig, a **File Name** of `{{ form.handle }}-{{ date.toDateString }}` produces `workshop-2026-12-29.csv` for a form with the handle `workshop` on December 29, 2026. Use `{{ form.name }}` or `{{ profile.name }}` to identify the export in the subject or message.
+
+The example below uses the same date and requires **Allow advanced Craft Twig** for the `date.format()` method.
+
+| Field | Enter | Result |
+| --- | --- | --- |
+| **File Name** | `{{ form.handle }}-{{ date.format("Y-m-d") }}` | `workshop-2026-12-29.csv` |
+| **Email Subject** | `Workshop report for {{ date.format("F Y") }}` | Workshop report for December 2026 |
+
+In **Email Message (HTML)**, the following adds a heading and displays the month in bold.
+
+```twig
+<h2>Workshop report</h2>
+<p>Prepared in <strong>{{ date.format("F") }}</strong>.</p>
+```
 
 ## Basic CSV Export
 
-:::info
-This basic CSV export is currently limited by pagination. If you have more than 1 page of submission data, selecting the "Select All" checkbox at the top will only select the entire page's results, not results beyond the page currently being viewed. If you have a large number of submissions and need to export them all in a more robust manner, consider switching to the _Pro_ edition for more export options.
-:::
+Export the submissions you select in the control panel.
 
-To export a selection of your Freeform submissions:
+1. Open **Freeform → Submissions** and select a form in the sidebar.
+2. Select the submissions you want. **Select All** selects the rows on the current page.
+3. Open the actions menu and choose **Export to CSV**.
 
-- Select a Form name from the left sub navigation menu
-  - You currently cannot export while in **All Submissions** view)
-- Select the submissions you wish to export (or click select all checkbox at top).
-- In the settings cog icon button at the top, click it and select **Export to CSV**.
-
-File Upload fields will export as a complete URL to the file if a public URL is specified for the Asset. If not, it will just export as the file name only (e.g. `my-precious.gif`).
-
-For more advanced and flexible exporting options, consider upgrading to Freeform Pro.
+To export every page for a form, use [Quick Export](#quick-export).
 
 <Photo
   img={require('@site/static/img/craft/freeform/v5/cp/submissions-export-to-csv.png')}
-  alt="Basic CSV Exporting"
+  alt="Export to CSV action for selected submissions"
 />
+
+## CSV and Excel safety<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" />
+
+Standard CSV and Excel exports protect submission text from being interpreted as spreadsheet formulas. Use **Raw CSV (for integrations)** when a trusted system needs the original values. Use the standard CSV option for files people will open in a spreadsheet.
+
+## File uploads in exports
+
+A File Upload value exports as the full URL when its asset has a public URL. Otherwise the export contains the filename, such as `workshop-registration.pdf`.

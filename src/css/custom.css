@@ -23,6 +23,10 @@
     radial-gradient(ellipse at 15% 20%, #162b48, transparent 61%) 23% 18% / 125% 130% no-repeat,
     radial-gradient(ellipse at 78% 72%, #192b4a, transparent 63%) 65% 42% / 135% 125% no-repeat,
     #0c141f;
+  --docs-feature-card-background:
+    radial-gradient(ellipse at top left, #ccecf3, transparent 65%),
+    linear-gradient(135deg, #e9f5fc, #eae4fb);
+  --docs-feature-card-contours: url('/img/support-contours.svg') center / cover no-repeat;
   --doc-sidebar-width: 300px;
   --doc-card-description-color: #52627a;
   --doc-card-icon-filter: saturate(0.75) brightness(0.83);
@@ -283,6 +287,9 @@ details ul:last-of-type {
  */
 html[data-theme='dark'] {
   --landing-backdrop: var(--landing-backdrop-dark);
+  --docs-feature-card-background:
+    radial-gradient(ellipse at top left, rgb(62 153 164 / 32%), transparent 68%),
+    linear-gradient(135deg, #153243, #1b2948 58%, #322750);
   --doc-card-description-color: #8c9aae;
   --doc-card-icon-filter: saturate(0.62) brightness(1.16);
   --doc-search-match-background: #755522;
@@ -835,6 +842,15 @@ video {
   mask: url('/icons/docs/security.svg') center / contain no-repeat;
 }
 
+.docs-badge.security-setting {
+  --badge-accent: #cb4e59;
+  --badge-ink: #9c2937;
+}
+
+.docs-badge.security-setting .docs-badge-icon {
+  mask: url('/icons/docs/shield-halved.svg') center / contain no-repeat;
+}
+
 .docs-badge.critical .docs-badge-icon {
   inline-size: 0.875rem;
   block-size: 0.875rem;
@@ -856,6 +872,7 @@ html[data-theme='dark'] .docs-badge.critical {
   background: #9f2437;
 }
 html[data-theme='dark'] .docs-badge.security { --badge-ink: #d9abb6; }
+html[data-theme='dark'] .docs-badge.security-setting { --badge-ink: #ffadb4; }
 html[data-theme='dark'] .docs-badge.recommended { --badge-ink: #94dcb9; }
 html[data-theme='dark'] .docs-badge.deprecated { --badge-ink: #edafbf; }
 html[data-theme='dark'] .docs-badge.addon { --badge-ink: #a9d3f0; }
@@ -3183,6 +3200,7 @@ html[data-theme='dark'] .theme-doc-markdown {
 }
 
 .theme-doc-markdown > :is(p, ul, ol),
+.theme-doc-markdown > table > tbody > tr > td,
 .theme-doc-markdown .step-content :where(p, ul, ol),
 .theme-doc-markdown .muted-details-copy :where(p, li):not(:where(.theme-admonition *)) {
   color: var(--doc-prose-color);
@@ -3737,4 +3755,85 @@ html[data-theme='dark'] {
 
 .annotated-override-map pre {
   overflow: visible;
+}
+
+/* Documentation landing pages */
+.docs-landing-feature {
+  container-type: inline-size;
+  margin-block: 1.75rem 2rem;
+}
+
+.docs-landing-feature__panel {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  gap: clamp(1.1rem, 3cqi, 2rem);
+  padding: clamp(1.1rem, 3cqi, 1.8rem);
+  border: 1px solid color-mix(in srgb, var(--docs-sidebar-active) 36%, var(--docs-sidebar-rule));
+  border-radius: 1rem;
+  background: var(--ifm-background-color);
+}
+
+.docs-landing-feature__panel::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--docs-feature-card-contours), var(--docs-feature-card-background);
+  opacity: 0.42;
+  pointer-events: none;
+}
+
+.docs-landing-feature .docs-landing-feature__copy h2 {
+  margin: 0 0 0.55rem !important;
+  padding: 0;
+  border: 0;
+}
+
+.docs-landing-feature__copy :is(p, ul) {
+  margin-block: 0.8rem;
+  color: var(--doc-prose-color);
+}
+
+.docs-landing-feature__copy ul {
+  padding-inline-start: 1.2rem;
+}
+
+.docs-landing-feature__copy .primary-btn {
+  display: inline-flex;
+  margin-block-start: 0.35rem;
+}
+
+.docs-landing-feature__media {
+  width: 100%;
+  align-self: center;
+  min-width: 0;
+}
+
+.docs-landing-feature__media > .theme-code-block {
+  margin: 0;
+}
+
+.docs-landing-feature__media--crop-right > :first-child {
+  aspect-ratio: 5 / 3;
+}
+
+.docs-landing-feature__media--crop-right img {
+  min-height: 100%;
+  object-fit: cover;
+  object-position: left center;
+}
+
+@container (min-width: 47rem) {
+  .security-landing-links div:has(> a:first-child:nth-last-child(2)) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 43rem) {
+  .docs-landing-feature__panel {
+    grid-template-columns: minmax(16rem, 0.88fr) minmax(0, 1.25fr);
+  }
 }

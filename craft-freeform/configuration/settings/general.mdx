@@ -150,9 +150,19 @@ Open **Freeform → Settings → Logging** and choose **Classic Logging** to use
 
 <SettingMeta configKey="loggingLevel" defaultValue={"error"} />
 
+## Advanced Twig<Badge type="feature" text="New in 5.19.14+" />
+
+### Allow editors to use advanced Twig<Badge type="security-setting" text="Security" /> {#allow-editors-to-use-advanced-twig}
+
+This setting is off by default. Admins can edit advanced Twig. Editors with permission to manage the form, template, or integration can still change fields that use restricted Twig. Fields containing protected code show **Read Only** to those editors.
+
+Enable this only for trusted editors who need to author advanced Twig. They still need permission to edit the item, and its advanced Twig setting must allow that mode. Admins control the security switches. Form-specific notification templates always use restricted Twig. Review enabled settings in [Security Checkup](../../security/security-checkup.mdx).
+
+<SettingMeta configKey="allowDelegatedAdvancedTwigEditing" defaultValue={"false"} />
+
 ## Headless Forms<Badge type="feature" text="New in 5.19.5+" /> {#headless-forms}
 
-### Enable Headless API {#enable-headless-api}
+### Enable Headless API<Badge type="security-setting" text="Security" /> {#enable-headless-api}
 
 Craft admins can turn on the Headless API here. To publish a form, also enable [Public Headless Access](../../forms/builder/settings.mdx#public-headless-access) for that form. Turning the global switch back on restores access to forms that were already enabled. When `headless.enabled` is set in `config/freeform.php`, the switch shows the configured value and is read-only.
 
@@ -162,13 +172,13 @@ Craft admins can turn on the Headless API here. To publish a form, also enable [
 
 Freeform 5.19 adds these settings for [Freeform MCP](/craft/freeform/v5/setup/mcp/). The section appears for Craft administrators when Craft's authenticated MCP server is enabled.
 
-### Require confirmation for destructive MCP actions {#require-confirmation-for-destructive-mcp-actions}
+### Allow destructive MCP actions without confirmation<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#require-confirmation-for-destructive-mcp-actions}
 
-Require the Craft user who requested the change to approve it in the control panel. This covers field removal, removing choices, switching choice sources, changing supported field types, and (in 5.19.10+) enabling or disabling notifications. With the setting off, an authorized client can apply the reviewed change after obtaining the user's confirmation. [Review a destructive field change](/craft/freeform/v5/guides/mcp/#review-field-changes) or [review notification delivery](/craft/freeform/v5/guides/mcp/#review-notification-delivery).
+With this setting off, the Craft user reviews and approves destructive changes in the control panel. This covers field removal, removing choices, switching choice sources, changing supported field types, and enabling or disabling notifications. Turning the setting on allows an authorized MCP client to apply a reviewed change after obtaining the user’s confirmation. [Review a destructive field change](/craft/freeform/v5/guides/mcp/#review-field-changes) or [review notification delivery](/craft/freeform/v5/guides/mcp/#review-notification-delivery).
 
-<SettingMeta configKey="requireMcpDestructiveConfirmation" defaultValue={"true"} />
+<SettingMeta configKey="allowMcpDestructiveActionsWithoutConfirmation" defaultValue={"false"} />
 
-### Allow MCP clients to read submission answers {#allow-mcp-clients-to-read-submission-answers}
+### Allow MCP clients to read submission answers<Badge type="security-setting" text="Security" /> {#allow-mcp-clients-to-read-submission-answers}
 
 Let clients retrieve selected answers from eligible fields if their Craft account can read submissions for the form. This includes clients authorized with Read only access. Answers may contain personal information. Counts, summaries, and submission metadata are available under the same submission permissions while this setting is off.
 
@@ -176,13 +186,22 @@ Let clients retrieve selected answers from eligible fields if their Craft accoun
 
 ## Upload Destinations
 
-### Allowed Upload Volumes<Badge type="feature" text="New in 5.18+" /> {#allowed-upload-volumes}
+### Allowed Upload Volumes<Badge type="security-setting" text="Security" /><Badge type="feature" text="Updated in 5.19.14+" /> {#allowed-upload-volumes}
 
-Choose which asset volumes are available for File Upload, File Drag & Drop, and Table upload columns. All volumes are allowed by default. Existing forms keep their saved destinations, so review them separately after changing this setting.
+Choose which asset volumes are available for File Upload, File Drag & Drop, and Table upload columns. Starting in Freeform 5.19.14, only Craft admins can change this site-wide setting in the control panel.
+
+All volumes are allowed by default. Existing forms keep their saved destinations. When saving a form, choose an allowed volume that your account can view.
 
 Use `'*'` for all volumes, `'none'` for no choices, or an array of **volume handles**, such as `['formUploads']`, in configuration.
 
 <SettingMeta configKey="allowedUploadVolumes" defaultValue={"* (all volumes)"} />
+
+### Drag & Drop upload limits<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#drag-and-drop-upload-limits}
+
+Craft admins can set the **Drag & Drop file limit** and **Drag & Drop size limit**. These settings cap uploads across regular forms per signed-in account or guest IP over 10 minutes. Defaults are 300 files and 1,024 MB total. These limits apply alongside each field’s file count and size settings. Adjust them for your expected traffic and file sizes.
+
+<SettingMeta configKey="classicUploadMaxFiles" defaultValue={"300"} />
+<SettingMeta configKey="classicUploadMaxMiB" defaultValue={"1024"} />
 
 ## Exporting
 

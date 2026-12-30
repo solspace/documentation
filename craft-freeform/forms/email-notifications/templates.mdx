@@ -4,33 +4,74 @@ sidebar_position: 1
 description: Choose form-specific or global email templates and configure sender details, wrappers, and attachments.
 ---
 
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
 import DocsVideo from '@site/src/components/docs/DocsVideo';
 import { Badge, Photo } from '@site/src/components/utils';
 
 # Notification Templates
 
-A notification determines **who receives the email**; its template determines **what the email contains**. Templates hold the subject, sender details, body, and attachment options.
+A notification determines **who receives the email**. Its template controls the subject, sender details, body, and attachments.
+
+<CompactJumpCards
+  label="Notification Templates sections"
+  themeIcons
+  items={[
+    { label: 'Template types', to: '#template-methods', icon: '/icons/cards/email-group.svg', highlighted: true },
+    { label: 'Restricted Twig warnings', to: '#restricted-twig-warnings', icon: '/icons/cards/shield.svg' },
+    { label: 'Advanced Twig', to: '#advanced-twig-in-shared-templates', icon: '/icons/cards/twig.svg' },
+    { label: 'Sender & reply-to', to: '#sender--reply-to', icon: '/icons/cards/email-user.svg' },
+    { label: 'Wrappers', to: '#template-wrappers', icon: '/icons/cards/multiple-email-template.svg' },
+    { label: 'Attachments', to: '#attachments', icon: '/icons/cards/attached.svg' },
+  ]}
+/>
 
 ## Choose a Template Method {#template-methods}
 
 Set **Template Method** under **Freeform → Settings → Template Manager** to use form-specific templates, global templates, or both.
 
-| Method | Best suited to | Where you manage it |
+| Template type | Where you manage it | Twig mode |
 | --- | --- | --- |
-| [Form-specific](#form-specific-templates) | Messages tailored to one form; editing with a rich text editor and tokens | Inside the form builder |
-| [Global](#global-templates) | Reusable messages across forms; HTML and Twig; files tracked in version control | The global notification template area or Twig files |
+| [Form-specific](#form-specific-templates) | Inside the form builder | Always restricted Twig. |
+| [Global database template](#advanced-twig-in-shared-templates) | **Freeform → Notifications** | New templates use restricted Twig. An admin can enable full Craft Twig on each template. |
+| [Global file template](#file-based-templates) | Twig files or **Freeform → Notifications** if control panel editing is enabled | Full Craft Twig. |
 
 ### Form-specific Templates<Badge type="feature" text="New in 5.11+" />
 
-Create and edit a template directly in the form builder. Use the rich text editor and insert variable tokens for fields, submission details, and Craft settings. Twig is also supported for custom behavior.
+Create a template for one form in the form builder. Use the rich text editor and the `@` picker to insert field values, form details, and submission data. Restricted Twig supports expressions such as `{{ form.name }}`, conditionals, loops, and filters such as `date`. Use the [Twig Reference](./twig-reference.mdx#templating-guide) to see which values are available.
 
 Use the **Preview** tab to view sample content and send a test email to check it in an email client. Submit the actual form to test the notification's recipient routing and conditions.
 
+#### Restricted Twig warnings<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#restricted-twig-warnings}
+
+Form-specific templates use restricted Twig for previews, test emails, and delivery, even for admins and editors who have advanced Twig editing access. Craft variables such as `currentSite.name`, queries, and Twig includes require [a shared template or wrapper with full Craft Twig](#advanced-twig-in-shared-templates).
+
+Unsupported Twig shows an amber warning next to the affected **Subject**, **Message Body**, or address field. The message editor also highlights the expression. You can still save the template with a warning. Update the flagged code before previewing or sending a test. The highlighting is visible only in the editor.
+
 ### Global Templates
 
-Reuse a template across multiple forms. Global templates use HTML and Twig, can have a plain-text body, and can be stored in the database, as files, or both. File-based templates can be tracked in version control, and permissions can limit who edits them.
+Use a global template when several forms share a message. Global templates support HTML and plain-text bodies. Store them in the database or as Twig files you can track in version control.
 
 <DocsVideo url={require('@site/static/videos/craft/freeform/v5/email-notifications.mp4').default} width="100%" height="100%" />
+
+#### Advanced Twig in shared templates<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig-in-shared-templates}
+
+New shared database templates and [notification wrappers](#template-wrappers) use restricted Twig. In this mode, Freeform reports unsupported Twig in the affected fields and requires you to fix it before saving. For a trusted template or wrapper that needs Craft queries, variables such as `currentSite.name`, or template includes, an admin can turn on **Allow advanced Craft Twig** on that template or wrapper.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-settings/template-advanced-twig.png')}
+  alt="Shared database notification template with the admin-only Allow advanced Craft Twig switch enabled."
+  framed
+/>
+
+The site-wide [**Allow editors to use advanced Twig** setting](../../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig) lets editors with the relevant template permissions edit advanced code wherever it’s enabled. When editor access is off, those editors can still change fields that use restricted Twig. Fields with saved advanced Twig are read-only for them, and the saved code continues to render.
+
+:::info
+Shared database templates and wrappers saved before the [5.19.14 update](../../setup/release-notes.mdx#pdf-template-upgrade) retain full Craft Twig. Use [Twig Scan](../../security/security-checkup.mdx#twig-scan) to review existing templates and test email delivery before changing their Twig mode.
+:::
+
+#### File-based templates {#file-based-templates}
+
+File-based notification templates always use full Craft Twig. To edit them in the control panel, enable [file template management](../../configuration/settings/template-manager.mdx#allow-file-template-edit). Editors need permission to manage notification templates and access to edit advanced Twig. See the [file template example](./twig-reference.mdx#configuration).
 
 ### Template Storage Type
 
@@ -57,7 +98,7 @@ Available controls vary with the template method and storage type. Tokens and Tw
 | **Reply-To Email** | Set the reply address. Leave empty to use From Email. |
 | **Reply-To Name** | Set the display name for replies. Leave empty to use From Name. |
 | **CC / BCC** | Add copies or blind copies. Separate multiple addresses with commas; leave empty to omit. |
-| **Email Body** | Write the message using rich text and tokens for form-specific templates, or HTML and Twig for global templates. |
+| **Email Body** | Write the message using rich text, tokens, and restricted Twig for form-specific templates. Global templates use HTML and the Twig mode for their storage type. |
 | **Include Attachments** | Attach uploaded files to the notification. |
 | **Predefined Assets** — Pro | Attach selected Craft assets to every message using this template. |
 | **PDF Templates** — Pro | Generate PDF attachments using selected Freeform PDF templates. |
@@ -96,7 +137,7 @@ Create a notification template wrapper for shared headers, footers, and styling,
 </html>
 ```
 
-A wrapper surrounds the HTML body. The notification's plain-text body is handled separately.
+A wrapper surrounds the HTML body. The notification’s plain-text body is handled separately. A wrapper or attached [PDF template](../../configuration/settings/pdf-templates.mdx#advanced-craft-twig) renders in its own Twig mode. When you attach one to a form-specific notification, the notification still renders its own content in restricted Twig.
 
 For a file-based notification template, reference the wrapper's ID in its metadata:
 
@@ -106,7 +147,7 @@ For a file-based notification template, reference the wrapper's ID in its metada
 
 <Photo img={require('@site/static/img/craft/freeform/v5/cp/notification-template-wrapper.png')} alt="Template Wrapper setting in the form builder" scale="80" />
 
-For a traditional Twig layout using `extends`, see [Using Layouts](./examples.mdx#using-layouts).
+To use `extends` in a file template or an approved advanced database template, see [Using Layouts](./examples.mdx#using-layouts).
 
 ## Attachments
 

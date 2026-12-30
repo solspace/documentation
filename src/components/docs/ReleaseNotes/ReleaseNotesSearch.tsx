@@ -29,7 +29,7 @@ export function ReleaseNotesChecklist({
   children: ReactNode;
   headingId?: string;
   title?: string;
-  type?: 'warning' | 'danger';
+  type?: 'info' | 'warning' | 'danger';
 }) {
   const fallbackId = useId();
 

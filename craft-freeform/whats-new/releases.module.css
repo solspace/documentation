@@ -8,9 +8,6 @@
   --archive-version-ink: #a73f22;
   --release-media: linear-gradient(135deg, #eaf4ff 0%, #d2e5fc 55%, #e7ddff 100%);
   --archive-card-surface: color-mix(in srgb, var(--ifm-background-color) 94%, var(--release-line));
-  --archive-feature-surface:
-    radial-gradient(ellipse at top left, #ccecf3, transparent 65%),
-    linear-gradient(135deg, #e9f5fc, #eae4fb);
   --archive-release-action: #195a9c;
   --archive-release-action-hover: #286bac;
   --archive-release-action-ink: #fff;
@@ -40,9 +37,6 @@
   --archive-version-ink: #ffad82;
   --release-media: linear-gradient(135deg, #283c58 0%, #3e6084 55%, #50466d 100%);
   --archive-card-surface: #131b26;
-  --archive-feature-surface:
-    radial-gradient(ellipse at top left, rgb(62 153 164 / 32%), transparent 68%),
-    linear-gradient(135deg, #153243, #1b2948 58%, #322750);
   --archive-release-action: #c0e3ff;
   --archive-release-action-hover: #e6f4ff;
   --archive-release-action-ink: #142742;
@@ -292,7 +286,7 @@
   padding: var(--latest-card-padding);
   padding-block-start: calc(var(--latest-card-padding) + 1.6rem);
   border-color: var(--archive-latest-badge);
-  background: var(--archive-feature-surface);
+  background: var(--docs-feature-card-background);
 }
 
 .latestCard::before {
@@ -301,7 +295,7 @@
   z-index: -1;
   inset: 0;
   border-radius: inherit;
-  background: url('/img/support-contours.svg') center / cover no-repeat;
+  background: var(--docs-feature-card-contours);
   opacity: 0.7;
   pointer-events: none;
 }
@@ -947,6 +941,10 @@
   padding-block: 0.85rem var(--feature-padding);
 }
 
+.storyHighlights:has(> ul > li:nth-child(4)) {
+  max-inline-size: 76rem;
+}
+
 .releaseFigure + .storyHighlights {
   padding-block-start: 0;
 }
@@ -1376,6 +1374,25 @@
     display: grid;
     grid-row: span 2;
     grid-template-rows: subgrid;
+  }
+}
+
+@container release-feature (34rem < width < 60rem) {
+  .storyHighlights:has(> ul > li:nth-child(4)) ul {
+    grid-auto-flow: row;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: none;
+    row-gap: 1rem;
+  }
+
+  .storyHighlights:has(> ul > li:nth-child(4)) li {
+    display: block;
+    grid-row: auto;
+  }
+
+  .storyHighlights:has(> ul > li:nth-child(4)) .highlightLink {
+    grid-row: auto;
+    grid-template-rows: auto auto;
   }
 }
 

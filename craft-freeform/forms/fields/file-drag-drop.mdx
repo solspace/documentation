@@ -29,6 +29,7 @@ An advanced premium javascript-based file uploading field, using [Craft Assets](
 - Must have a [Craft Asset](https://craftcms.com/docs/5.x/reference/element-types/assets.html) Source location where the file will be uploaded to.
   - Does NOT work with [Image Transforms](https://craftcms.com/docs/5.x/reference/element-types/assets.html#image-transforms).
   - **Upload Location Subfolder** (optional) - the subfolder path that files should be uploaded to. May contain `form.handle` or `form.id` variables or something like `currentUser.id` for folders based on user ID's or `"now"|date("Y/m")` to dynamically generate folders based on dates as well.
+  - **Allow advanced Craft Twig**<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> lets you use Craft functions and queries in the upload location. Only admins can change this setting. Editors also need [advanced Twig editing access](../../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig) to edit protected paths. Leave it off for literal paths and standard variables. If guests can submit, give user-based paths a fallback, for example `uploads/{{ currentUser.id|default('guest') }}`.
 - Specify the number of files allowed to upload.
 - Define maximum file size **per file** (in KB). Default is 2048 KB (2MB). Is subject to:
   - Craft's [maxUploadFileSize](https://docs.craftcms.com/api/v5/craft-config-generalconfig.html#property-maxuploadfilesize) setting

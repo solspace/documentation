@@ -4,30 +4,52 @@ description: Browse Freeform integrations for CRM, email marketing, payments, AI
 ---
 
 import Link from '@docusaurus/Link';
-import useBaseUrl from '@docusaurus/useBaseUrl';
+import ProviderUpdatesIcon from '@site/static/icons/cards/megaphone.svg';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 import { Badge, Photo } from '@site/src/components/utils';
 import { IntegrationCatalogGroup, SearchableIntegrationCatalog } from '@site/src/components/docs';
 import { integrationGroups, alphabeticalIntegrations, customIntegrations } from './catalog';
 import styles from './integrations.module.css';
+import builderIntegrationsVideo from '@site/static/videos/craft/freeform/v5/builder-integrations.mp4';
+import mediaFrameStyles from '@site/src/components/utils/MediaFrame.module.css';
 
 # Integrations
 
-Connect your forms to the services you use. Browse by type or alphabetically, then choose an integration for setup instructions and available options.
+Connect Freeform to the services your team already uses.
 
-<Link className={styles.updatesCallout} to="/craft/freeform/v5/integrations/provider-updates/">
-  <span className={styles.calloutIcon} aria-hidden="true">
-    <img src={useBaseUrl('/icons/cards/megaphone.svg')} alt="" width="22" height="22" />
-  </span>
-  <span className={styles.calloutCopy}>
-    <strong>Provider Updates</strong>
-    <span>See which provider API changes affect Freeform and what to do about them.</span>
-  </span>
-  <span className={styles.calloutArrow} aria-hidden="true">→</span>
-</Link>
-
-<SearchableIntegrationCatalog items={[...alphabeticalIntegrations, ...customIntegrations]}>
+<SearchableIntegrationCatalog
+  items={[...alphabeticalIntegrations, ...customIntegrations]}
+  renderSearch={(search) => (
+    <div className="docs-landing-feature">
+      <section className="docs-landing-feature__panel" aria-labelledby="find-an-integration">
+        <div className="docs-landing-feature__copy">
+          <h2 id="find-an-integration">Over 50 integrations</h2>
+          <p>Send leads to your CRM, subscribe contacts to a mailing list, or take payments right from your forms.</p>
+          <div className={styles.featuredSearch}>{search}</div>
+          <Link className={styles.providerUpdates} to="/craft/freeform/v5/integrations/provider-updates/">
+            <ProviderUpdatesIcon className={styles.providerUpdatesIcon} aria-hidden="true" />
+            Provider Updates
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
+        <div className={`docs-landing-feature__media docs-video ${mediaFrameStyles.frame}`}>
+          <video
+            src={builderIntegrationsVideo}
+            aria-label="Freeform demo showing how to enable Salesforce and Mailchimp and map form fields."
+            autoPlay
+            loop
+            muted
+            playsInline
+            width={1600}
+            height={1000}
+            style={{ height: 'auto' }}
+          />
+        </div>
+      </section>
+    </div>
+  )}
+>
 
 <Tabs>
   <TabItem value="integrations-type" label="By Type" default>
@@ -103,6 +125,17 @@ Need a connection that is not listed? Build your own integration or [hire us](/s
 </IntegrationCatalogGroup>
 
 </SearchableIntegrationCatalog>
+
+<Link className={styles.updatesCallout} to="/craft/freeform/v5/integrations/provider-updates/">
+  <span className={styles.calloutIcon} aria-hidden="true">
+    <ProviderUpdatesIcon width={22} height={22} />
+  </span>
+  <span className={styles.calloutCopy}>
+    <strong>Provider Updates</strong>
+    <span>See which provider API changes affect Freeform and what to do about them.</span>
+  </span>
+  <span className={styles.calloutArrow} aria-hidden="true">→</span>
+</Link>
 
 ## Control Panel Settings
 

@@ -8,22 +8,38 @@ import { Badge, Photo } from '@site/src/components/utils';
 
 # PDF Templates<Badge type="pro" text="Pro" /><Badge type="feature" text="New in 5.7+" />
 
-Create custom PDFs from HTML and Twig, then attach them to email notifications. Open **Freeform → Settings → PDF Templates** to manage them.
+Create custom PDFs from HTML and Twig, then attach them to email notifications. Open **Freeform → Notifications → PDFs** to manage them.
 
 :::info
 PDF templates remain editable when Craft's `allowAdminChanges` setting is `false`.
 :::
 
-<Photo img={require('@site/static/img/craft/freeform/v5/configuration/pdf-templates.jpg')} alt="Create a PDF template" />
+<Photo img={require('@site/static/img/craft/freeform/v5/configuration/pdf-templates.png')} alt="Registration Confirmation PDF template editor showing the filename, HTML and Twig body, and the admin-only Allow advanced Craft Twig switch turned off." />
 
 ## Template Fields
 
-- **Name** — identify the template in the control panel.
-- **Description** — explain what the template generates.
-- **File Name** — the name of the generated PDF; Twig variables are supported.
-- **PDF Body** — the HTML and Twig used to generate the document.
+- **Name** identifies the template in the Freeform control panel.
+- **Description** appears in the PDF templates list and helps people choose the right template.
+- **File Name** sets the name of the generated PDF. Use Twig to include a value like the submission ID.
+- **PDF Body** defines the PDF layout and content using HTML and Twig.
+- [**Allow advanced Craft Twig**](#advanced-craft-twig) lets admins enable Craft functions, queries, and includes in the PDF body and file name.
 
-Both the file name and body can use the [email notification template variables](../../forms/email-notifications/twig-reference.mdx#templating-guide).
+Both the file name and body can use submission fields and standard Freeform variables, such as `form.name` and `submission.id`. See the [email notification Twig reference](../../forms/email-notifications/twig-reference.mdx#templating-guide) for examples.
+
+## Advanced Craft Twig<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" />
+
+New PDF templates use restricted Twig, which supports formatting, loops, and conditionals. When you save a template in restricted mode, Freeform flags unsupported Twig in **File Name** and **PDF Body**.
+
+Craft admins control two switches:
+
+- **Allow advanced Craft Twig** on the PDF template controls what Twig can run. Turn it on for a trusted template that needs Craft functions, queries, or includes. The setting applies to both **File Name** and **PDF Body** when Freeform previews the PDF or attaches it to an email.
+- [**Allow editors to use advanced Twig**](./general.mdx#allow-editors-to-use-advanced-twig) in **Freeform → Settings → General** controls who can edit advanced Twig. With this permission on, editors who can manage PDF templates can edit advanced Twig where the template allows it. With it off, a **File Name** or **PDF Body** that already contains advanced Twig is read-only for those editors. Fields that use plain text or restricted Twig stay editable. Saved advanced Twig still runs while the template switch is on.
+
+To switch a template to restricted Twig, turn off **Allow advanced Craft Twig** and save. Use **Preview PDF** with a representative submission, then send a test notification to verify the attachment. If a reviewed template still needs a Craft function, enable advanced Twig again and save. Save changes before previewing an advanced template.
+
+:::info[Upgrade note for Freeform 5.19.14]
+PDF templates saved before the [5.19.14 update](../../setup/release-notes.mdx#pdf-template-upgrade) keep full Craft Twig for previews and email attachments when you upgrade. Review the saved **File Name** and **PDF Body**, especially if editors with delegated permissions previously edited the template.
+:::
 
 ## Attach a PDF to a Notification
 
@@ -31,7 +47,7 @@ Edit an [Email Notification](../../forms/email-notifications/templates.mdx) temp
 
 ## Loading Images
 
-When using images in your PDF template, it's important to use `dataUrl(asset)` to create an _inline Base64 image_ to avoid PDF image loading issues.
+Use `dataUrl(asset)` to embed an image as inline Base64 and avoid PDF image loading issues. The example below uses Craft’s asset query and requires **Allow advanced Craft Twig**.
 
 ```twig
 <div class="ticket-image">

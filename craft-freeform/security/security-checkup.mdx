@@ -1,0 +1,104 @@
+---
+title: Security Checkup
+sidebar_position: 2
+sidebar_label: Checkup
+description: Review Freeform security settings, check installed versions, and scan saved Twig in the Craft control panel.
+---
+
+import CompactJumpCards from '@site/src/components/docs/CompactJumpCards';
+import DocsVideo from '@site/src/components/docs/DocsVideo';
+import { Badge, Photo } from '@site/src/components/utils';
+
+# Security Checkup<Badge type="feature" text="New in 5.19.14+" />
+
+Security Checkup gives admins one place to keep up with updates and review their Freeform settings. As AI tools change how people build and test software, we’re taking a closer look at Freeform’s features, addressing potential security issues early, and improving the defaults for new setups.
+
+Open **Freeform → Settings → Security Checkup** to see which versions are installed and which security settings are enabled. Use **Twig Scan** to find saved forms, templates, and integrations that may need a closer look.
+
+<CompactJumpCards
+  label="Security Checkup sections"
+  themeIcons
+  items={[
+    { label: 'Overview', to: '#overview', icon: '/icons/cards/dashboard.svg' },
+    { label: 'Find a setting', to: '#find-a-form-template-or-integration', icon: '/icons/cards/settings.svg' },
+    { label: 'Twig Scan', to: '#twig-scan', icon: '/icons/cards/review-code.svg' },
+    { label: 'Open a finding', to: '#open-a-finding', icon: '/icons/cards/check-list.svg' },
+  ]}
+/>
+
+<DocsVideo
+  url={require('@site/static/videos/craft/freeform/v5/security-checkup-walkthrough.mp4').default}
+  config={{ file: { attributes: { 'aria-label': 'Security Checkup walkthrough showing the overview, a Twig Scan, and a fix to a notification template' } } }}
+  width="100%" height="100%"
+/>
+
+## Overview
+
+### Version status
+
+The version cards show the installed Freeform, Craft CMS, PHP, and database versions. Red flags a critical update or an unsupported version. Amber flags an available update or a compatibility concern. In the example below, Freeform has a critical update and Craft CMS has a regular update.
+
+### Global settings
+
+Global settings apply across the site. For example, enabling the **Headless API** makes it available to forms whose own access settings allow public API access.
+
+The badge beside **Advanced Twig in HTML blocks** describes the global setting. The expandable list shows forms that still have advanced Twig saved. Both can appear together. When the global setting is **Disabled**, Craft-specific functions in those blocks cannot run. Forms with legacy HTML Block Twig enabled can still use built-in Twig.
+
+Review these MCP settings under **Global settings**.
+
+- [Allow destructive MCP actions without confirmation](../configuration/settings/general.mdx#require-confirmation-for-destructive-mcp-actions) lets authorized users review and confirm destructive actions in their MCP client. With the switch off, they approve those actions in Craft.
+- [Allow MCP clients to read submission answers](../configuration/settings/general.mdx#allow-mcp-clients-to-read-submission-answers) lets clients read selected answers for forms the connected Craft account already has permission to read.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-checkup/overview.webp')}
+  alt="Security Checkup overview with a red Freeform update card, an amber Craft CMS update card, and site-wide setting statuses."
+/>
+
+### Find a form, template, or integration
+
+Search by form, field, or template name, or use **Setting type** and **Filter by status** to narrow the list. In the example below, **Return URL Twig** shows **1 of 3 enabled**. Expanding the group shows that Workshop Registration can use full Craft Twig in its Return URL. Select the form to open its setting.
+
+**HTML Block Twig** lists the per-form switches. Craft functions and queries in a form’s HTML blocks also require the [site-wide advanced Twig switch](../configuration/settings/form-builder.mdx#defaults-twig-isolation).
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-checkup/settings-filter.webp')}
+  alt="Overview filtered to Return URL Twig. Advanced Twig is enabled for Workshop Registration and disabled for the other two forms."
+/>
+
+## Twig Scan<Badge type="security-setting" text="Security" /> {#twig-scan}
+
+Open **Twig Scan** and click **Scan Twig usage** or **Scan again**. The scan reads saved content such as notification templates, wrappers, PDFs, scheduled export templates, HTML blocks, Return URLs, and integration mappings. Save any edits before scanning. The scan does not render templates, resolve environment variables, or send notifications or forwarding requests.
+
+### Read the results
+
+Expand a result group to see the affected forms or templates. Each finding identifies the field and explains why it was flagged. When available, the report also shows a line number, a code excerpt, and a suggested action.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-checkup/scan-report.webp')}
+  alt="Twig Scan report with a notification under Needs attention, a legacy Return URL under Review manually, and an opportunity to restrict Return URL Twig."
+/>
+
+| Result | How to review it |
+| --- | --- |
+| **Needs attention** | Restricted mode cannot use the Twig or environment variable reference shown. Open the field and update the expression, then preview or test the result. |
+| **Review manually** | The scan needs an admin to verify details such as a template dependency, unreadable source, or a redirect or forwarding destination. Follow the note on the affected field. |
+| **Opportunities to restrict Twig** | Advanced Twig is enabled, and the scan found no saved code that requires it in the area checked. Try turning it off and test the workflow. |
+| **File templates using advanced Twig** | File-based notifications run full Craft Twig. Review the listed templates in your codebase and check any files they depend on. |
+
+Two common entries under **Review manually** are legacy Return URLs and advanced Post Forwarding destinations.
+
+- For a **legacy Return URL** where Twig chooses the website, the redirect can keep working while the saved URL stays unchanged and the rendered URL passes basic validation. When you review it, either specify complete destination URLs or add the websites Twig can choose to [Allowed Return URL Origins](../forms/builder/settings.mdx#return-url-security).
+- For **advanced Post Forwarding**, verify the receiving website before switching to standard forwarding. If the URL comes from an environment variable, check the value in the environment where the integration runs. Test delivery after switching to [standard forwarding](../integrations/post-forwarding.mdx#forwarding-destinations).
+
+### Open a finding
+
+In the example below, the **Subject** link opens the Registration Confirmation notification. The amber warning identifies the unsupported `raw` filter. Change `{{ form.name|raw }}` to `{{ form.name }}` to keep the form name in the subject using restricted Twig.
+
+<Photo
+  img={require('@site/static/img/craft/freeform/v5/configuration/security-checkup/field-warning.webp')}
+  alt="Registration Confirmation template with advanced Twig off and an amber warning under Subject marking the raw filter as unsupported."
+/>
+
+Save the template, preview or send a test notification, and run **Scan again** to confirm the finding clears. For a redirect that can go to several pages, test a submission for each destination.
+
+For permissions and upgrade behavior, see [Allow editors to use advanced Twig](../configuration/settings/general.mdx#allow-editors-to-use-advanced-twig) and the [5.19.14 release notes](../setup/release-notes.mdx#v5-19-14).

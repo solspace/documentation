@@ -381,6 +381,14 @@ Setting up your form to collect payments will generally consist of the following
   </StepMarkdown>
 </VerticalStepWrapper>
 
+### Stripe customer records<Badge type="feature" text="Updated in 5.19.14+" /> {#stripe-customer-records}
+
+Freeform creates a Stripe customer for each new checkout. Retrying the same checkout reuses its customer. A returning customer making a separate purchase can have another Stripe customer record with the same email address. Freeform uses the email for contact information and does not link purchases solely by email. Existing subscriptions stay on their original Stripe customers.
+
+### Advanced Twig in payment fields<Badge type="security-setting" text="Security" /><Badge type="feature" text="New in 5.19.14+" /> {#advanced-twig-in-payment-fields}
+
+New Stripe and Mollie fields use restricted Twig for payment-field values such as descriptions. Existing fields keep their compatibility mode on upgrade. Admins can change **Allow advanced Twig** on a payment field. Review payment fields in [Security Checkup](../security/security-checkup.mdx) and test a payment after changing the setting.
+
 ### Sales tax {#sales-tax}
 
 Freeform’s built-in Stripe integration does not calculate or add sales tax for
